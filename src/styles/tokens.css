@@ -1,0 +1,122 @@
+/* ==========================================================================
+   ARRRY Design Tokens — Phase 01
+   Source of truth: docs/DESIGN.md + docs/IMPLEMENTATION.md
+   ========================================================================== */
+
+:root {
+  /* Approved Brand Colors */
+  --color-primary: #007862;
+  --color-primary-hover: #006653;
+  --color-primary-deep: #004F43;
+  --color-primary-light: #E5F3EF;
+  --color-primary-subtle: #F0F8F5;
+  --color-primary-on-dark: #43B69B;
+
+  --color-charcoal: #2C313B;
+  --color-charcoal-deep: #1C222B;
+
+  --color-white: #FFFFFF;
+  --color-soft-white: #F5F7F7;
+
+  --color-slate: #5E6873;
+  --color-muted: #87919A;
+  --color-muted-on-dark: #C3CBCB;
+  --color-border: #E5E9E8;
+  --color-border-strong: #CBD3D1;
+  --color-border-dark: #363D49;
+
+  /* Semantic Status Colors */
+  --color-success: #007862;
+  --color-success-bg: #E5F3EF;
+  --color-success-border: #B7DDD2;
+
+  --color-warning: #9A6700;
+  --color-warning-bg: #FEF6E4;
+  --color-warning-border: #F2D798;
+
+  --color-danger: #B42318;
+  --color-danger-bg: #FEF3F2;
+  --color-danger-border: #F5C2BE;
+
+  /* Semantic Surfaces & Text */
+  --surface-canvas: var(--color-white);
+  --surface-subtle: var(--color-soft-white);
+  --surface-accent: var(--color-primary-subtle);
+  --surface-dark: var(--color-charcoal);
+  --surface-dark-deep: var(--color-charcoal-deep);
+
+  --text-primary: var(--color-charcoal);
+  --text-secondary: var(--color-slate);
+  --text-muted: var(--color-muted);
+  --text-on-dark: var(--color-white);
+  --text-on-dark-secondary: var(--color-muted-on-dark);
+
+  /* Typography */
+  --font-sans: 'sohne-var', var(--font-jakarta), var(--font-inter), -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  /* Layout & Containers */
+  --container-max: 1248px;
+  --content-max: 1080px;
+  --prose-max: 720px;
+  --page-gutter-mobile: 1rem;
+  --page-gutter-tablet: 1.5rem;
+  --page-gutter-desktop: 2rem;
+
+  /* Spacing Scale (8px base / 4px increments) */
+  --space-1: 0.25rem;  /* 4px */
+  --space-2: 0.5rem;   /* 8px */
+  --space-3: 0.75rem;  /* 12px */
+  --space-4: 1rem;     /* 16px */
+  --space-5: 1.25rem;  /* 20px */
+  --space-6: 1.5rem;   /* 24px */
+  --space-7: 1.75rem;  /* 28px */
+  --space-8: 2rem;     /* 32px */
+  --space-9: 2.25rem;  /* 36px */
+  --space-10: 2.5rem;  /* 40px */
+  --space-12: 3rem;    /* 48px */
+  --space-16: 4rem;    /* 64px */
+  --space-20: 5rem;    /* 80px */
+  --space-24: 6rem;    /* 96px */
+
+  /* Radii (Preserving designmd.me baseline) */
+  --radius-none: 0px;
+  --radius-xs: 4px;
+  --radius-sm: 5px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-pill: 9999px;
+
+  /* Subtle Elevation Shadows */
+  --shadow-none: none;
+  --shadow-card: 0 1px 2px rgba(28, 34, 43, 0.04), 0 1px 3px rgba(28, 34, 43, 0.03);
+  --shadow-elevated: 0 4px 14px rgba(28, 34, 43, 0.06), 0 1px 3px rgba(28, 34, 43, 0.04);
+  --shadow-dropdown: 0 12px 32px -6px rgba(28, 34, 43, 0.1), 0 4px 10px -2px rgba(28, 34, 43, 0.04);
+  --shadow-nav: 0 1px 0 rgba(229, 233, 232, 0.9), 0 4px 16px rgba(28, 34, 43, 0.04);
+  --shadow-modal: 0 24px 48px -12px rgba(28, 34, 43, 0.18);
+
+  /* Focus Ring */
+  --focus-ring-color: rgba(0, 120, 98, 0.25);
+  --focus-ring: 0 0 0 3px var(--focus-ring-color);
+
+  /* Z-index Tiers */
+  --z-base: 1;
+  --z-elevated: 20;
+  --z-nav: 40;
+  --z-overlay: 60;
+  --z-modal: 80;
+
+  /* Motion Tokens */
+  --duration-fast: 150ms;
+  --duration-standard: 240ms;
+  --duration-slow: 420ms;
+  --duration-entrance: 520ms;
+  --ease-standard: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-out: cubic-bezier(0, 0, 0.2, 1);
+
+  /* Brand Gradients (docs/DESIGN.md) */
+  --gradient-brand-hero: linear-gradient(135deg, #007862 0%, #004F43 100%);
+  --gradient-brand-soft: linear-gradient(135deg, #E5F3EF 0%, #FFFFFF 100%);
+  --gradient-brand-glow: radial-gradient(circle, rgba(0, 120, 98, 0.14) 0%, rgba(255, 255, 255, 0) 70%);
+}
