@@ -226,3 +226,30 @@ Use this template for future releases and development milestones.
 
 ### Status
 - Phase 03: **COMPLETE** (All exit criteria verified).
+
+
+---
+
+## [0.4.0-phase-04] — 2026-12-13
+
+### Added
+- **Homepage Sections (`src/components/home/`):** Implemented `HomeHero`, `HeroVisual`, `TrustIndicators`, `ServicesOverview`, `InteractiveServiceShowcase`, `FeaturedWork`, `WhyArrry`, `TechnologyCapabilities`, `DevelopmentProcess`, `HomeFAQ`, `FinalCTA`, and `index.ts`.
+- **Homepage Content & Tests:** Added typed homepage content in `src/content/home.ts` and unit tests in `tests/unit/home-content.test.ts`.
+
+### Changed
+- Replaced the Phase 01 design-system showcase in `src/app/page.tsx` with the production ARRRY Homepage (`/`), keeping the page root as a Server Component and isolating interactive islands.
+- Updated `Button.tsx` and `ButtonLink.tsx` so `variant="link"` wraps naturally on small mobile viewports (`320px`–`375px`).
+
+### Documentation
+- Updated `docs/IMPLEMENTATION.md` and `docs/CHANGELOG.md` with Phase 04 details, omitted verified-only sections (Testimonials), and verification results.
+
+### Verification
+- `npm run typecheck`: Passed.
+- `npm run lint`: Passed.
+- `npm test`: Passed (17/17 tests across 6 files).
+- `npm run build`: Passed (25/25 static pages).
+- `git diff --check`: Passed.
+- Live Browser Verification (Headless Chrome CDP): Verified across 10 viewports (`320px`–`1920px`), all interactive controls, `prefers-reduced-motion`, and desktop/mobile screenshots with 0 overflow, 0 broken images, and 0 console/network errors.
+
+### Status
+- Phase 04: **COMPLETE** (All exit criteria verified).
