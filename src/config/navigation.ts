@@ -1,23 +1,47 @@
-import type { NavItem } from '@/components/layout/Navigation';
 import { serviceCategories } from '@/config/services';
 
-export const primaryNavItems: NavItem[] = [
-  {
-    label: 'Services',
-    href: '/services',
-    children: serviceCategories.slice(0, 6).map((service) => ({
-      label: service.title,
-      description: service.shortDescription,
-      href: `/services/${service.slug}`,
-    })),
-  },
-  { label: 'Work', href: '/work' },
-  { label: 'Process', href: '/process' },
-  { label: 'About', href: '/about' },
-  { label: 'Blog', href: '/blog' },
-];
+export interface PrimaryNavLink {
+  label: string;
+  href: string;
+  hasMegaMenu?: boolean;
+}
 
-export const legalRoutes = [
-  { label: 'Privacy Policy', href: '/privacy-policy' },
-  { label: 'Terms & Conditions', href: '/terms-and-conditions' },
+export const primaryNavLinks: readonly PrimaryNavLink[] = [
+  { label: 'Services', href: '/services', hasMegaMenu: true },
+  { label: 'Work', href: '/work' },
+  { label: 'About', href: '/about' },
+  { label: 'Process', href: '/process' },
+  { label: 'Blog', href: '/blog' },
 ] as const;
+
+export const ctaLinks = {
+  primary: {
+    label: "Let's Talk",
+    href: '/contact',
+  },
+  secondary: {
+    label: 'Explore Services',
+    href: '/services',
+  },
+} as const;
+
+export const footerNavigation = {
+  company: [
+    { label: 'About', href: '/about' },
+    { label: 'Process', href: '/process' },
+    { label: 'Contact', href: '/contact' },
+  ],
+  explore: [
+    { label: 'Work', href: '/work' },
+    { label: 'Blog', href: '/blog' },
+    { label: 'All Services', href: '/services' },
+  ],
+  services: serviceCategories.map((service) => ({
+    label: service.title,
+    href: `/services/${service.slug}`,
+  })),
+  legal: [
+    { label: 'Privacy Policy', href: '/privacy-policy' },
+    { label: 'Terms & Conditions', href: '/terms-and-conditions' },
+  ],
+} as const;

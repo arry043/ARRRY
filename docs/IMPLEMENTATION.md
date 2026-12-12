@@ -853,3 +853,36 @@ ARRRY/
   - `npm test`: Passed (4 test files, 12 tests).
   - `npm run build`: Passed (22 routes generated including all 10 `/services/[slug]` pages, `/sitemap.xml`, `/robots.txt`).
   - `git diff --check`: Passed.
+
+
+---
+
+## 23. Phase 03 — Global Layout & Navigation Implementation (2026-12-13)
+
+- **Implementation Status:** COMPLETE — Implemented across all public routes and verified via TypeScript, ESLint, Vitest unit tests, Next.js production build, and live headless Chrome CDP multi-viewport testing.
+- **Global Layout Shell (`src/app/layout.tsx`):**
+  - Renders `<Header />`, `{children}`, and `<Footer />` inside `<MotionProvider>` across all routes, including `not-found.tsx` and `error.tsx`.
+  - Removed duplicate per-page `<Navigation>` wrappers from `src/app/page.tsx` and `src/components/shared/PageScaffold.tsx`.
+- **Header & Desktop Navigation (`src/components/layout/Header.tsx`, `src/components/layout/ServicesMegaMenu.tsx`):**
+  - Sticky `h-16` (`64px`) header with `backdrop-blur-md` and `scroll-padding-top: 5rem` in `src/app/globals.css` so anchor links are never hidden under the header.
+  - Left: Clickable official ARRRY `Logo` linking to `/`.
+  - Center (`lg+`): `Services` (mega menu trigger), `Work`, `About`, `Process`, `Blog` from `src/config/navigation.ts`.
+  - Right (`lg+`): Primary CTA **"Let's Talk"** (`/contact`) using `ButtonLink`.
+  - Services Mega Menu displays all 10 categories from `src/config/services.ts` with Lucide icons, `Core` badge on `AI & Machine Learning`, **"Explore Services →"** (`/services`), and **"Let's Talk →"** (`/contact`), supporting click, hover, Escape, outside-click, and route-change close.
+- **Active Route States (`src/lib/navigation.ts`):**
+  - `isRouteActive(pathname, href)` uses segment-boundary matching (`pathname === href || pathname.startsWith(`${href}/`)`) so `/workshop` does not activate `/work`, while nested routes like `/services/ai-machine-learning` activate `Services`.
+- **Mobile Navigation (`src/components/layout/MobileNavigation.tsx`):**
+  - Renders backdrop and `role="dialog" aria-modal="true"` drawer via `createPortal(..., document.body)` so `Header`'s `backdrop-filter` does not clip `position: fixed`.
+  - Includes expandable **Services** accordion with all 10 service links, primary links, **"Let's Talk"** CTA, background scroll locking (`body.style.overflow = 'hidden'`), Escape key close, focus restoration to the hamburger trigger, and auto-close on `pathname` change.
+- **Footer (`src/components/layout/Footer.tsx`):**
+  - Server-rendered `#1C222B` deep charcoal footer with official ARRRY `Logo` (`surface="dark"`, `priority`), tagline, Company / Services (all 10) / Explore columns, dynamic copyright year, and `Privacy Policy` / `Terms & Conditions` links. Social links omitted until real URLs are configured.
+- **Verification Results:**
+  - `npm run typecheck`: Passed (0 errors).
+  - `npm run lint`: Passed (0 errors, 0 warnings).
+  - `npm test`: Passed (5 files, 14 tests).
+  - `npm run build`: Passed (25/25 static pages).
+  - `git diff --check`: Passed.
+  - Live Browser Verification (Headless Chrome via CDP on `http://localhost:3000`):
+    - Viewports `320px`, `375px`, `390px`, `430px`, `768px`, `1024px`, `1280px`, `1440px`, `1920px`: `0` horizontal overflow, `0` broken images (`brokenImgs: 0`), `headerHeight: 65px` (`64px` + `1px` border).
+    - All 19 primary/service/legal routes returned HTTP `200` with `<header>`, `<main>`, and `<footer>`; unknown route returned HTTP `404` with `<header>` and `<footer>`.
+    - Desktop mega menu (10 service links, Escape, outside click), active route highlight on `/services/ai-machine-learning`, mobile drawer + accordion (10 service links) + scroll lock + Escape focus restoration, and `prefers-reduced-motion: reduce` all verified with `0` console errors and `0` failed network requests.

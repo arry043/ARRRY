@@ -196,3 +196,33 @@ Use this template for future releases and development milestones.
 
 ### Status
 - Phase 02: **COMPLETE** (All exit criteria verified).
+
+
+---
+
+## [0.3.0-phase-03] — 2026-12-13
+
+### Added
+- **Global Header & Desktop Navigation:** Implemented `src/components/layout/Header.tsx` and `src/components/layout/ServicesMegaMenu.tsx` featuring the official ARRRY logo, primary navigation (`Services`, `Work`, `About`, `Process`, `Blog`), 10-service mega menu, and primary CTA (`Let's Talk` → `/contact`).
+- **Mobile Navigation Drawer:** Implemented `src/components/layout/MobileNavigation.tsx` using `createPortal` to `document.body` with an expandable 10-service accordion, background scroll locking, Escape key handling, focus restoration, and auto-close on navigation.
+- **Global Footer:** Implemented server-rendered `src/components/layout/Footer.tsx` on `#1C222B` deep charcoal with dark-plate official logo, Company / Services (all 10) / Explore columns, dynamic copyright year, and legal links.
+- **Shared Layout & UI Additions:** Added `src/components/ui/ButtonLink.tsx`, `src/lib/navigation.ts` (`isRouteActive`), `src/components/layout/index.ts`, `wide`/`full` variants to `Container.tsx`, and `tests/unit/navigation.test.ts`.
+
+### Changed
+- Integrated `<Header />` and `<Footer />` globally in `src/app/layout.tsx`; removed duplicate per-page `<Navigation>` wrappers from `src/app/page.tsx` and `src/components/shared/PageScaffold.tsx`.
+- Expanded `src/config/navigation.ts` with centralized `primaryNavLinks`, `ctaLinks`, and `footerNavigation`.
+- Added `scroll-padding-top: 5rem` to `html` in `src/app/globals.css` for sticky-header anchor clearance.
+
+### Removed
+- Removed superseded `src/components/layout/Navigation.tsx`.
+
+### Verification
+- `npm run typecheck`: Passed.
+- `npm run lint`: Passed.
+- `npm test`: Passed (14/14 tests across 5 files).
+- `npm run build`: Passed (25/25 static pages).
+- `git diff --check`: Passed.
+- Live Browser Verification (Headless Chrome CDP): Verified across 9 viewports (`320px`–`1920px`), 19 routes + 404, mega menu, mobile drawer + accordion + scroll lock + focus restore, active states, and reduced motion with 0 console/network errors.
+
+### Status
+- Phase 03: **COMPLETE** (All exit criteria verified).

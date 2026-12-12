@@ -1,9 +1,7 @@
 import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
-import { primaryNavItems } from '@/config/navigation';
 import { Container } from '@/components/layout/Container';
-import { Navigation } from '@/components/layout/Navigation';
 import { Section } from '@/components/layout/Section';
 import { Badge } from '@/components/ui/Badge';
 import { StatePanel } from '@/components/ui/StatePanel';
@@ -28,20 +26,8 @@ export function PageScaffold({
   children,
 }: PageScaffoldProps) {
   return (
-    <div className="min-h-screen bg-white text-[var(--color-charcoal)]">
-      <Navigation
-        items={primaryNavItems}
-        actions={
-          <Link
-            href="/contact"
-            className="inline-flex h-9 items-center justify-center rounded-[var(--radius-xs)] bg-[var(--color-primary)] px-3.5 text-sm font-medium text-white transition-colors hover:bg-[var(--color-primary-hover)]"
-          >
-            Start a Project
-          </Link>
-        }
-      />
-      <main>
-        <Section surface="soft" spacing="md" bordered>
+    <main className="bg-white text-[var(--color-charcoal)]">
+      <Section surface="soft" spacing="md" bordered>
           <Container>
             <div className="mb-4 flex flex-wrap items-center gap-3">
               <Badge variant="primary">{sectionLabel}</Badge>
@@ -72,6 +58,5 @@ export function PageScaffold({
           </Container>
         </Section>
       </main>
-    </div>
   );
 }

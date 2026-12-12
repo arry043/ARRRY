@@ -6,7 +6,7 @@ import { Badge } from '@/components/ui/Badge';
 
 export default function NotFound() {
   return (
-    <main className="flex min-h-screen items-center bg-white">
+    <main className="flex min-h-[60vh] items-center bg-white">
       <Section surface="white" spacing="lg" className="w-full">
         <Container size="narrow" className="text-center">
           <div className="mb-6 flex justify-center">
