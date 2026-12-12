@@ -886,3 +886,35 @@ ARRRY/
     - Viewports `320px`, `375px`, `390px`, `430px`, `768px`, `1024px`, `1280px`, `1440px`, `1920px`: `0` horizontal overflow, `0` broken images (`brokenImgs: 0`), `headerHeight: 65px` (`64px` + `1px` border).
     - All 19 primary/service/legal routes returned HTTP `200` with `<header>`, `<main>`, and `<footer>`; unknown route returned HTTP `404` with `<header>` and `<footer>`.
     - Desktop mega menu (10 service links, Escape, outside click), active route highlight on `/services/ai-machine-learning`, mobile drawer + accordion (10 service links) + scroll lock + Escape focus restoration, and `prefers-reduced-motion: reduce` all verified with `0` console errors and `0` failed network requests.
+
+
+---
+
+## 24. Phase 04 — Homepage Development (2026-12-13)
+
+- **Implementation Status:** COMPLETE — Full homepage implemented on `/` as a Server Component (`src/app/page.tsx`) composing 11 modular sections with isolated client islands, verified via TypeScript, ESLint, Vitest, Next.js production build, and live headless Chrome CDP multi-viewport testing.
+- **Implemented Sections & Components (`src/components/home/` & `src/content/home.ts`):**
+  1. **Hero (`HomeHero.tsx` + `HeroVisual.tsx`):** Two-column layout featuring `ARRRY — Software Development Studio`, `Your Idea, Our Code.`, supporting positioning, primary CTA (`Start Your Project →` `/contact`), secondary CTA (`Explore Services` `/services`), and an interactive orbital transformation visual (`Idea → Design → Code → Product → Impact`) with `prefers-reduced-motion` support.
+  2. **Trust Indicators (`TrustIndicators.tsx`):** Factual 5-item capability strip (`End-to-End Development`, `Design to Deployment`, `AI-Ready Engineering`, `Web & Mobile Solutions`, `Ongoing Technical Support`) with zero fabricated metrics or client logos.
+  3. **Services Overview (`ServicesOverview.tsx`):** Asymmetric editorial grid sourced from `src/config/services.ts`, highlighting `AI & Machine Learning` as the Core Service alongside all 9 supporting disciplines and `Explore All Services →` (`/services`).
+  4. **Interactive Service Showcase (`InteractiveServiceShowcase.tsx`):** Accessible 5-tab interactive prototype (`AI Solutions`, `Web Experiences`, `Mobile Applications`, `Business Automation`, `Custom Software`), each clearly labeled `Illustrative Interactive Preview` with working inner controls (prompt selector, view toggle, mobile screen switcher, workflow step runner, queue filter).
+  5. **Featured Work (`FeaturedWork.tsx`):** Honest portfolio curation and NDA-readiness presentation linking to `/work` and `/contact` without inventing client names, fake slugs, or fabricated outcomes.
+  6. **Why ARRRY (`WhyArrry.tsx`):** 4 numbered engineering partnership pillars (`Business-First Thinking`, `End-to-End Delivery`, `Modern Engineering`, `Long-Term Partnership`).
+  7. **Technology Capabilities (`TechnologyCapabilities.tsx`):** 6 structured ecosystem groups (`Frontend`, `Backend & APIs`, `Mobile`, `AI & Machine Learning`, `Data & Storage`, `Cloud & DevOps`).
+  8. **Development Process (`DevelopmentProcess.tsx`):** 7-step connected timeline (`01 Discover` through `07 Support`) adapting from horizontal desktop to vertical mobile, linking to `/process`.
+  9. **Testimonials:** Intentionally omitted because no verified client testimonials exist in the repository (`REQUIREMENT.md` policy).
+  10. **FAQ (`HomeFAQ.tsx`):** Accessible 10-question accordion with `aria-expanded` and `aria-controls`.
+  11. **Final CTA (`FinalCTA.tsx`):** Deep charcoal (`#1C222B`) closing band with subtle radial teal glow, `Have an Idea? Let's Build It.`, and links to `/contact` and `/services`, flowing cleanly into the existing global `Footer`.
+- **Responsive & Accessibility Fixes Applied During Verification:**
+  - Updated `Button.tsx` and `ButtonLink.tsx` so `variant="link"` wraps cleanly (`whitespace-normal text-left`) on narrow screens instead of causing `320px` overflow.
+  - Tuned `HeroVisual.tsx` 5-stage button bar (`gap-1`, `px-1`, `text-[10px] sm:text-[11px]`, `min-w-0`) so `320px` renders with zero horizontal overflow.
+- **Verification Results:**
+  - `npm run typecheck`: Passed (0 errors).
+  - `npm run lint`: Passed (0 errors, 0 warnings).
+  - `npm test`: Passed (6 test files, 17 tests including `tests/unit/home-content.test.ts`).
+  - `npm run build`: Passed (25/25 static pages).
+  - `git diff --check`: Passed.
+  - Live Browser Verification (Headless Chrome via CDP on isolated production server):
+    - Viewports `320px`, `360px`, `375px`, `390px`, `430px`, `768px`, `1024px`, `1280px`, `1440px`, `1920px`: `0` horizontal overflow (`scrollWidth === innerWidth`), `0` broken images, `1` semantic `<h1>` (`Your Idea, Our Code.`), `0` console errors, `0` failed requests.
+    - Verified interactive controls (`HeroVisual` stage buttons, all 5 `InteractiveServiceShowcase` tabs + inner prototype controls, `HomeFAQ` accordion toggling, `prefers-reduced-motion: reduce`, and all CTA links).
+    - Inspected desktop and mobile screenshots across Hero, Showcase, FAQ, Lower Sections, and Full Page.

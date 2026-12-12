@@ -68,7 +68,8 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
         disabled={isDisabled}
         aria-busy={isLoading || undefined}
         className={cn(
-          'inline-flex items-center justify-center rounded-[var(--radius-xs)] font-medium whitespace-nowrap select-none cursor-pointer',
+          'inline-flex items-center justify-center rounded-[var(--radius-xs)] font-medium select-none cursor-pointer',
+          variant === 'link' ? 'whitespace-normal text-left' : 'whitespace-nowrap',
           'transition-[background-color,border-color,color,box-shadow,transform] duration-[var(--duration-fast)] ease-[var(--ease-standard)]',
           'active:scale-[0.99] disabled:pointer-events-none disabled:opacity-50',
           'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] focus-visible:ring-offset-2',
