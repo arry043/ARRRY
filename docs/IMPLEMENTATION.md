@@ -918,3 +918,37 @@ ARRRY/
     - Viewports `320px`, `360px`, `375px`, `390px`, `430px`, `768px`, `1024px`, `1280px`, `1440px`, `1920px`: `0` horizontal overflow (`scrollWidth === innerWidth`), `0` broken images, `1` semantic `<h1>` (`Your Idea, Our Code.`), `0` console errors, `0` failed requests.
     - Verified interactive controls (`HeroVisual` stage buttons, all 5 `InteractiveServiceShowcase` tabs + inner prototype controls, `HomeFAQ` accordion toggling, `prefers-reduced-motion: reduce`, and all CTA links).
     - Inspected desktop and mobile screenshots across Hero, Showcase, FAQ, Lower Sections, and Full Page.
+
+
+---
+
+## 25. Phase 05 — Services Architecture Implementation (2026-12-13)
+
+- **Implementation Status:** COMPLETE — Implemented `/services` overview and all ten statically pre-rendered `/services/[slug]` pages using a shared, reusable architecture with unique service-specific content, interactive visuals, SEO metadata, JSON-LD `Service` structured data, unit tests, and live headless Chrome CDP verification.
+- **Canonical Configuration & Content Separation:**
+  - `src/config/services.ts`: Single canonical source of truth for all 10 service slugs, IDs (`01`–`10`), titles, `shortName` labels, `shortDescription`, `cluster`, `isCore` (`ai-machine-learning`), `relatedSlugs`, `seoTitle`, and `seoDescription`, plus `ServiceSlug`, `isServiceSlug`, `getServiceBySlug`, `getServiceRoute`, and `getRelatedServices`.
+  - `src/content/services.ts`: Strongly typed `Record<ServiceSlug, ServiceDetailContent>` enforcing compile-time coverage for all 10 slugs without duplicating slugs or titles, plus `servicesOverviewContent`, `getServicePageData`, `getAllServicePages`, `getServiceMetadata`, and `getServiceStructuredData`.
+- **Services Overview (`/services`, `src/app/services/page.tsx`):**
+  - **Hero (`ServicesOverviewHero.tsx` + `ServicesEcosystemVisual.tsx`):** `WHAT WE BUILD` eyebrow, `Technology Services That Move Ideas Forward.` H1, `/contact` and `#service-categories` CTAs, and an interactive 4-pillar ecosystem visual.
+  - **Directory (`ServicesCatalogSection.tsx` + `ServiceCard.tsx`):** Highlights `01 AI & Machine Learning` in a dark-charcoal spotlight alongside three structured capability clusters covering the remaining 9 services.
+  - **Lifecycle (`ServicesLifecycleSection.tsx`):** 7-stage strip (`Idea → Planning → Design → Development → Testing → Deployment → Maintenance`).
+  - **Decision Guide (`ServicesChooserSection.tsx`):** Interactive cluster-filtered guide matching 10 business needs to their matching service pages.
+  - **Process Preview & CTA (`ServicesProcessPreview.tsx` + `ServiceCTA.tsx`):** Links to `/process`, `/contact`, and `/work`.
+- **Shared Service Detail Architecture (`src/app/services/[slug]/page.tsx` + `ServiceDetailTemplate.tsx`):**
+  - Uses `generateStaticParams()` and `dynamicParams = false` across all 10 approved slugs; unknown slugs return HTTP `404`.
+  - Modular section components in `src/components/services/`: `ServiceBreadcrumbs`, `ServiceHero`, `ServiceVisual` (`ServiceVisualsPrimary.tsx` + `ServiceVisualsSecondary.tsx` providing 10 distinct interactive SVG/CSS visuals), `ServiceIntroduction`, `ServiceSubservices` (3 layout variants: `spotlight`, `grid`, `numbered`), `ServiceCapabilities` (technical capabilities vs deliverables), `ServiceTechnologies` (verified stack per service), `ServiceUseCases` (clearly labeled illustrative scenarios), `ServiceRelatedWork` (verified-only portfolio treatment linking to `/work` and `/contact?service=<slug>` without fake projects), `ServiceProcess` (service-specific 6-step delivery approach), `ServiceFAQ` (accessible accordion), `ServiceRelatedServices`, and `ServiceCTA`.
+- **SEO & Accessibility:**
+  - Unique `title`, `description`, canonical URL, and Open Graph metadata generated via `createPageMetadata()` plus minimal verified JSON-LD `Service` structured data.
+  - Verified one `<h1>` per page (`56px` desktop Display XL), semantic `<nav aria-label="Breadcrumb">`, `aria-expanded`/`aria-controls` on FAQ accordions, `aria-pressed` on interactive visual controls, and `prefers-reduced-motion: reduce` support.
+- **Intentionally Omitted Content:**
+  - Specific client portfolio cards, project metrics, testimonials, fixed pricing, guaranteed timelines, and 24/7 SLA claims remain omitted until verified client case studies are added in Phase 07 and inquiry backend handling is added in Phase 09.
+- **Verification Results:**
+  - `npm run typecheck`: Passed (0 errors).
+  - `npm run lint`: Passed (0 errors, 0 warnings).
+  - `npm test`: Passed (6 test files, 23 tests including expanded `tests/unit/services.test.ts`).
+  - `npm run build`: Passed (25/25 static pages including all 10 SSG `/services/[slug]` routes).
+  - `git diff --check`: Passed.
+  - Live Browser Verification (Headless Chrome CDP on `http://localhost:3005`):
+    - `/services` checked across `320px`, `375px`, `768px`, `1024px`, `1280px`, `1440px`, `1920px`: 0 horizontal overflow, 0 broken images, all 10 service links verified, interactive ecosystem & chooser filter controls verified.
+    - All 10 `/services/[slug]` pages verified at `1440px` and `375px` (plus `768px` & `1024px` on `ai-machine-learning` and `web-development`): 0 overflow, 0 broken images, 0 console/hydration/network errors, `h1FontSize: 56px`, breadcrumbs, JSON-LD `Service`, related services, FAQ accordion toggling, `/contact?service=<slug>` CTA navigation, `prefers-reduced-motion: reduce`, and invalid slug HTTP `404` verified.
+    - Visual inspection caught and fixed a `tailwind-merge` (`cn()`) utility conflict in `ServiceHero.tsx` that had stripped `text-display-xl` and `text-body-lg`.

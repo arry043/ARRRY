@@ -1,8 +1,12 @@
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
-import { getServiceBySlug, serviceCategories } from '@/config/services';
-import { createPageMetadata } from '@/lib/metadata';
-import { PageScaffold } from '@/components/shared/PageScaffold';
+import { isServiceSlug, serviceCategories } from '@/config/services';
+import {
+  getServiceMetadata,
+  getServicePageData,
+  getServiceStructuredData,
+} from '@/content/services';
+import { ServiceDetailTemplate } from '@/components/services/ServiceDetailTemplate';
 
 export const dynamicParams = false;
 
@@ -16,14 +20,7 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const service = getServiceBySlug(slug);
-  if (!service) return {};
-
-  return createPageMetadata({
-    title: service.title,
-    description: service.shortDescription,
-    path: `/services/${service.slug}`,
-  });
+  return getServiceMetadata(slug);
 }
 
 export default async function ServiceDetailPage({
@@ -32,20 +29,21 @@ export default async function ServiceDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const service = getServiceBySlug(slug);
 
-  if (!service) {
+  if (!isServiceSlug(slug)) {
     notFound();
   }
 
+  const service = getServicePageData(slug);
+  const structuredData = getServiceStructuredData(slug);
+
   return (
-    <PageScaffold
-      sectionLabel={service.isCore ? 'Core Service' : 'Service Category'}
-      title={service.title}
-      description={service.shortDescription}
-      backHref="/services"
-      backLabel="All Services"
-      phaseNote="Phase 02 Route Foundation — Dedicated service content and interactive demonstrations are scheduled for Phase 05 and Phase 06."
-    />
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
+      />
+      <ServiceDetailTemplate service={service} />
+    </>
   );
 }

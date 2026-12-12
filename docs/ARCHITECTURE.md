@@ -58,8 +58,8 @@
 
 ## 6. Content Management Decision
 
-- **Decision:** **Typed local structured content** in `src/config/` (and `src/content/` / MDX in future phases when blog articles are authored).
-- **Status:** **Implemented** for service categories (`src/config/services.ts`) and navigation (`src/config/navigation.ts`); **Recommended for future phase** (MDX for Phase 10 Blog).
+- **Decision:** **Typed local structured content** in `src/config/` and `src/content/` (plus MDX in future phases when blog articles are authored).
+- **Status:** **Implemented** for service categories (`src/config/services.ts`), homepage content (`src/content/home.ts`), detailed service content (`src/content/services.ts`), and navigation (`src/config/navigation.ts`); **Recommended for future phase** (MDX for Phase 10 Blog).
 - **Reasoning:** Avoids external headless CMS overhead, vendor lock-in, and runtime API latency while keeping content type-safe and version-controlled.
 
 ---
@@ -141,6 +141,7 @@ Defined in `.env.example` and validated in `src/lib/env.ts`:
 
 - `src/components/ui/` — Stateless/interactive design primitives (no business logic).
 - `src/components/layout/` — Page framing (`Container`, `Section`, `Grid`, `Navigation`).
+- `src/components/services/` — Shared `/services` overview and `/services/[slug]` detail architecture plus 10 service-specific interactive visual components.
 - `src/components/shared/` — Brand/app-level composition (`Logo`, `MotionPrimitives`, `PageScaffold`).
 
 ---
