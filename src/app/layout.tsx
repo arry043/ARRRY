@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { Inter, JetBrains_Mono, Plus_Jakarta_Sans } from 'next/font/google';
+import { siteConfig } from '@/config/site';
 import { MotionProvider } from '@/components/shared/MotionPrimitives';
 import './globals.css';
 
@@ -22,12 +23,20 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(siteConfig.url),
   title: {
-    default: 'ARRRY — Your Idea, Our Code | Design System',
-    template: '%s | ARRRY',
+    default: siteConfig.defaultTitle,
+    template: siteConfig.titleTemplate,
   },
-  description:
-    'ARRRY Software Development Studio — Phase 01 Brand Identity & Design System Foundation.',
+  description: siteConfig.description,
+  openGraph: {
+    title: siteConfig.defaultTitle,
+    description: siteConfig.description,
+    url: siteConfig.url,
+    siteName: siteConfig.name,
+    locale: siteConfig.locale,
+    type: 'website',
+  },
 };
 
 export default function RootLayout({
