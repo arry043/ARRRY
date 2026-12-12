@@ -43,9 +43,8 @@ Versioning follows Semantic Versioning where applicable.
 - Created `docs/CHANGELOG.md`.
 
 ### Pending
-- Repository and environment audit.
 - Review and integration of the shared Design.md specification.
-- Final technology stack selection.
+- Final technology stack selection (pending Phase 00 approval).
 - Logo asset integration.
 - Design system implementation.
 - Application architecture.
@@ -56,6 +55,15 @@ Versioning follows Semantic Versioning where applicable.
 - Portfolio and case studies.
 - SEO and accessibility implementation.
 - Testing and production deployment.
+
+### Phase 00 — Repository & Environment Audit (2026-12-13)
+- **Completed:** Full read-only repository, Git, runtime environment, design specification, asset, and security baseline audit.
+- **Documentation Reviewed:** `docs/REQUIREMENT.md`, `docs/DESIGN.md`, `docs/IMPLEMENTATION.md`, `docs/CHANGELOG.md`, and external design reference `https://designmd.me/s/stripe-ak0tk`.
+- **Stack Recommendation Prepared:** Next.js (App Router), React, TypeScript, Tailwind CSS, Motion (`motion`), Lucide React, Zod, Resend + Turnstile (Phase 09), Vitest + Playwright, deployed on Vercel with GitHub Actions.
+- **Configuration Findings:** Documentation-only repository (`26dfbfc` on `main`); Node.js `v22.23.3` and npm `10.9.9` available locally; no `package.json`, `.gitignore`, `.env*`, or application code exists yet.
+- **Security Findings:** No committed secrets or code vulnerabilities; `.gitignore` and `.env.example` are missing and must be created before dependency installation or environment configuration.
+- **Outstanding Issues:** ARRRY logo/favicon assets are missing from the repository; `Sohne` font licensing/files need confirmation; real portfolio/testimonial content is required before Phase 07.
+- **Verification Status:** Read-only audit verified via Git commands, filesystem inspection, and `docs/IMPLEMENTATION.md` / `docs/CHANGELOG.md` diff checks. Application development has not started.
 
 ---
 

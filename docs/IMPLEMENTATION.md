@@ -587,25 +587,31 @@ Never mark an incomplete phase as completed.
 
 **Implementation policy:** Follow phases sequentially. A phase must meet its exit criteria before the next dependent phase is considered complete.
 
+---
+
 ## 20. Phase 00 — Repository & Environment Audit
 
-**Audit date:** 2026-12-13  
-**Repository:** https://github.com/arry043/ARRRY  
-**Audited ref:** `main`  
-**Audited commit:** `26dfbfc8ab02fa186214303c35fd2bb943b862b8`  
-**Audit scope:** Remote repository contents and GitHub metadata. Local filesystem and local Git status were not accessible during this audit.
+- **Audit Date:** 2026-12-13
+- **Auditor Role:** Senior Software Architect, Repository Auditor, DevOps Engineer & Application Security Engineer
+- **Repository:** `https://github.com/arry043/ARRRY`
+- **Audited Ref:** `main` (`26dfbfc8ab02fa186214303c35fd2bb943b862b8` baseline)
+- **Audit Scope:** Combined remote repository metadata inspection and local read-only repository/environment audit (no application code or dependencies installed)
 
-### 20.1 Repository Findings
+### 20.1 Repository & Git Findings (Verified Facts)
 
-- Repository is public and accessible.
-- Default branch: `main`.
-- Only one remote branch was found: `main`.
-- One initial commit was found.
-- The tracked tree contains only the `docs/` directory and four Markdown documents.
-- No application source code, package manifest, lockfile, build configuration, test configuration, CI workflow, deployment configuration or environment template was found.
-- No existing application implementation needs to be preserved based on the inspected remote tree.
+- **Repository URL:** `https://github.com/arry043/ARRRY.git` (public and accessible)
+- **Local Path:** `/Users/arry03/Desktop/ARRRY/ARRRY`
+- **Current Branch:** `main` (only remote branch; tracking `origin/main`)
+- **Initial Baseline Commit:** `26dfbfc` (`26dfbfc8ab02fa186214303c35fd2bb943b862b8`)
+- **Tracked Files (4 total):**
+  - `docs/CHANGELOG.md`
+  - `docs/DESIGN.md`
+  - `docs/IMPLEMENTATION.md`
+  - `docs/REQUIREMENT.md`
+- **Preservation Decisions:** All four existing documentation files in `docs/` are authoritative baseline documents and must be preserved. `docs/REQUIREMENT.md` and `docs/DESIGN.md` were not modified.
+- **Missing Project Essentials:** `.gitignore`, `README.md`, `.env.example`, `package.json`, `tsconfig.json`, CI/CD workflows (`.github/workflows/`), `public/`, `src/`, and `tests/`.
 
-### 20.2 Existing Documentation
+### 20.2 Existing Documentation & Design Specification Findings
 
 | File | Finding |
 |---|---|
@@ -614,15 +620,29 @@ Never mark an incomplete phase as completed.
 | `docs/CHANGELOG.md` | Contains the initial unreleased documentation baseline. |
 | `docs/DESIGN.md` | Contains ARRRY's brand color override and design-preservation rules. |
 
-The repository's `docs/DESIGN.md` is a color override, not the complete Stripe-inspired design specification. The shared design reference at https://designmd.me/s/stripe-ak0tk could not be retrieved during this audit. The full design specification must be exported or supplied before visual implementation.
+Both `docs/DESIGN.md` and the external Stripe-inspired reference (`https://designmd.me/s/stripe-ak0tk`, HTTP 200 OK) were inspected:
 
-### 20.3 Assets
+- **Brand Color Authority (`docs/DESIGN.md`):**
+  - Primary: `#007862`, Primary Hover: `#006653`, Primary Light: `#E5F3EF`, Primary Subtle: `#F0F8F5`
+  - Charcoal: `#2C313B`, Charcoal Deep: `#1C222B`
+  - White: `#FFFFFF`, Soft White: `#F5F7F7`, Slate: `#5E6873`, Muted: `#87919A`, Border: `#E5E9E8`
+  - Footer override: Dark Charcoal (`#2C313B` or `#1C222B`) with `#FFFFFF` primary text, `#C3CBCB` secondary text, `#43B69B` links.
+  - Strictly excludes Stripe's purple (`#533AFD`) and decorative orange/pink/blue/lime palette.
+- **Preserved Layout & Typography System (`designmd.me/s/stripe-ak0tk`):**
+  - **Font Family:** `sohne-var, -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif` (weights `300` default, `400` emphasis).
+  - **Type Scale:** Display XL `56px` (1.03 / -1.4px), Display MD `48px` (1.15 / -0.96px), Heading MD `32px` (1.1 / -0.64px), Body XL `26px`, Body LG `22px`, Body MD `18px`, Body SM `16px` (1.4), Nav/Button LG `14px`, Caption `12px`.
+  - **Spacing:** 8px base (`4px` multiples: `4, 8, 12, 16, 20, 24, 28, 32, 36, 40`).
+  - **Grid & Container:** Max width `1248px` at `1280px+`; 7-column desktop grid, 8-column mobile grid collapsing to 1 column below `768px`; breakpoints at `375px`, `768px`, `1024px`, `1280px`, `1440px`.
+  - **Border Radii:** `0px` (inputs, modals, badges), `4px` (buttons, icon buttons), `5px` (decorative), `6px` (cards), `8px` (large feature cards/overlays).
+  - **Elevation & Layering:** Flat, color-blocking hierarchy without box-shadows; 3-tier z-index (`1` base, `2` elevated, `3` maximum).
+  - **Touch Targets:** Minimum `40px` height (`48px` recommended on mobile).
 
-- No logo or image assets are currently tracked in the remote repository.
-- The requirements refer to a supplied ARRRY logo, but it is not present in the audited tree.
-- Add the approved logo and any required brand assets before the design implementation phase.
+### 20.3 Logo & Asset Findings (Verified Facts)
 
-Suggested future asset location:
+- **Logo / Brand Mark:** Unavailable (no SVG, PNG, or brand mark files exist in the repository).
+- **Favicon / Open Graph Images:** Unavailable.
+- **Fonts / Icons / Media / Motion Assets:** None present in the repository.
+- Add the approved logo and any required brand assets before the design implementation phase. Suggested future asset location (conventions, not existing files):
 
 ```text
 public/
@@ -633,144 +653,142 @@ public/
     └── motion/
 ```
 
-Use the actual supplied filenames and formats when available; the names above are conventions, not claims about existing files.
+### 20.4 Framework, Dependency & Runtime Findings (Verified Facts)
 
-### 20.4 Framework & Dependencies
-
-- Existing framework: None detected.
-- Existing runtime: Not configured.
-- Existing dependencies: None detected.
-- Package manager: Not selected.
-- Existing lockfile: None detected.
-- Existing build, lint, type-check and test scripts: None detected.
+- **Current Framework:** None detected (documentation-only repository; no application code or framework configuration exists).
+- **Package Manifests / Lockfiles:** None (`package.json`, `package-lock.json`, `pnpm-lock.yaml`, `yarn.lock` are absent).
+- **Existing Scripts:** None (no build, lint, type-check, or test scripts).
+- **Local Runtime Environment:**
+  - Node.js: `v22.23.3`
+  - npm: `10.9.9`
+  - pnpm: Not installed
+  - yarn: Not installed
+  - Git: `2.55.0`
 
 ### 20.5 Environment & Security Review
 
-- No `.env`, `.env.example`, environment schema or application configuration was found in the tracked tree.
-- No application secrets or exposed credentials were observed in the inspected files.
-- No application code exists yet to assess for injection, authentication, authorization, dependency or API vulnerabilities.
-- This is a repository-level baseline review, not a complete security certification.
-- The default branch is currently reported as unprotected. Consider enabling branch protection and requiring CI checks before production development accelerates.
-- Keep secrets out of Git. Add a safe `.env.example` only after actual environment variables are defined.
+- **Existing Environment Files:** None (`.env`, `.env.local`, `.env.example`, `.env.development`, `.env.production` do not exist).
+- **Committed Secrets:** None detected in tracked files.
+- **Planned Variable Categories (Recommendation for Phase 02+):**
+  - `Application`: `NEXT_PUBLIC_SITE_URL` (required for canonical URLs/sitemap/OG)
+  - `Email`: `RESEND_API_KEY`, `CONTACT_RECIPIENT_EMAIL` (required when contact form is implemented; server-only)
+  - `Spam Protection`: `TURNSTILE_SITE_KEY` (public), `TURNSTILE_SECRET_KEY` (server-only, optional until Phase 09)
+  - `Analytics`: Privacy-first analytics ID if enabled (optional)
+- **Missing Baseline Controls & Risks:**
+  1. **Medium — Missing `.gitignore`:** Without `.gitignore`, future `.env.local`, `.env`, and `node_modules/` risk accidental commit. *Remediation:* Create `.gitignore` in Phase 01/02 before installing dependencies or adding env files.
+  2. **Low — Unprotected Default Branch:** `main` is reported unprotected on GitHub. *Remediation:* Enable branch protection and require CI checks before production development accelerates.
+  3. **Informational — Missing `.env.example` & Env Validation:** Maintain a sanitized `.env.example` with variable names and descriptions only, never real values.
+  4. **Informational — Unassessed Runtime Controls:** Security headers (CSP, HSTS, X-Frame-Options), server-side form validation, rate limiting, and dependency vulnerability scanning cannot be assessed until application code exists.
 
-### 20.6 Local Git Status Limitation
+### 20.6 Recommended Technology Stack (Recommendation)
 
-GitHub's remote branch and commit metadata were inspected. The local clone's `git status`, untracked files, ignored files, local branches, remotes and uncommitted changes cannot be verified through remote repository inspection.
-
-Before local development, run:
-
-```bash
-git status --short
-git branch --show-current
-git remote -v
-git log -1 --oneline
-```
-
-Do not delete or overwrite local files based solely on this remote audit.
-
-### 20.7 Recommended Technology Stack
-
-The following is a proposal for approval, not an installed or verified stack.
+The following is a proposal for approval, not an installed or verified stack:
 
 | Area | Recommendation | Reason |
 |---|---|---|
-| Framework | Next.js App Router | SEO-friendly rendering, routing and React ecosystem |
+| Framework | Next.js (App Router) + React | SEO-friendly SSR/SSG across all 10 service routes, API route handlers, and optimized image/font loading |
 | Language | TypeScript | Type safety and maintainability |
-| Styling | Tailwind CSS, aligned to the supplied design specification | Efficient responsive implementation |
-| UI | Reusable React components | Consistency across pages and interactive demos |
-| UI motion | Motion | Component transitions and interaction |
-| Scroll storytelling | GSAP, only where needed | Advanced scroll-driven sequences |
-| Interactive animation | Rive, selectively | Stateful interactive motion graphics |
-| Rendered motion assets | Remotion, selectively | Pre-rendered service explainers and video |
-| 3D | Three.js / React Three Fiber, only when justified | Purposeful 3D visuals |
-| Forms/backend | Start with server-side Next.js capabilities; select external services after requirements review | Avoid premature infrastructure |
-| Database | Defer until CMS, lead storage or other persistence needs are finalized | No database requirement has been proven yet |
-| Hosting | Vercel is the initial deployment recommendation | Natural fit for Next.js; confirm account/domain constraints |
-| Source control | GitHub | Existing repository |
+| Styling | Tailwind CSS, aligned to `DESIGN.md` & `designmd.me` | Efficient responsive implementation of exact spacing, breakpoint, radius, and ARRRY color tokens |
+| UI Motion | Motion (`motion`) | Essential for interactive UI transitions, layout animations, and `prefers-reduced-motion` support |
+| Scroll Storytelling | GSAP (`gsap`), only where needed | Optional/targeted for complex scroll-driven sequences if Motion alone is insufficient |
+| Interactive Animation | Rive / Lottie, selectively | Only if specific `.riv` or `.json` assets are provided; avoid installing both unnecessarily |
+| Icons & Validation | Lucide React (`lucide-react`) + Zod | Lightweight SVG icons and shared client/server schema validation for inquiry forms |
+| Forms & Email (Phase 09) | Next.js Route Handlers + Resend + Cloudflare Turnstile | Secure server-side delivery and spam protection without premature database/CMS infrastructure |
+| Database / CMS | Defer until persistence needs are finalized | No database requirement is justified for initial launch |
+| Testing & Quality | ESLint, Prettier, `tsc --noEmit`, Vitest, Playwright | Unit, component, and end-to-end verification |
+| Hosting & CI | Vercel + GitHub Actions | Native Next.js hosting with automated lint, typecheck, test, and build checks |
 
-Do not install every animation library. Start with the smallest set that can deliver the approved designs while meeting performance and accessibility requirements.
+- **Avoid for Core UI:** Do not install Remotion (intended for rendered video, not interactive web UI) or Three.js / React Three Fiber unless a concrete 3D scene is approved. Start with the smallest set of animation libraries that delivers the approved experience.
 
-### 20.8 Proposed Initial Folder Structure
+### 20.7 Proposed Initial Folder Structure (Recommendation — Do Not Create in Phase 00)
 
-This is a proposed target structure, not the current repository state.
+This is a proposed target structure, not the current repository state. Do not create empty directories merely to match this diagram.
 
 ```text
 ARRRY/
+├── .github/
+│   └── workflows/
+│       └── ci.yml
 ├── docs/
+│   ├── CHANGELOG.md
 │   ├── DESIGN.md
-│   ├── REQUIREMENT.md
 │   ├── IMPLEMENTATION.md
-│   └── CHANGELOG.md
+│   └── REQUIREMENT.md
 ├── public/
 │   └── assets/
-│       ├── brand/
-│       ├── images/
-│       └── motion/
+│       ├── brand/          # ARRRY logo variants, favicon, OG image
+│       ├── images/         # Portfolio & case study media
+│       └── motion/         # Optional Lottie/Rive assets if needed
 ├── src/
-│   ├── app/
+│   ├── app/                # Next.js App Router pages & API route handlers
 │   ├── components/
-│   │   ├── layout/
-│   │   ├── sections/
-│   │   ├── services/
-│   │   ├── interactive/
-│   │   └── ui/
-│   ├── content/
-│   ├── lib/
-│   ├── config/
-│   └── styles/
+│   │   ├── layout/         # Header, mobile nav, footer, containers
+│   │   ├── sections/       # Homepage & shared page sections
+│   │   ├── services/       # Service page templates & subservice modules
+│   │   ├── interactive/    # AI, Dashboard, Mobile, Automation, API demos
+│   │   └── ui/             # Design-system primitives (Button, Card, Input, Badge)
+│   ├── content/            # Typed static content (services, process, FAQ, portfolio)
+│   ├── config/             # Site metadata, navigation, brand tokens
+│   ├── lib/                # Validation schemas, email client, utilities
+│   ├── hooks/              # Custom React hooks (reduced-motion, media queries)
+│   └── styles/             # Global CSS & CSS custom properties
 ├── tests/
+│   ├── unit/
+│   └── e2e/
 ├── .env.example
 ├── .gitignore
+├── next.config.ts
 ├── package.json
 ├── tsconfig.json
 └── README.md
 ```
 
-Adjust the structure to the selected framework's conventions during Phase 02. Do not create empty directories merely to match this diagram.
+### 20.8 Environment Setup Instructions (For Phase 01/02 Approval)
 
-### 20.9 Environment Setup Proposal
+- **Prerequisites:** Node.js `v22.x` LTS (verified `v22.23.3`), npm `10.x` (verified `10.9.9`), Git `2.x`.
+- **Setup Policy:**
+  1. Create `.gitignore` and commit the selected package manager's lockfile once scaffolded.
+  2. Maintain a sanitized `.env.example` with variable names and descriptions, never real values; copy to `.env.local` for local development.
+  3. Document development, lint, type-check, test, and build commands in the root `README.md`.
+- **Initialization Commands (after Phase 00 approval):**
+  ```bash
+  # 1. Copy environment template for local dev
+  cp .env.example .env.local
 
-After the stack is approved and scaffolded:
+  # 2. Install dependencies (once package.json is created in Phase 01/02)
+  npm install
 
-1. Install the current Node.js LTS release.
-2. Use the package manager selected for the repository and commit its lockfile.
-3. Install dependencies from the committed manifest.
-4. Create a local `.env.local` only for variables actually required.
-5. Keep `.env.local` ignored by Git.
-6. Maintain a sanitized `.env.example` with variable names and descriptions, never real values.
-7. Document development, lint, type-check, test and build commands in the root README.
-8. Verify a clean install and production build before marking the foundation complete.
+  # 3. Development server
+  npm run dev
 
-No environment variables are required or defined at the current audit baseline.
+  # 4. Verification commands
+  npm run lint
+  npx tsc --noEmit
+  npm test
+  npm run build
+  ```
 
-### 20.10 Risks, Dependencies & Open Items
+### 20.9 Risks, Dependencies & Audit Limitations
 
-| Item | Risk / Dependency | Required action |
+| Item | Risk / Dependency | Required Action |
 |---|---|---|
-| Full design specification | Only the color override is present in the repo | Export or provide the complete shared Design.md |
-| ARRRY logo | No logo asset found in the repository | Add the approved logo files |
-| Local working tree | Cannot be inspected remotely | Verify local Git status before work |
-| Technology approval | No stack has been installed or approved | Confirm proposed stack before Phase 02 |
-| Backend and database | Requirements are not yet sufficient to justify infrastructure | Decide after contact/CMS workflow design |
+| ARRRY logo & brand assets | No logo, favicon, or OG assets found in the repository (Blocker for Phase 01/03) | Supply approved logo files (light/dark SVG), favicon, and OG assets |
+| Commercial font licensing (`Sohne`) | `designmd.me/s/stripe-ak0tk` specifies `sohne-var` (Klim Type Foundry) | Confirm whether a Sohne license/woff2 will be provided or use an open-source fallback (`Inter` / `Plus Jakarta Sans` at weights 300/400) |
+| Real portfolio & testimonials | `REQUIREMENT.md` prohibits fabricated metrics, client logos, or testimonials | Supply real approved project data before Phase 07 |
+| Design spec `<input>` gap | `designmd.me/s/stripe-ak0tk` notes exact `<input>` styling was partially inferred | Finalize input states (focus, error, disabled) in Phase 01 using `DESIGN.md` tokens (`#E5E9E8` border, `#007862` focus ring) |
+| Technology approval | No stack has been installed or approved yet | Confirm proposed stack before Phase 02 |
+| Backend & database | No database requirement is proven for initial launch | Decide after contact/CMS workflow design |
 | Motion asset production | Custom motion visuals may require design and production time | Define a motion inventory and prioritize hero/service visuals |
-| Branch protection | Main is reported unprotected | Configure repository rules and CI checks |
+| Branch protection | `main` is reported unprotected on GitHub | Configure branch protection rules and required CI checks |
 
-### 20.11 Phase 00 Outcome
+### 20.10 Phase 00 Outcome
 
-**Remote repository audit:** Completed  
-**Existing remote code preservation review:** No application code found  
-**Documentation review:** Completed  
-**Framework and dependencies identification:** None present  
-**Logo asset identification:** No asset found in repository  
-**Full design specification review:** Blocked pending accessible source/export  
-**Environment review:** No environment configuration present  
-**Remote branch review:** Completed  
-**Local Git status:** Not verified  
-**Technology stack:** Proposed, awaiting approval  
-**Initial folder structure:** Proposed  
-**Environment setup:** Proposed  
-**Security review:** Baseline only; no application code to assess
+- **Remote & local repository audit:** Completed (`origin/main` and local `main` verified)
+- **Existing code preservation review:** Completed (no application code found; `docs/` preserved)
+- **Documentation & design spec review:** Completed (`docs/*.md` and `https://designmd.me/s/stripe-ak0tk` inspected)
+- **Framework and dependencies identification:** Completed (none present; local Node `v22.23.3` / npm `10.9.9` verified)
+- **Logo asset identification:** Completed (no assets found in repository; flagged as blocker for Phase 01/03)
+- **Environment & security review:** Completed (no committed secrets; `.gitignore` and `.env.example` needed before Phase 01/02)
+- **Technology stack, folder structure & setup instructions:** Proposed, awaiting approval
 
-**Phase 00 status: PARTIALLY COMPLETE — audit of the remote repository is complete, but the full design source, logo asset and local Git state remain unverified.**
-
-Do not start Phase 01 visual implementation until the design source and logo are available. Do not start Phase 02 application scaffolding until the technology stack is approved.
+**Phase 00 status: COMPLETED — awaiting review and approval before starting Phase 01 (visual implementation) and Phase 02 (application scaffolding).**
