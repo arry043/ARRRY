@@ -1,0 +1,114 @@
+# ARRRY — Changelog
+
+All notable changes to the ARRRY company website will be documented here.
+
+The format is based on Keep a Changelog.
+
+Versioning follows Semantic Versioning where applicable.
+
+- Added: New functionality.
+- Changed: Changes to existing functionality.
+- Fixed: Bug fixes.
+- Security: Security-related changes.
+- Removed: Removed functionality.
+- Documentation: Documentation changes.
+- Infrastructure: Deployment, architecture and configuration changes.
+
+---
+
+## [Unreleased]
+
+### Added
+- Initial project documentation structure.
+- Defined ARRRY company identity.
+- Defined company tagline: Your Idea, Our Code.
+- Defined ten primary service categories.
+- Established AI & Machine Learning as the core service category.
+- Defined website sitemap and page requirements.
+- Defined homepage content structure.
+- Established interactive motion graphics as a major project requirement.
+- Defined requirements for interactive dashboard, website and mobile application demonstrations.
+- Defined project inquiry requirements.
+- Defined portfolio and case study requirements.
+- Defined SEO, accessibility, performance and security requirements.
+
+### Changed
+- Adopted ARRRY-specific brand colors for the Stripe-inspired design direction.
+- Established white-first visual presentation with teal-green and charcoal accents.
+- Defined Stripe-inspired visual direction without copying Stripe's brand identity.
+
+### Documentation
+- Created `docs/REQUIREMENT.md`.
+- Created `docs/IMPLEMENTATION.md`.
+- Created `docs/CHANGELOG.md`.
+
+### Pending
+- Repository and environment audit.
+- Review and integration of the shared Design.md specification.
+- Final technology stack selection.
+- Logo asset integration.
+- Design system implementation.
+- Application architecture.
+- Homepage implementation.
+- Service page implementation.
+- Motion graphics implementation.
+- Contact and lead management.
+- Portfolio and case studies.
+- SEO and accessibility implementation.
+- Testing and production deployment.
+
+---
+
+## Changelog Entry Template
+
+Use this template for future releases and development milestones.
+
+## [Version] — YYYY-MM-DD
+
+### Added
+- New features and functionality.
+
+### Changed
+- Existing behavior or architecture changes.
+
+### Fixed
+- Bugs and defects resolved.
+
+### Security
+- Security improvements.
+
+### Removed
+- Removed features or code.
+
+### Documentation
+- Documentation changes.
+
+### Infrastructure
+- Hosting, deployment, CI/CD or environment changes.
+
+### Verification
+- Tests executed.
+- Build status.
+- Lint and type-check status.
+- Manual verification.
+- Known issues.
+
+### Status
+- In Progress / Completed / Verified / Released
+
+---
+
+## Release Guidelines
+
+1. Record meaningful changes immediately after implementation.
+2. Do not claim features are complete without verification.
+3. Keep unreleased changes under `[Unreleased]`.
+4. Move verified changes into a versioned release.
+5. Document breaking changes clearly.
+6. Include migration information when required.
+7. Record security-related changes.
+8. Keep entries concise and technically meaningful.
+
+**Initial baseline:** Documentation Version 1.0  
+**Implementation status:** Not yet started  
+**Release status:** Unreleased
