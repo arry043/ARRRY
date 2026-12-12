@@ -173,3 +173,26 @@ Use this template for future releases and development milestones.
 
 ### Status
 - Phase 01: **COMPLETE** (All exit criteria verified).
+
+
+---
+
+## [0.2.0-phase-02] — 2026-12-13
+
+### Added
+- **Architecture Documentation:** Created `docs/ARCHITECTURE.md` documenting stack, backend/database/CMS/hosting/media/email/analytics decisions, security strategy, route map, and extension points.
+- **Security & Environment Validation:** Added HTTP security headers and `poweredByHeader: false` in `next.config.ts`; added Zod-based `getPublicEnv` / `getServerEnv` validation in `src/lib/env.ts`; updated `.env.example`.
+- **Centralized Configuration:** Created `src/config/site.ts`, `src/config/services.ts` (all 10 approved service categories), and `src/config/navigation.ts`.
+- **Error Handling, Logging & Server Boundaries:** Added `src/lib/errors.ts`, `src/lib/logger.ts`, `src/lib/api-response.ts`, `src/lib/server/email.ts`, `src/components/ui/StatePanel.tsx`, `src/app/not-found.tsx`, `src/app/loading.tsx`, `src/app/error.tsx`, and `src/app/global-error.tsx`.
+- **Route Architecture & SEO:** Implemented `src/lib/metadata.ts`, `src/app/sitemap.ts`, `src/app/robots.ts`, `src/components/shared/PageScaffold.tsx`, and route scaffolds for `/services`, `/services/[slug]` (10 static service routes), `/work`, `/work/[slug]`, `/about`, `/process`, `/contact`, `/blog`, `/blog/[slug]`, `/privacy-policy`, and `/terms-and-conditions`.
+- **Testing & CI:** Added `vitest` (`vitest.config.ts`, 4 unit test suites in `tests/unit/`) and `.github/workflows/ci.yml`.
+
+### Verification
+- `npm run typecheck`: Passed.
+- `npm run lint`: Passed.
+- `npm test`: Passed (12/12 unit tests across 4 files).
+- `npm run build`: Passed (all static & dynamic routes compiled cleanly).
+- `git diff --check`: Passed.
+
+### Status
+- Phase 02: **COMPLETE** (All exit criteria verified).

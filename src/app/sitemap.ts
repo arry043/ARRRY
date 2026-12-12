@@ -1,0 +1,33 @@
+import type { MetadataRoute } from 'next';
+import { serviceCategories } from '@/config/services';
+import { siteConfig } from '@/config/site';
+
+const staticPaths = [
+  '/',
+  '/services',
+  '/work',
+  '/about',
+  '/process',
+  '/contact',
+  '/blog',
+  '/privacy-policy',
+  '/terms-and-conditions',
+] as const;
+
+export default function sitemap(): MetadataRoute.Sitemap {
+  const baseUrl = siteConfig.url;
+
+  const staticEntries: MetadataRoute.Sitemap = staticPaths.map((path) => ({
+    url: new URL(path, baseUrl).toString(),
+    changeFrequency: path === '/' ? 'weekly' : 'monthly',
+    priority: path === '/' ? 1 : 0.7,
+  }));
+
+  const serviceEntries: MetadataRoute.Sitemap = serviceCategories.map((service) => ({
+    url: new URL(`/services/${service.slug}`, baseUrl).toString(),
+    changeFrequency: 'monthly',
+    priority: service.isCore ? 0.9 : 0.8,
+  }));
+
+  return [...staticEntries, ...serviceEntries];
+}

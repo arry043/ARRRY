@@ -19,5 +19,6 @@ export { RadioGroup, type RadioGroupProps, type RadioOption } from './RadioGroup
 export { Select, type SelectOption, type SelectProps } from './Select';
 export { Skeleton, type SkeletonProps } from './Skeleton';
 export { Spinner, type SpinnerProps } from './Spinner';
+export { StatePanel, type StatePanelProps } from './StatePanel';
 export { Textarea, type TextareaProps } from './Textarea';
 export { Tooltip, type TooltipProps } from './Tooltip';
