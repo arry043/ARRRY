@@ -792,3 +792,37 @@ ARRRY/
 - **Technology stack, folder structure & setup instructions:** Proposed, awaiting approval
 
 **Phase 00 status: COMPLETED — awaiting review and approval before starting Phase 01 (visual implementation) and Phase 02 (application scaffolding).**
+
+
+---
+
+## 21. Phase 01 — Brand & Design System Implementation (2026-12-13)
+
+- **Implementation Status:** COMPLETE — Implemented and verified via TypeScript, ESLint, Next.js production build, and live headless Chrome DevTools Protocol (CDP) multi-viewport browser testing.
+- **Framework & Dependencies Installed:**
+  - `next` (`^15.3.3`, resolved `15.5.29`), `react` (`^19.1.0`), `react-dom` (`^19.1.0`) — App Router foundation and `next/font/google` / `next/image`.
+  - `tailwindcss` (`^4.1.7`), `@tailwindcss/postcss` (`^4.1.7`), `clsx` (`^2.1.1`), `tailwind-merge` (`^3.3.0`) — Token-aligned styling and class composition.
+  - `motion` (`^12.12.1`) — Hardware-accelerated UI transitions with `<MotionConfig reducedMotion="user">`.
+  - `lucide-react` (`^0.511.0`) — Crisp SVG icon system.
+  - `typescript` (`^5.8.3`), `eslint` (`^9.26.0`), `eslint-config-next` (`^15.3.3`), `@eslint/eslintrc` (`^3.3.1`), `@types/node`, `@types/react`, `@types/react-dom`.
+- **Implemented Files:**
+  - Config & Setup: `.gitignore`, `.env.example`, `package.json`, `tsconfig.json`, `next.config.ts`, `postcss.config.mjs`, `eslint.config.mjs`.
+  - Brand Assets: `public/assets/brand/arrry-logo.png`, `public/assets/brand/arrry-mark.png`, `src/app/icon.png`.
+  - Tokens & Styles: `src/styles/tokens.css`, `src/app/globals.css`, `src/config/tokens.ts`, `src/config/brand.ts`, `src/lib/utils.ts`, `src/lib/motion.ts`.
+  - Layout & Shared: `src/components/shared/Logo.tsx`, `src/components/shared/MotionPrimitives.tsx`, `src/components/layout/Container.tsx`, `src/components/layout/Section.tsx`, `src/components/layout/Grid.tsx`, `src/components/layout/Navigation.tsx`.
+  - UI Primitives (`src/components/ui/`): `Button.tsx`, `Card.tsx`, `Badge.tsx`, `Divider.tsx`, `IconWrapper.tsx`, `Tooltip.tsx`, `Spinner.tsx`, `Skeleton.tsx`, `FormField.tsx`, `Input.tsx`, `Textarea.tsx`, `Select.tsx`, `Checkbox.tsx`, `RadioGroup.tsx`, `index.ts`.
+  - App Entry & Phase 01 Showcase: `src/app/layout.tsx`, `src/app/page.tsx`.
+- **Verification Results:**
+  - `npm run typecheck` (`tsc --noEmit`): Passed (0 errors).
+  - `npm run lint` (`eslint .`): Passed (0 errors, 0 warnings).
+  - `npm run build` (`next build`): Passed (static routes `/`, `/_not-found`, `/icon.png` built cleanly).
+  - `git diff --check`: Passed (0 whitespace issues).
+  - Live Browser Verification (Headless Google Chrome via CDP on `http://localhost:3000`):
+    - Tested viewports: `320px`, `375px`, `390px`, `768px`, `1024px`, `1440px`, `1920px`.
+    - Horizontal overflow: `0` across all 7 viewports (`scrollWidth === innerWidth`).
+    - Images/Logos: `brokenImgs: 0`; all 4 logo/mark instances loaded with 1:1 aspect ratio.
+    - Console errors & failed requests: `0` console errors, `0` failed network requests.
+    - Interactive checks: Desktop `Foundations` dropdown opened cleanly, `RadioGroup` state updated on click, mobile (`375px`) hamburger menu opened mobile navigation drawer cleanly, and `prefers-reduced-motion: reduce` media query matched.
+    - Visual inspection caught and fixed: `StaggerGroup` color-palette visibility on initial load (`trigger="mount"` added to `MotionPrimitives.tsx`) and `Spinner` contrast on dark cards (`surface="dark"` added to `Spinner.tsx`).
+- **Remaining Limitations:**
+  - `sohne-var` commercial font files are not in the repository; `Plus Jakarta Sans` + `Inter` are configured as the open-source fallback stack.

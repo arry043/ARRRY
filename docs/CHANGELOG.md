@@ -144,3 +144,32 @@ Use this template for future releases and development milestones.
 - Remote repository audit: Completed.
 - Phase 00 overall: Partially complete; awaiting full design specification, logo asset and local Git status verification.
 - No application code or dependencies added.
+
+
+---
+
+## [0.1.0-phase-01] — 2026-12-13
+
+### Added
+- **Application & Tooling Foundation:** Created `package.json`, `tsconfig.json`, `next.config.ts`, `postcss.config.mjs`, `eslint.config.mjs`, `.gitignore`, and `.env.example` using Next.js 15 (App Router), React 19, TypeScript, Tailwind CSS v4, Motion (`motion`), and Lucide React.
+- **Official Brand Assets:** Integrated `public/assets/brand/arrry-logo.png` (original `1024×1024` transparent PNG), `public/assets/brand/arrry-mark.png` (cropped `512×512` arrow mark), and `src/app/icon.png` (`64×64` app icon).
+- **Design Tokens & Typography:** Implemented centralized CSS tokens (`src/styles/tokens.css`, `src/app/globals.css`), typed JS tokens (`src/config/tokens.ts`, `src/config/brand.ts`), and `next/font/google` (`Plus_Jakarta_Sans`, `Inter`, `JetBrains_Mono`) in `src/app/layout.tsx`.
+- **Reusable Layout & UI Primitives:** Built `Logo`, `Container`, `Section`, `Grid`, `Navigation` (with dropdown and mobile drawer), `Button`, `Card`, `Badge`, `Divider`, `IconWrapper`, `Tooltip`, `Spinner`, `Skeleton`, `FormField`, `Input`, `Textarea`, `Select`, `Checkbox`, `RadioGroup`, and `MotionPrimitives` (`MotionProvider`, `FadeIn`, `StaggerGroup`, `StaggerItem`).
+- **Phase 01 Design System Showcase:** Implemented `src/app/page.tsx` to preview brand identity, tokens, typography, components, forms, and responsive grid.
+
+### Documentation
+- Updated `docs/DESIGN.md`, `docs/IMPLEMENTATION.md`, and `docs/CHANGELOG.md` with Phase 01 design system specifications, file inventory, dependencies, and verification status.
+
+### Fixed
+- Added `trigger?: 'inView' | 'mount'` to `FadeIn` and `StaggerGroup` in `src/components/shared/MotionPrimitives.tsx` so above-the-fold/immediate showcase grids (such as the Color Palette) render without waiting for scroll intersection.
+- Added `surface?: 'light' | 'dark'` to `Spinner` in `src/components/ui/Spinner.tsx` (`#43B69B` on dark surfaces for high contrast).
+
+### Verification
+- `npm run typecheck` (`tsc --noEmit`): Passed.
+- `npm run lint` (`eslint .`): Passed.
+- `npm run build` (`next build`): Passed.
+- `git diff --check`: Passed.
+- Live Browser Verification (Headless Chrome via CDP on `http://localhost:3000`): Passed across `320px`, `375px`, `390px`, `768px`, `1024px`, `1440px`, and `1920px` (zero horizontal overflow, zero broken images, zero console/network errors, interactive dropdown/radio/mobile-drawer verified, `prefers-reduced-motion` verified, desktop & mobile screenshots inspected).
+
+### Status
+- Phase 01: **COMPLETE** (All exit criteria verified).
