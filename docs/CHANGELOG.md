@@ -253,3 +253,36 @@ Use this template for future releases and development milestones.
 
 ### Status
 - Phase 04: **COMPLETE** (All exit criteria verified).
+
+
+---
+
+## [0.5.0-phase-05] — 2026-12-13
+
+### Added
+- **Services Overview Page (`/services`):** Implemented `ServicesOverviewHero`, `ServicesEcosystemVisual`, `ServicesCatalogSection`, `ServiceCard`, `ServicesLifecycleSection`, `ServicesChooserSection`, and `ServicesProcessPreview` in `src/components/services/` and wired into `src/app/services/page.tsx`.
+- **Shared Service Detail Architecture (`/services/[slug]`):** Implemented `ServiceDetailTemplate`, `ServiceBreadcrumbs`, `ServiceHero`, `ServiceIntroduction`, `ServiceSubservices`, `ServiceCapabilities`, `ServiceTechnologies`, `ServiceUseCases`, `ServiceRelatedWork`, `ServiceProcess`, `ServiceFAQ`, `ServiceRelatedServices`, and `ServiceCTA`.
+- **Ten Service-Specific Interactive Visuals:** Built 10 bespoke, reduced-motion-safe interactive hero visuals (`ServiceVisual`, `ServiceVisualsPrimary`, `ServiceVisualsSecondary`) tailored to each service category.
+- **Typed Service Content & SEO Helpers:** Added `src/content/services.ts` keyed by `ServiceSlug` with unique content, subservices, capabilities, deliverables, verified stacks, illustrative scenarios, 6-step service processes, 5 FAQs per service, `getServiceMetadata()`, and `getServiceStructuredData()` (`Service` JSON-LD).
+- **Tests:** Expanded `tests/unit/services.test.ts` to 9 tests validating all 10 slugs, routes, uniqueness, related service links, decision guide coverage, metadata, and JSON-LD structured data.
+
+### Changed
+- Expanded `src/config/services.ts` with canonical `id`, `shortName`, `route`, `cluster`, `relatedSlugs`, `seoTitle`, `seoDescription`, `isServiceSlug()`, `getServiceRoute()`, and `getRelatedServices()`.
+- Updated `src/app/services/[slug]/page.tsx` from the Phase 02 scaffold to render `ServiceDetailTemplate` with `Service` JSON-LD structured data while preserving `dynamicParams = false` and `generateStaticParams()`.
+
+### Fixed
+- Resolved a `tailwind-merge` conflict in `ServiceHero.tsx` caught during screenshot inspection where `cn('text-display-xl', ...)` had stripped custom typography classes `.text-display-xl` and `.text-body-lg`.
+
+### Documentation
+- Updated `docs/IMPLEMENTATION.md`, `docs/ARCHITECTURE.md`, and `docs/CHANGELOG.md` with Phase 05 architecture, omitted verified-only items, and verification results.
+
+### Verification
+- `npm run typecheck`: Passed.
+- `npm run lint`: Passed.
+- `npm test`: Passed (23/23 tests across 6 files).
+- `npm run build`: Passed (25/25 static pages including all 10 SSG `/services/[slug]` routes).
+- `git diff --check`: Passed.
+- Live Browser Verification (Headless Chrome CDP): Verified `/services`, all 10 `/services/[slug]` routes, invalid slug `404`, `/contact?service=<slug>`, interactive visuals, FAQ accordions, responsive viewports (`320px`–`1920px`), and `prefers-reduced-motion` with 0 overflow, 0 broken images, and 0 console/network errors.
+
+### Status
+- Phase 05: **COMPLETE** (All exit criteria verified).
