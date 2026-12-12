@@ -12,7 +12,6 @@ import {
 import { brand } from '@/config/brand';
 import { Container } from '@/components/layout/Container';
 import { Grid } from '@/components/layout/Grid';
-import { Navigation, type NavItem } from '@/components/layout/Navigation';
 import { Section } from '@/components/layout/Section';
 import { Logo } from '@/components/shared/Logo';
 import {
@@ -42,33 +41,6 @@ import {
   Tooltip,
 } from '@/components/ui';
 
-const navItems: NavItem[] = [
-  { label: 'Identity', href: '#identity', active: true },
-  {
-    label: 'Foundations',
-    href: '#colors',
-    children: [
-      {
-        label: 'Color Palette',
-        description: 'Approved teal, charcoal, and white surface tokens',
-        href: '#colors',
-      },
-      {
-        label: 'Typography',
-        description: 'Fluid type scale and hierarchy',
-        href: '#typography',
-      },
-      {
-        label: 'Grid & Layout',
-        description: '12-column responsive container system',
-        href: '#grid',
-      },
-    ],
-  },
-  { label: 'Components', href: '#components' },
-  { label: 'Forms', href: '#forms' },
-];
-
 const colorSwatches = [
   { name: 'Primary', token: '--color-primary', hex: '#007862', darkText: false },
   { name: 'Primary Hover', token: '--color-primary-hover', hex: '#006653', darkText: false },
@@ -89,27 +61,8 @@ export default function DesignSystemPage() {
   const [inquiryInput, setInquiryInput] = useState('');
 
   return (
-    <div className="min-h-screen bg-white text-[var(--color-charcoal)]">
-      <Navigation
-        items={navItems}
-        actions={
-          <>
-            <Button variant="ghost" size="sm">
-              Docs
-            </Button>
-            <Button
-              variant="primary"
-              size="sm"
-              rightIcon={<ArrowRight className="h-4 w-4" />}
-            >
-              Phase 01 Ready
-            </Button>
-          </>
-        }
-      />
-
-      <main>
-        {/* Hero Header */}
+    <main className="bg-white text-[var(--color-charcoal)]">
+      {/* Hero Header */}
         <Section surface="white" spacing="lg" bordered>
           <Container>
             <FadeIn>
@@ -536,6 +489,5 @@ export default function DesignSystemPage() {
           </Container>
         </Section>
       </main>
-    </div>
   );
 }

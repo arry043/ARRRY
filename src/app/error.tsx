@@ -18,7 +18,7 @@ export default function ErrorBoundary({
   }, [error]);
 
   return (
-    <main className="flex min-h-screen items-center bg-white">
+    <main className="flex min-h-[60vh] items-center bg-white">
       <Section surface="white" spacing="md" className="w-full">
         <Container size="narrow">
           <StatePanel
