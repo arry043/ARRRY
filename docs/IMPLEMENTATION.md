@@ -952,3 +952,32 @@ ARRRY/
     - `/services` checked across `320px`, `375px`, `768px`, `1024px`, `1280px`, `1440px`, `1920px`: 0 horizontal overflow, 0 broken images, all 10 service links verified, interactive ecosystem & chooser filter controls verified.
     - All 10 `/services/[slug]` pages verified at `1440px` and `375px` (plus `768px` & `1024px` on `ai-machine-learning` and `web-development`): 0 overflow, 0 broken images, 0 console/hydration/network errors, `h1FontSize: 56px`, breadcrumbs, JSON-LD `Service`, related services, FAQ accordion toggling, `/contact?service=<slug>` CTA navigation, `prefers-reduced-motion: reduce`, and invalid slug HTTP `404` verified.
     - Visual inspection caught and fixed a `tailwind-merge` (`cn()`) utility conflict in `ServiceHero.tsx` that had stripped `text-display-xl` and `text-body-lg`.
+
+
+---
+
+## 26. Phase 06 — Motion Graphics & Interaction System (2026-12-13)
+
+- **Implementation Status:** COMPLETE — Centralized motion architecture, five modular interactive product demonstrations, homepage motion enhancements, dynamic code-splitting, unit tests, and headless Chrome CDP performance/responsive verification completed.
+- **Technology Selection:**
+  - Retained existing `motion` (`12.43.0`) + CSS transitions + SVG.
+  - **Intentionally Not Installed:** GSAP, Rive, Lottie, Remotion, and Three.js were omitted because `motion` + CSS + SVG cover all UI, layout, state-driven, and reduced-motion requirements without adding runtime bundle overhead or unused asset pipelines.
+- **Centralized Motion Architecture:**
+  - `src/lib/motion/`: `transitions.ts`, `variants.ts`, `presets.ts`, `accessibility.ts` (`resolveTransition`, `resolveVariants`, `reducedMotionConfig`), and `index.ts` (replaced flat `src/lib/motion.ts`).
+  - `src/components/motion/`: `MotionProvider`, `FadeIn`, `Reveal`, `StaggerGroup`/`StaggerItem`, `ScaleIn`, `SlideIn`, and `index.ts` (re-exported via `src/components/shared/MotionPrimitives.tsx` for backward compatibility).
+- **Interactive Service Demonstrations (`src/components/demos/`):**
+  - Shared primitives (`DemoPrimitives.tsx`): `DemoContainer`, `DemoToolbar`, `DemoStatus` (`aria-live="polite"`), `DemoCodeBlock`, `DemoChart`, `DemoDeviceFrame`.
+  - **AI Demo (`AiDemo/`):** Text input, 3 suggested prompts, simulated 4-stage pipeline (`User Input → Context Retrieval → Guarded Reasoning → Response Generation`), deterministic local responses, and reset.
+  - **Dashboard Demo (`DashboardDemo/`):** Responsive sidebar/mobile-tabs (`Overview`, `Operations`, `Releases`), `7d`/`30d` timeframe filters, sample metrics, interactive `DemoChart`, and queue items.
+  - **Mobile App Demo (`MobileAppDemo/`):** Responsive `DemoDeviceFrame` with switchable `Overview`, `Booking` (time-slot confirmation), and `Alerts` (dismiss/restore) screens.
+  - **Automation Demo (`AutomationDemo/`):** 4-node workflow (`Trigger Event → Validate Condition → Execute Action → Record Result`), animated progress bar, failure-simulation toggle at Node 02, and retry/reset.
+  - **API Demo (`ApiDemo/`):** Deterministic local visualizer for `GET /api/v1/products`, `POST /api/v1/orders`, and `GET /api/v1/users` with simulated loading, status badges, and illustrative sample latency.
+- **Homepage & Code-Splitting Enhancements:**
+  - `ServiceVisual.tsx` and `InteractiveServiceShowcase.tsx` use `next/dynamic` so heavy demo chunks load only for the active service or selected showcase tab.
+  - `HomeHero.tsx`, `HeroVisual.tsx`, `WhyArrry.tsx`, `TechnologyCapabilities.tsx`, and `DevelopmentProcess.tsx` enhanced with centralized `FadeIn`, `ScaleIn`, `StaggerGroup`, and `AnimatePresence` transitions.
+- **Bundle-Size & Performance Measurements:**
+  - `/services/[slug]` First Load JS reduced from `165 kB` (Phase 05) to `119 kB` (Phase 06) via per-slug `next/dynamic` splitting (`/` `175 kB` First Load JS; shared chunk `103 kB`).
+  - Local headless Chrome CDP measurements against production `next start`: `/` (`FCP 104 ms`, `LCP 668 ms`, `CLS 0`), `/services/ai-machine-learning` (`FCP 64 ms`, `LCP 64 ms`, `CLS 0`), `/services/web-development` (`FCP 32 ms`, `LCP 32 ms`, `CLS 0`). (Lighthouse CLI and INP were not directly measured in this local pass.)
+- **Verification Results:**
+  - `npm run typecheck`, `npm run lint`, `npm test` (8 files, 30 tests), `npm run build` (25/25 routes), `git diff --check`: all passed.
+  - Headless Chrome CDP: verified all 5 homepage showcase tabs, all 5 interactive demos, remaining 5 service visuals, 10 viewports (`320px`–`1920px`) with zero horizontal overflow, `prefers-reduced-motion: reduce`, and 0 console/page/network errors.

@@ -1,6 +1,7 @@
 import { technologyEcosystem } from '@/content/home';
 import { Container } from '@/components/layout/Container';
 import { Section } from '@/components/layout/Section';
+import { StaggerGroup, StaggerItem } from '@/components/motion';
 
 export function TechnologyCapabilities() {
   return (
@@ -19,9 +20,9 @@ export function TechnologyCapabilities() {
           </p>
         </div>
 
-        <div className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <StaggerGroup className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {technologyEcosystem.map((group) => (
-            <div
+            <StaggerItem
               key={group.category}
               className="rounded-[var(--radius-md)] border border-[var(--color-border)] bg-white p-6"
             >
@@ -41,9 +42,9 @@ export function TechnologyCapabilities() {
                   </li>
                 ))}
               </ul>
-            </div>
+            </StaggerItem>
           ))}
-        </div>
+        </StaggerGroup>
       </Container>
     </Section>
   );

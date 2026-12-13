@@ -2,6 +2,7 @@ import { ArrowRight } from 'lucide-react';
 import { ctaLinks } from '@/config/navigation';
 import { Container } from '@/components/layout/Container';
 import { Section } from '@/components/layout/Section';
+import { FadeIn, ScaleIn } from '@/components/motion';
 import { Badge } from '@/components/ui/Badge';
 import { ButtonLink } from '@/components/ui/ButtonLink';
 import { HeroVisual } from '@/components/home/HeroVisual';
@@ -12,7 +13,7 @@ export function HomeHero() {
       <Container>
         <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-10">
           {/* Left: Brand Positioning & Primary CTAs */}
-          <div className="lg:col-span-6">
+          <FadeIn trigger="mount" className="lg:col-span-6">
             <Badge variant="status" className="mb-5">
               ARRRY — Software Development Studio
             </Badge>
@@ -49,12 +50,12 @@ export function HomeHero() {
                 {ctaLinks.secondary.label}
               </ButtonLink>
             </div>
-          </div>
+          </FadeIn>
 
           {/* Right: Signature Motion Visual */}
-          <div className="lg:col-span-6">
+          <ScaleIn trigger="mount" delay={0.08} className="lg:col-span-6">
             <HeroVisual />
-          </div>
+          </ScaleIn>
         </div>
       </Container>
     </Section>

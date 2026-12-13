@@ -3,6 +3,7 @@ import { ArrowRight } from 'lucide-react';
 import { processSteps } from '@/content/home';
 import { Container } from '@/components/layout/Container';
 import { Section } from '@/components/layout/Section';
+import { FadeIn } from '@/components/motion';
 
 export function DevelopmentProcess() {
   return (
@@ -31,7 +32,8 @@ export function DevelopmentProcess() {
         </div>
 
         {/* Desktop: Connected Horizontal Timeline | Mobile: Connected Vertical Timeline */}
-        <ol className="relative mt-12 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-7 lg:gap-4">
+        <FadeIn>
+          <ol className="relative mt-12 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-7 lg:gap-4">
           {processSteps.map((step, index) => (
             <li
               key={step.step}
@@ -59,7 +61,8 @@ export function DevelopmentProcess() {
               </div>
             </li>
           ))}
-        </ol>
+          </ol>
+        </FadeIn>
       </Container>
     </Section>
   );
