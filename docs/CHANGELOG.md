@@ -286,3 +286,35 @@ Use this template for future releases and development milestones.
 
 ### Status
 - Phase 05: **COMPLETE** (All exit criteria verified).
+
+
+---
+
+## [0.6.0-phase-06] — 2026-12-13
+
+### Added
+- **Centralized Motion System:** Created `src/lib/motion/` (`transitions.ts`, `variants.ts`, `presets.ts`, `accessibility.ts`, `index.ts`) and `src/components/motion/` (`MotionProvider`, `FadeIn`, `Reveal`, `StaggerGroup`, `StaggerItem`, `ScaleIn`, `SlideIn`, `index.ts`).
+- **Modular Interactive Demos (`src/components/demos/`):** Added shared primitives (`DemoPrimitives.tsx`) and five deterministic, reduced-motion-safe interactive demonstrations (`AiDemo`, `DashboardDemo`, `MobileAppDemo`, `AutomationDemo`, `ApiDemo`).
+- **Tests:** Added `tests/unit/motion.test.ts` and `tests/unit/demos.test.ts` (7 new tests; 30/30 total passing).
+
+### Changed
+- Wired per-slug `next/dynamic` loading in `src/components/services/ServiceVisual.tsx` (reducing `/services/[slug]` First Load JS from `165 kB` to `119 kB`) and lazy-loaded demos in `src/components/home/InteractiveServiceShowcase.tsx`.
+- Enhanced `HomeHero.tsx`, `HeroVisual.tsx`, `WhyArrry.tsx`, `TechnologyCapabilities.tsx`, and `DevelopmentProcess.tsx` with centralized motion presets and `AnimatePresence` stage transitions.
+- Re-exported `src/components/shared/MotionPrimitives.tsx` from `@/components/motion` for backward compatibility.
+
+### Removed
+- Removed flat `src/lib/motion.ts` in favor of `src/lib/motion/index.ts`.
+
+### Documentation
+- Updated `docs/IMPLEMENTATION.md`, `docs/ARCHITECTURE.md`, and `docs/CHANGELOG.md` with Phase 06 motion architecture, technology selection rationale, performance/bundle results, and verification status.
+
+### Verification
+- `npm run typecheck`: Passed.
+- `npm run lint`: Passed.
+- `npm test`: Passed (30/30 tests across 8 files).
+- `npm run build`: Passed (25/25 static routes).
+- `git diff --check`: Passed.
+- Live Browser Verification (Headless Chrome CDP): Verified all 5 interactive demos, homepage showcase tabs, remaining 5 service visuals, 10 viewports (`320px`–`1920px`), `prefers-reduced-motion`, and local FCP/LCP/CLS with 0 errors.
+
+### Status
+- Phase 06: **COMPLETE** (All exit criteria verified).

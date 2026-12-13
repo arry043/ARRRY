@@ -1,6 +1,7 @@
 import { whyArrryItems } from '@/content/home';
 import { Container } from '@/components/layout/Container';
 import { Section } from '@/components/layout/Section';
+import { StaggerGroup, StaggerItem } from '@/components/motion';
 
 export function WhyArrry() {
   return (
@@ -20,9 +21,9 @@ export function WhyArrry() {
           </p>
         </div>
 
-        <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4">
+        <StaggerGroup className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4">
           {whyArrryItems.map((item) => (
-            <div
+            <StaggerItem
               key={item.number}
               className="flex flex-col border-t-2 border-[var(--color-primary)] bg-white p-6 rounded-b-[var(--radius-md)] border-x border-b border-x-[var(--color-border)] border-b-[var(--color-border)]"
             >
@@ -35,9 +36,9 @@ export function WhyArrry() {
               <p className="mt-2 text-sm leading-relaxed text-[var(--color-slate)]">
                 {item.description}
               </p>
-            </div>
+            </StaggerItem>
           ))}
-        </div>
+        </StaggerGroup>
       </Container>
     </Section>
   );

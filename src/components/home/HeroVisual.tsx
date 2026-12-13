@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { motion, useReducedMotion } from 'motion/react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import {
   BrainCircuit,
   Code2,
@@ -11,6 +11,7 @@ import {
   Workflow,
 } from 'lucide-react';
 import { Logo } from '@/components/shared/Logo';
+import { arrryFastTransition, resolveTransition } from '@/lib/motion';
 import { cn } from '@/lib/utils';
 
 const pipelineStages = [
@@ -147,9 +148,18 @@ export function HeroVisual() {
               <span className="mt-2 text-xs font-semibold tracking-tight text-[var(--color-charcoal)]">
                 Your Idea, Our Code
               </span>
-              <span className="mt-0.5 text-[11px] text-[var(--color-primary)]">
-                {current.detail}
-              </span>
+              <AnimatePresence mode="wait">
+                <motion.span
+                  key={current.id}
+                  initial={prefersReducedMotion ? false : { opacity: 0, y: 3 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={prefersReducedMotion ? undefined : { opacity: 0, y: -3 }}
+                  transition={resolveTransition(arrryFastTransition, prefersReducedMotion)}
+                  className="mt-0.5 text-[11px] text-[var(--color-primary)]"
+                >
+                  {current.detail}
+                </motion.span>
+              </AnimatePresence>
             </div>
 
             {/* Right Node: Digital Product Output */}

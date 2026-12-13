@@ -141,6 +141,8 @@ Defined in `.env.example` and validated in `src/lib/env.ts`:
 
 - `src/components/ui/` — Stateless/interactive design primitives (no business logic).
 - `src/components/layout/` — Page framing (`Container`, `Section`, `Grid`, `Navigation`).
+- `src/components/motion/` — Centralized motion components (`FadeIn`, `Reveal`, `StaggerGroup`, `ScaleIn`, `SlideIn`, `MotionProvider`) backed by `src/lib/motion/`.
+- `src/components/demos/` — Modular, dynamically imported interactive product demonstrations (`AiDemo`, `DashboardDemo`, `MobileAppDemo`, `AutomationDemo`, `ApiDemo`).
 - `src/components/services/` — Shared `/services` overview and `/services/[slug]` detail architecture plus 10 service-specific interactive visual components.
 - `src/components/shared/` — Brand/app-level composition (`Logo`, `MotionPrimitives`, `PageScaffold`).
 
