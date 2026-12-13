@@ -981,3 +981,48 @@ ARRRY/
 - **Verification Results:**
   - `npm run typecheck`, `npm run lint`, `npm test` (8 files, 30 tests), `npm run build` (25/25 routes), `git diff --check`: all passed.
   - Headless Chrome CDP: verified all 5 homepage showcase tabs, all 5 interactive demos, remaining 5 service visuals, 10 viewports (`320px`–`1920px`) with zero horizontal overflow, `prefers-reduced-motion: reduce`, and 0 console/page/network errors.
+
+
+---
+
+## 27. Phase 07 — Portfolio & Case Studies (2026-12-13)
+
+- **Implementation Status:** COMPLETE — Implemented `/work` listing, `/work/[slug]` SSG detail routes, typed project registry, category filtering, media gallery/lightbox component, sitemap integration, and unit tests.
+- **Project Schema & Publishing Rules (`src/content/projects.ts`):**
+  - `ProjectRecord` supports `slug`, `title`, `subtitle`, `description`, `category`, `projectType` (`client` | `internal` | `self-initiated` | `demonstration`), `services`, `technologies`, optional `coverImage`/`gallery`, `overview`, `problem`, `solution`, `features`, optional `approach`, `outcomes`/`outcomeSummary`, optional `projectUrl`/`githubUrl`, `publicationStatus` (`published` | `unpublished`), and `seo`.
+  - Only records with `publicationStatus: 'published'` are exposed in `getPublishedProjects()`, `generateStaticParams()`, and `src/app/sitemap.ts`; unpublished records return HTTP `404` on `/work/[slug]`.
+  - **How to add a project:** Append a `ProjectRecord` to `projectRecords` in `src/content/projects.ts`, place any verified screenshots under `public/assets/images/work/<slug>/`, and set `publicationStatus: 'published'` only after verifying accuracy and approval (keep `publicationStatus: 'unpublished'` while incomplete or awaiting client sign-off).
+- **Published Work:** Published `arrry-web-platform` explicitly labeled `Internal ARRRY Product` (zero fabricated client names, logos, metrics, or placeholder screenshots). Kept `client-portal-draft` (`publicationStatus: 'unpublished'`) excluded from all public views.
+- **Verification:** `tests/unit/projects.test.ts` (4 tests) + headless Chrome CDP across `/work` and `/work/arrry-web-platform` (`320px`–`1920px`, 0 overflow, 0 errors, `404` on unpublished slug).
+
+
+---
+
+## 28. Phase 08 — About & Development Process (2026-12-13)
+
+- **Implementation Status:** COMPLETE — Implemented `/about` and `/process` with typed content registries and interactive lifecycle visualization.
+- **About (`/about`, `src/content/about.ts`, `src/components/about/AboutDeliveryVisual.tsx`):**
+  - Covers Hero (`Building Technology Around Your Vision.`), company introduction positioning ARRRY as one accountable delivery partner coordinating internal and specialist contributors, Mission & Vision, all 10 capabilities pulled from `src/config/services.ts`, 7 working principles, coordinated delivery visual, and inquiry CTA.
+- **Process (`/process`, `src/content/process.ts`, `src/components/process/`):**
+  - Implements all eight canonical stages in exact order (`01 Discovery`, `02 Requirement Analysis`, `03 Planning`, `04 UI/UX Design`, `05 Development`, `06 Testing & QA`, `07 Deployment`, `08 Maintenance & Support`) via `ProcessStageCard.tsx`, interactive 9-node `InteractiveProcessTimeline.tsx`, collaboration & flexible engagement sections, `ProcessFAQ.tsx`, and closing CTA.
+- **Verification:** `tests/unit/about-process.test.ts` (3 tests) + headless Chrome CDP across `/about` and `/process` (`320px`–`1920px`, 0 overflow, 0 errors, interactive timeline verified).
+
+
+---
+
+## 29. Phase 09 — Contact & Lead Management (2026-12-13)
+
+- **Implementation Status:** IMPLEMENTED & LOCALLY VERIFIED (Email delivery and Turnstile require production environment credentials).
+- **Contact UI (`/contact`, `src/components/contact/ContactForm.tsx`):**
+  - Required fields: Full Name, Email Address, Service Required (derived from `src/config/services.ts` + `Not Sure Yet / Need Guidance`, safely preselected via `?service=<slug>`), and Project Description (`20`–`2000` chars with counter).
+  - Optional fields: Budget Range (`Not Decided Yet` default) and Expected Timeline (`Not Decided Yet` default).
+  - Includes hidden honeypot field, optional Cloudflare Turnstile widget (rendered only when `NEXT_PUBLIC_TURNSTILE_SITE_KEY` is set), field-level & form-level error messages, `aria-live="polite"` status, duplicate-submit lock, and input preservation on recoverable errors. Never displays success before server confirmation.
+- **Contact API (`POST /api/contact`, `src/app/api/contact/route.ts`):**
+  - Enforces 16 KB payload limit, JSON parsing, Zod validation (`src/lib/contact/schema.ts`), honeypot check, sliding-window rate limiting & 60s duplicate-submission guard (`src/lib/server/rate-limit.ts`), optional Turnstile `siteverify` (`src/lib/server/turnstile.ts`), HTML-escaped Resend email delivery (`src/lib/server/email.ts`), and redacted logging (`src/lib/logger.ts`).
+  - Returns HTTP `503 CONFIGURATION_ERROR` when `RESEND_API_KEY` or `CONTACT_RECIPIENT_EMAIL` is missing—never simulates successful delivery.
+- **Environment Variables & Production Checklist:**
+  - Public: `NEXT_PUBLIC_SITE_URL`, optional `NEXT_PUBLIC_TURNSTILE_SITE_KEY`.
+  - Server-only: `RESEND_API_KEY`, `CONTACT_RECIPIENT_EMAIL`, optional `RESEND_FROM_EMAIL` (verified Resend sender domain), optional `TURNSTILE_SECRET_KEY`.
+  - *Note on rate limiting:* `src/lib/server/rate-limit.ts` uses a bounded in-memory sliding window suitable for single-instance/development; for multi-region serverless production, back it with a shared store (e.g., Upstash/KV or WAF rate limiting).
+- **Privacy Policy (`/privacy-policy`):** Updated to accurately disclose contact inquiry fields collected, purpose, and Resend/Turnstile processing.
+- **Verification:** `tests/unit/contact.test.ts` (10 tests with mocked `fetch`) + live headless Chrome CDP on `/contact?service=ai-machine-learning` and `/privacy-policy`.

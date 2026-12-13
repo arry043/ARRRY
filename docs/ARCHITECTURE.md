@@ -82,9 +82,9 @@
 
 ## 9. Email Delivery Decision
 
-- **Decision:** **Resend via server-only provider abstraction** (`src/lib/server/email.ts`).
-- **Status:** **Configured but awaiting credentials** (`RESEND_API_KEY` and `CONTACT_RECIPIENT_EMAIL` are optional in `src/lib/env.ts` and `.env.example`; actual SDK installation and delivery deferred to Phase 09).
-- **Reasoning:** Keeps the architecture clean and testable without hardcoding secrets or installing unused email SDKs before the contact form is built.
+- **Decision:** **Resend via server-only provider abstraction** (`src/lib/server/email.ts`) + `POST /api/contact` (`src/app/api/contact/route.ts`).
+- **Status:** **Implemented and locally unit-tested** (`RESEND_API_KEY`, `CONTACT_RECIPIENT_EMAIL`, and optional `RESEND_FROM_EMAIL` required for live production delivery; returns HTTP `503` when unconfigured).
+- **Reasoning:** Uses standard `fetch` against Resend's REST API with HTML-escaped templates and zero extra SDK bloat.
 
 ---
 

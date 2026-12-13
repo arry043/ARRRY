@@ -1,6 +1,7 @@
 import type { MetadataRoute } from 'next';
 import { serviceCategories } from '@/config/services';
 import { siteConfig } from '@/config/site';
+import { getPublishedProjects } from '@/content/projects';
 
 const staticPaths = [
   '/',
@@ -29,5 +30,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: service.isCore ? 0.9 : 0.8,
   }));
 
-  return [...staticEntries, ...serviceEntries];
+  const projectEntries: MetadataRoute.Sitemap = getPublishedProjects().map(
+    (project) => ({
+      url: new URL(`/work/${project.slug}`, baseUrl).toString(),
+      changeFrequency: 'monthly',
+      priority: 0.75,
+    }),
+  );
+
+  return [...staticEntries, ...serviceEntries, ...projectEntries];
 }
