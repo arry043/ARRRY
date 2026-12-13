@@ -1,6 +1,17 @@
+import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
+import {
+  getPublishedProjectBySlug,
+  getPublishedProjects,
+} from '@/content/projects';
 import { createPageMetadata } from '@/lib/metadata';
-import { PageScaffold } from '@/components/shared/PageScaffold';
+import { ProjectDetailView } from '@/components/work/ProjectDetailView';
+
+export const dynamicParams = false;
+
+export function generateStaticParams() {
+  return getPublishedProjects().map((project) => ({ slug: project.slug }));
+}
 
 export async function generateMetadata({
   params,
@@ -8,10 +19,13 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
+  const project = getPublishedProjectBySlug(slug);
+  if (!project) return {};
+
   return createPageMetadata({
-    title: `Case Study: ${slug}`,
-    path: `/work/${slug}`,
-    noIndex: true,
+    title: project.seo.title,
+    description: project.seo.description,
+    path: `/work/${project.slug}`,
   });
 }
 
@@ -21,14 +35,11 @@ export default async function WorkDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  return (
-    <PageScaffold
-      sectionLabel="Case Study"
-      title={`Project: ${slug}`}
-      description="Case study detail route scaffold."
-      backHref="/work"
-      backLabel="All Work"
-      phaseNote="Phase 02 Route Foundation — Case study content will be populated in Phase 07."
-    />
-  );
+  const project = getPublishedProjectBySlug(slug);
+
+  if (!project) {
+    notFound();
+  }
+
+  return <ProjectDetailView project={project} />;
 }

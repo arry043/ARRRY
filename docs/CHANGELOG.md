@@ -318,3 +318,43 @@ Use this template for future releases and development milestones.
 
 ### Status
 - Phase 06: **COMPLETE** (All exit criteria verified).
+
+
+---
+
+## [0.7.0-phase-07] — 2026-12-13
+
+### Added
+- **Portfolio Registry & Routes:** Added `src/content/projects.ts`, `src/components/work/ProjectCard.tsx`, `WorkCategoryFilter.tsx`, `ProjectGallery.tsx`, and `ProjectDetailView.tsx`; updated `/work` and `/work/[slug]` (`dynamicParams = false`, `generateStaticParams` for published records only) and `src/app/sitemap.ts`.
+- **Published Project:** Added `arrry-web-platform` explicitly labeled `Internal ARRRY Product` alongside unpublished draft exclusion (`client-portal-draft`).
+- **Tests:** Added `tests/unit/projects.test.ts` (4 tests).
+
+### Status
+- Phase 07: **COMPLETE** (Verified via unit tests, build, and headless Chrome CDP).
+
+
+---
+
+## [0.8.0-phase-08] — 2026-12-13
+
+### Added
+- **About & Process Pages:** Implemented `/about` (`src/content/about.ts`, `src/components/about/AboutDeliveryVisual.tsx`) and `/process` (`src/content/process.ts`, `InteractiveProcessTimeline.tsx`, `ProcessStageCard.tsx`, `ProcessFAQ.tsx`) covering all 8 canonical development stages.
+- **Tests:** Added `tests/unit/about-process.test.ts` (3 tests).
+
+### Status
+- Phase 08: **COMPLETE** (Verified via unit tests, build, and headless Chrome CDP).
+
+
+---
+
+## [0.9.0-phase-09] — 2026-12-13
+
+### Added
+- **Contact Inquiry Flow:** Implemented `src/lib/contact/schema.ts`, `src/lib/server/rate-limit.ts`, `src/lib/server/turnstile.ts`, `POST /api/contact` (`src/app/api/contact/route.ts`), and `src/components/contact/ContactForm.tsx` integrated into `/contact`.
+- **Tests:** Added `tests/unit/contact.test.ts` (10 tests covering validation, rate limiting, Turnstile, HTML escaping, unconfigured 503 behavior, and mocked Resend delivery).
+
+### Changed
+- Upgraded `src/lib/server/email.ts` with HTML-escaped inquiry templates and Resend REST API delivery; updated `next.config.ts` CSP for optional Turnstile; updated `.env.example` with `RESEND_FROM_EMAIL`; updated `/privacy-policy` with accurate inquiry data disclosures.
+
+### Status
+- Phase 09: **IMPLEMENTED & LOCALLY VERIFIED** (Production email delivery and Turnstile await `RESEND_API_KEY`, `CONTACT_RECIPIENT_EMAIL`, and Turnstile keys).
