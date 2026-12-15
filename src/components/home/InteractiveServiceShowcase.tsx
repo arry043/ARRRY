@@ -18,9 +18,10 @@ import { cn } from '@/lib/utils';
 
 function DemoTabSkeleton() {
   return (
-    <div className="rounded-[var(--radius-md)] border border-[var(--color-border)] bg-white p-5">
+    <div className="min-h-[380px] rounded-[var(--radius-md)] border border-[var(--color-border)] bg-white p-5">
       <Skeleton className="h-4 w-36" />
       <Skeleton className="mt-4 h-24 w-full" />
+      <Skeleton className="mt-3 h-24 w-full" />
       <Skeleton className="mt-3 h-14 w-full" />
     </div>
   );

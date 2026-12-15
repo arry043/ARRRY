@@ -92,7 +92,7 @@ export function ServiceSubservices({ service }: ServiceSubservicesProps) {
                         : 'border-[var(--color-border)] text-[var(--color-primary)]',
                     )}
                   >
-                    <span className="font-mono uppercase tracking-wider opacity-75">
+                    <span className="font-mono uppercase tracking-wider">
                       Deliverable:{' '}
                     </span>
                     <span className="font-medium">{item.deliverable}</span>

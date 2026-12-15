@@ -19,7 +19,8 @@
   --color-soft-white: #F5F7F7;
 
   --color-slate: #5E6873;
-  --color-muted: #87919A;
+  /* Darkened from #87919A to #656F7A in Phase 11 for >= 4.5:1 WCAG 2.2 AA contrast on white/soft-white */
+  --color-muted: #656F7A;
   --color-muted-on-dark: #C3CBCB;
   --color-border: #E5E9E8;
   --color-border-strong: #CBD3D1;

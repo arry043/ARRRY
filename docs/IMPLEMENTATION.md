@@ -1051,3 +1051,15 @@ ARRRY/
   3. Set `status: 'draft'` while authoring or `'scheduled'` with a future ISO `publishedAt` timestamp; switch to `'published'` upon review.
   4. Run `npm run typecheck && npm run lint && npm test && npm run build` before merging.
 - **Verification:** `tests/unit/blog.test.ts` (8 tests) and `tests/unit/testimonials.test.ts` (3 tests), `npm run typecheck`, `npm run lint`, `npm test` (13 files, 58 tests), `npm run build` (30/30 static routes), and headless Chrome CDP across `/blog` and `/blog/modern-web-application-architecture` (`320px`–`1920px`, 0 overflow, 0 errors, `404` on draft/scheduled/unknown slugs).
+
+
+---
+
+## 31. Phase 11 & Phase 12 — SEO, Performance, Accessibility & QA (2026-12-16)
+
+- **Implementation Status:** COMPLETE — Full-site SEO, lab performance, WCAG 2.2 AA accessibility, responsive, security, and end-to-end QA completed. See [SEO_AUDIT.md](./SEO_AUDIT.md), [PERFORMANCE_AUDIT.md](./PERFORMANCE_AUDIT.md), [ACCESSIBILITY_AUDIT.md](./ACCESSIBILITY_AUDIT.md), and [QA_REPORT.md](./QA_REPORT.md).
+- **Key Improvements Implemented:**
+  - **SEO:** Replaced Phase 02 scaffold on `/terms-and-conditions`, added `Disallow: /api/` in `src/app/robots.ts`, added default Open Graph logo fallback in `src/lib/metadata.ts`, and added `Organization` + `WebSite` JSON-LD on `/`.
+  - **Performance (CLS):** Eliminated initial-paint footer layout shift on `/` (`CLS: 0.2208 → 0`) by setting `min-h-[calc(100dvh-4rem)]` on `src/app/loading.tsx` and `#main-content` (`src/app/layout.tsx`) plus `min-h-[380px]` on `DemoTabSkeleton`.
+  - **Accessibility (WCAG 2.2 AA):** Darkened `--color-muted` from `#87919A` to `#656F7A` (`5.05:1` on white), removed low-contrast opacity classes in `ServiceSubservices.tsx` (`opacity-75`) and `InteractiveProcessTimeline.tsx` (`opacity-80`), added a keyboard `Skip to main content` link in `src/app/layout.tsx`, and fixed the `Header.tsx` hover/click mega-menu toggle race condition.
+  - **Testing & CI:** Added `@playwright/test` and `@axe-core/playwright`, implemented `tests/unit/seo-integration.test.ts`, `tests/e2e/journeys.spec.ts` (all 7 critical user journeys), and `tests/e2e/seo-a11y-responsive.spec.ts` (SEO, `axe-core` across 12 routes, 10 viewports `320px`–`1920px`, lab CLS/TTFB/FCP), and wired Playwright E2E + `axe-core` into `.github/workflows/ci.yml`.

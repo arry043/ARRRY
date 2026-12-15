@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { siteConfig } from '@/config/site';
 import { createPageMetadata } from '@/lib/metadata';
 import {
   DevelopmentProcess,
@@ -21,8 +22,30 @@ export const metadata: Metadata = createPageMetadata({
 });
 
 export default function HomePage() {
+  const organizationJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'Organization',
+    name: siteConfig.name,
+    url: siteConfig.url,
+    description: siteConfig.description,
+    logo: new URL('/assets/brand/arrry-logo.png', siteConfig.url).toString(),
+  };
+
+  const websiteJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: siteConfig.name,
+    url: siteConfig.url,
+  };
+
   return (
     <main className="bg-white text-[var(--color-charcoal)]">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify([organizationJsonLd, websiteJsonLd]),
+        }}
+      />
       <HomeHero />
       <TrustIndicators />
       <ServicesOverview />

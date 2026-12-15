@@ -4,7 +4,7 @@ import { Skeleton } from '@/components/ui/Skeleton';
 
 export default function Loading() {
   return (
-    <main className="min-h-[60vh] bg-white">
+    <main className="min-h-[calc(100dvh-4rem)] bg-white">
       <Section surface="white" spacing="md">
         <Container>
           <Skeleton className="h-6 w-36" rounded="pill" />

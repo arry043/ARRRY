@@ -18,6 +18,7 @@ export function Header() {
   const [megaMenuOpen, setMegaMenuOpen] = useState(false);
   const headerRef = useRef<HTMLElement>(null);
   const hoverTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const openedByHoverAtRef = useRef<number>(0);
 
   // Close mega menu on route change
   useEffect(() => {
@@ -53,6 +54,9 @@ export function Header() {
 
   const handleServicesMouseEnter = () => {
     clearHoverTimer();
+    if (!megaMenuOpen) {
+      openedByHoverAtRef.current = Date.now();
+    }
     setMegaMenuOpen(true);
   };
 
@@ -99,7 +103,13 @@ export function Header() {
                       type="button"
                       aria-expanded={megaMenuOpen}
                       aria-haspopup="true"
-                      onClick={() => setMegaMenuOpen((prev) => !prev)}
+                      onClick={() => {
+                        if (Date.now() - openedByHoverAtRef.current < 400) {
+                          setMegaMenuOpen(true);
+                          return;
+                        }
+                        setMegaMenuOpen((prev) => !prev);
+                      }}
                       className={cn(
                         'inline-flex h-10 items-center gap-1 rounded-[var(--radius-xs)] px-3.5 text-nav cursor-pointer transition-colors duration-[var(--duration-fast)]',
                         megaMenuOpen || active

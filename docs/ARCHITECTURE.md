@@ -168,9 +168,10 @@ Defined in `.env.example` and validated in `src/lib/env.ts`:
 
 ## 17. Testing & CI
 
-- **Unit Tests (`vitest`):** `tests/unit/env.test.ts`, `tests/unit/services.test.ts`, `tests/unit/errors.test.ts`, `tests/unit/metadata.test.ts`.
+- **Unit Tests (`vitest`):** `tests/unit/*.test.ts` (14 files, 61 tests covering env, errors, navigation, motion, demos, services, home, projects, about/process, contact API, blog, testimonials, metadata, and SEO integration).
+- **E2E, SEO & Accessibility Tests (`@playwright/test` + `@axe-core/playwright`):** `tests/e2e/journeys.spec.ts` and `tests/e2e/seo-a11y-responsive.spec.ts`.
 - **Static Checks:** `npm run typecheck` (`tsc --noEmit`) and `npm run lint` (`eslint .`).
-- **CI Pipeline (`.github/workflows/ci.yml`):** Runs on `push` and `pull_request` to `main` and `dev` on Node `22`, executing `npm ci`, `typecheck`, `lint`, `test`, and `build` without requiring any secrets.
+- **CI Pipeline (`.github/workflows/ci.yml`):** Runs on `push` and `pull_request` to `main` and `dev` on Node `22`, executing `npm ci`, `typecheck`, `lint`, `test`, `build`, and `test:e2e` without requiring any secrets.
 
 ---
 

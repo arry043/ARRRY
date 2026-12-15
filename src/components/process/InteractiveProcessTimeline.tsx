@@ -45,7 +45,7 @@ export function InteractiveProcessTimeline() {
                     : 'border-[var(--color-border)] bg-[var(--color-soft-white)] text-[var(--color-slate)] hover:text-[var(--color-charcoal)]',
               )}
             >
-              <span className="font-mono text-[10px] opacity-80">
+              <span className="font-mono text-[10px]">
                 0{idx + 1}
               </span>
               <span className="mt-0.5 text-[11px] font-medium leading-tight">
