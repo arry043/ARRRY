@@ -358,3 +358,29 @@ Use this template for future releases and development milestones.
 
 ### Status
 - Phase 09: **IMPLEMENTED & LOCALLY VERIFIED** (Production email delivery and Turnstile await `RESEND_API_KEY`, `CONTACT_RECIPIENT_EMAIL`, and Turnstile keys).
+
+
+---
+
+## [0.10.0-phase-10] — 2026-12-16
+
+### Added
+- **Blog Content & Validation System:** Created `src/lib/content/blog-schema.ts`, `src/lib/content/blog-queries.ts`, and `src/content/blog.ts` with Zod-validated structured content blocks, category/tag registries, publishing-state enforcement (`draft`, `published`, `scheduled`, `archived`), and 3 educational engineering articles plus draft/scheduled exclusion fixtures.
+- **Testimonials Governance Registry:** Created `src/lib/content/testimonial-schema.ts` and `src/content/testimonials.ts` enforcing `approved` status and `approvalRef` (currently empty; zero fabricated testimonials).
+- **Blog UI & Routes:** Created `src/components/blog/` (`RichInlineText.tsx`, `BlogCoverVisual.tsx`, `BlogArticleCard.tsx`, `BlogListingClient.tsx`, `BlogContentRenderer.tsx`, `BlogShareActions.tsx`, `BlogArticleTemplate.tsx`) and implemented `/blog` and `/blog/[slug]` (`dynamicParams = false`, `generateStaticParams`).
+- **Tests:** Added `tests/unit/blog.test.ts` (8 tests) and `tests/unit/testimonials.test.ts` (3 tests).
+
+### Changed
+- Extended `src/lib/metadata.ts` to support `article` Open Graph metadata (`publishedTime`, `modifiedTime`, `image`).
+- Updated `src/app/sitemap.ts` to include only published blog articles and exclude drafts/future-scheduled posts.
+- Updated `docs/IMPLEMENTATION.md`, `docs/ARCHITECTURE.md`, `docs/REQUIREMENT.md`, and `docs/CHANGELOG.md` with Phase 10 architecture decisions and authoring workflows.
+
+### Verification
+- `npm run typecheck`: Passed (0 errors).
+- `npm run lint`: Passed (0 errors, 0 warnings).
+- `npm test`: Passed (13 files, 58 tests).
+- `npm run build`: Passed (30/30 static routes).
+- Headless Chrome CDP: Verified `/blog` and `/blog/modern-web-application-architecture` across `320px`–`1920px` (0 horizontal overflow, 0 console/network errors), interactive category filter, `BlogPosting` JSON-LD, `sitemap.xml` exclusion, and HTTP `404` on draft/scheduled/unknown slugs.
+
+### Status
+- Phase 10: **COMPLETE** (Repository-based content architecture; no admin CMS or database required).

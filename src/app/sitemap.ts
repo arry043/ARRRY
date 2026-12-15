@@ -1,6 +1,7 @@
 import type { MetadataRoute } from 'next';
 import { serviceCategories } from '@/config/services';
 import { siteConfig } from '@/config/site';
+import { getPublishedArticles } from '@/lib/content/blog-queries';
 import { getPublishedProjects } from '@/content/projects';
 
 const staticPaths = [
@@ -38,5 +39,14 @@ export default function sitemap(): MetadataRoute.Sitemap {
     }),
   );
 
-  return [...staticEntries, ...serviceEntries, ...projectEntries];
+  const blogEntries: MetadataRoute.Sitemap = getPublishedArticles().map(
+    (article) => ({
+      url: new URL(`/blog/${article.slug}`, baseUrl).toString(),
+      lastModified: new Date(article.updatedAt ?? article.publishedAt),
+      changeFrequency: 'monthly',
+      priority: 0.75,
+    }),
+  );
+
+  return [...staticEntries, ...serviceEntries, ...projectEntries, ...blogEntries];
 }
