@@ -15,9 +15,10 @@ import {
 } from '@/components/home';
 
 export const metadata: Metadata = createPageMetadata({
-  title: 'Your Idea, Our Code',
+  title: 'ARRRY | AI & Software Development Company',
+  absoluteTitle: true,
   description:
-    'ARRRY is a software development studio that designs, builds, and scales websites, mobile applications, AI-powered solutions, and custom software.',
+    'ARRRY is an AI and software development studio building custom web applications, mobile apps, LLM/RAG workflows, and scalable software from idea to production.',
   path: '/',
 });
 

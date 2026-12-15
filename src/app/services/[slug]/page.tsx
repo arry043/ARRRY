@@ -6,6 +6,7 @@ import {
   getServicePageData,
   getServiceStructuredData,
 } from '@/content/services';
+import { createBreadcrumbListJsonLd } from '@/lib/structured-data';
 import { ServiceDetailTemplate } from '@/components/services/ServiceDetailTemplate';
 
 export const dynamicParams = false;
@@ -36,12 +37,19 @@ export default async function ServiceDetailPage({
 
   const service = getServicePageData(slug);
   const structuredData = getServiceStructuredData(slug);
+  const breadcrumbJsonLd = createBreadcrumbListJsonLd([
+    { name: 'Home', path: '/' },
+    { name: 'Services', path: '/services' },
+    { name: service.title, path: `/services/${service.slug}` },
+  ]);
 
   return (
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify([structuredData, breadcrumbJsonLd]),
+        }}
       />
       <ServiceDetailTemplate service={service} />
     </>

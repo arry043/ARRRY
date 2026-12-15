@@ -3,6 +3,7 @@ import { siteConfig } from '@/config/site';
 
 export interface PageMetadataOptions {
   title: string;
+  absoluteTitle?: boolean;
   description?: string;
   path?: string;
   noIndex?: boolean;
@@ -25,6 +26,7 @@ export function normalizeCanonicalPath(path: string): string {
 
 export function createPageMetadata({
   title,
+  absoluteTitle = false,
   description = siteConfig.description,
   path = '/',
   noIndex = false,
@@ -36,29 +38,30 @@ export function createPageMetadata({
 }: PageMetadataOptions & { baseUrl?: string }): Metadata {
   const normalizedPath = normalizeCanonicalPath(path);
   const canonicalUrl = new URL(normalizedPath, baseUrl).toString();
+  const socialTitle = absoluteTitle ? title : `${title} | ${siteConfig.name}`;
   const effectiveImage = image ?? {
-    url: '/assets/brand/arrry-logo.png',
+    url: '/assets/brand/arrry-og-default.png',
     alt: `${siteConfig.name} — ${siteConfig.tagline}`,
-    width: 1024,
-    height: 1024,
+    width: 1200,
+    height: 630,
   };
   const ogImages = [
     {
       url: new URL(effectiveImage.url, baseUrl).toString(),
-      alt: effectiveImage.alt ?? title,
+      alt: effectiveImage.alt ?? socialTitle,
       ...(effectiveImage.width ? { width: effectiveImage.width } : {}),
       ...(effectiveImage.height ? { height: effectiveImage.height } : {}),
     },
   ];
 
   return {
-    title,
+    title: absoluteTitle ? { absolute: title } : title,
     description,
     alternates: {
       canonical: canonicalUrl,
     },
     openGraph: {
-      title: `${title} | ${siteConfig.name}`,
+      title: socialTitle,
       description,
       url: canonicalUrl,
       siteName: siteConfig.name,
@@ -70,7 +73,7 @@ export function createPageMetadata({
     },
     twitter: {
       card: 'summary_large_image',
-      title: `${title} | ${siteConfig.name}`,
+      title: socialTitle,
       description,
       ...(ogImages ? { images: ogImages.map((img) => img.url) } : {}),
     },

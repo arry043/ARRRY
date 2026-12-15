@@ -5,6 +5,10 @@ import {
   getPublishedProjects,
 } from '@/content/projects';
 import { createPageMetadata } from '@/lib/metadata';
+import {
+  createBreadcrumbListJsonLd,
+  createCreativeWorkJsonLd,
+} from '@/lib/structured-data';
 import { ProjectDetailView } from '@/components/work/ProjectDetailView';
 
 export const dynamicParams = false;
@@ -41,5 +45,22 @@ export default async function WorkDetailPage({
     notFound();
   }
 
-  return <ProjectDetailView project={project} />;
+  const creativeWorkJsonLd = createCreativeWorkJsonLd(project);
+  const breadcrumbJsonLd = createBreadcrumbListJsonLd([
+    { name: 'Home', path: '/' },
+    { name: 'Work', path: '/work' },
+    { name: project.title, path: `/work/${project.slug}` },
+  ]);
+
+  return (
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify([creativeWorkJsonLd, breadcrumbJsonLd]),
+        }}
+      />
+      <ProjectDetailView project={project} />
+    </>
+  );
 }

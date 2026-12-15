@@ -54,7 +54,7 @@ export const blogArticles: readonly BlogArticle[] = validateBlogRegistry([
       },
       {
         type: 'paragraph',
-        text: 'In modern frameworks such as Next.js App Router, rendering static and data-backed markup on the server by default keeps JavaScript bundles small and improves Largest Contentful Paint (LCP). Interactive widgets—such as filters, forms, or live visualizations—should be isolated into small client islands rather than marking entire pages as client-rendered.',
+        text: 'In modern frameworks such as Next.js App Router—which powers our [web development](/services/web-development) work—rendering static and data-backed markup on the server by default keeps JavaScript bundles small and improves Largest Contentful Paint (LCP). Interactive widgets—such as filters, forms, or live visualizations—should be isolated into small client islands rather than marking entire pages as client-rendered.',
       },
       {
         type: 'blockquote',
@@ -138,6 +138,10 @@ export function parseArticleFilter(input: unknown) {
           'Separate canonical configuration (routes, slugs, metadata) from presentation components.',
           'Verify bundle size, keyboard navigation, and `prefers-reduced-motion` before shipping.',
         ],
+      },
+      {
+        type: 'paragraph',
+        text: 'Planning a new platform or refactoring an existing product? Explore our [backend and API engineering](/services/backend-api-engineering) capabilities or [start a conversation](/contact?service=web-development) with the ARRRY team.',
       },
     ],
   },
@@ -229,6 +233,10 @@ export const supportTriageSchema = z.object({
         title: 'Security Rule for AI Features',
         text: 'Never trust model output as an authorization signal or raw SQL/HTML source. Treat every LLM response as untrusted external input.',
       },
+      {
+        type: 'paragraph',
+        text: 'If you are evaluating grounded LLM workflows, explore our [AI & Machine Learning](/services/ai-machine-learning) and [Cybersecurity & QA](/services/cybersecurity-qa) practices, or [discuss your AI use case](/contact?service=ai-machine-learning) with ARRRY.',
+      },
     ],
   },
   {
@@ -310,7 +318,7 @@ export const supportTriageSchema = z.object({
       },
       {
         type: 'paragraph',
-        text: 'Unit and integration tests should verify malformed JSON, oversized payloads, missing configuration (`503`), rate limits (`429`), and mocked downstream failures—ensuring the API never reports false success.',
+        text: 'Unit and integration tests should verify malformed JSON, oversized payloads, missing configuration (`503`), rate limits (`429`), and mocked downstream failures—ensuring the API never reports false success. Learn more about how we structure [backend and API engineering](/services/backend-api-engineering) alongside [automated QA and security testing](/services/cybersecurity-qa), or [reach out](/contact?service=backend-api-engineering) to review your API architecture.',
       },
     ],
   },

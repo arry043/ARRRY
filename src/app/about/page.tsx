@@ -3,6 +3,7 @@ import { ArrowRight, ArrowUpRight, Check } from 'lucide-react';
 import { serviceCategories } from '@/config/services';
 import { aboutContent } from '@/content/about';
 import { createPageMetadata } from '@/lib/metadata';
+import { createWebPageJsonLd } from '@/lib/structured-data';
 import { Container } from '@/components/layout/Container';
 import { Section } from '@/components/layout/Section';
 import { FadeIn, StaggerGroup, StaggerItem } from '@/components/motion';
@@ -11,17 +12,29 @@ import { Badge } from '@/components/ui/Badge';
 import { ButtonLink } from '@/components/ui/ButtonLink';
 
 export const metadata = createPageMetadata({
-  title: 'About ARRRY',
+  title: 'About ARRRY | Software & AI Development Studio',
+  absoluteTitle: true,
   description:
-    'Learn how ARRRY partners with startups and businesses to design, engineer, and support software products from idea to production.',
+    'Learn how ARRRY partners with startups and businesses to design, engineer, and support AI-powered and custom software products from discovery to production.',
   path: '/about',
 });
 
 export default function AboutPage() {
   const { hero, introduction, mission, vision, principles } = aboutContent;
+  const jsonLd = createWebPageJsonLd({
+    type: 'AboutPage',
+    name: 'About ARRRY | Software & AI Development Studio',
+    description:
+      'Learn how ARRRY partners with startups and businesses to design, engineer, and support AI-powered and custom software products from discovery to production.',
+    path: '/about',
+  });
 
   return (
     <main className="bg-white text-[var(--color-charcoal)]">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
       {/* Hero */}
       <Section
         surface="white"

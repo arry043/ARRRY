@@ -1,4 +1,5 @@
 import { createPageMetadata } from '@/lib/metadata';
+import { createCollectionPageJsonLd } from '@/lib/structured-data';
 import { ServiceCTA } from '@/components/services/ServiceCTA';
 import { ServicesCatalogSection } from '@/components/services/ServicesCatalogSection';
 import { ServicesChooserSection } from '@/components/services/ServicesChooserSection';
@@ -7,15 +8,26 @@ import { ServicesOverviewHero } from '@/components/services/ServicesOverviewHero
 import { ServicesProcessPreview } from '@/components/services/ServicesProcessPreview';
 
 export const metadata = createPageMetadata({
-  title: 'Services',
+  title: 'AI, Web & Software Development Services',
   description:
-    'Explore ARRRY software development services across AI & Machine Learning, Web, Mobile, Custom Software, UI/UX Design, Cloud & DevOps, Backend & APIs, Automation, Cybersecurity & QA, and Maintenance.',
+    'Explore ARRRY services across AI & Machine Learning, Web, Mobile, Custom Software, UI/UX Design, Cloud & DevOps, Backend APIs, Automation, QA, and Support.',
   path: '/services',
 });
 
 export default function ServicesPage() {
+  const jsonLd = createCollectionPageJsonLd({
+    name: 'AI, Web & Software Development Services',
+    description:
+      'Explore ARRRY services across AI & Machine Learning, Web, Mobile, Custom Software, UI/UX Design, Cloud & DevOps, Backend APIs, Automation, QA, and Support.',
+    path: '/services',
+  });
+
   return (
     <main className="bg-white text-[var(--color-charcoal)]">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
       <ServicesOverviewHero />
       <ServicesCatalogSection />
       <ServicesLifecycleSection />
