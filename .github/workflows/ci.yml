@@ -36,8 +36,8 @@ jobs:
       - name: Run production build
         run: npm run build
 
-      - name: Install Playwright Chromium browser
-        run: npx playwright install --with-deps chromium
+      - name: Install Playwright browsers (Chromium, Firefox, WebKit)
+        run: npx playwright install --with-deps chromium firefox webkit
 
       - name: Run Playwright E2E, SEO & axe-core accessibility tests
         run: npm run test:e2e
