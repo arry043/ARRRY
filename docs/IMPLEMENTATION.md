@@ -1026,3 +1026,28 @@ ARRRY/
   - *Note on rate limiting:* `src/lib/server/rate-limit.ts` uses a bounded in-memory sliding window suitable for single-instance/development; for multi-region serverless production, back it with a shared store (e.g., Upstash/KV or WAF rate limiting).
 - **Privacy Policy (`/privacy-policy`):** Updated to accurately disclose contact inquiry fields collected, purpose, and Resend/Turnstile processing.
 - **Verification:** `tests/unit/contact.test.ts` (10 tests with mocked `fetch`) + live headless Chrome CDP on `/contact?service=ai-machine-learning` and `/privacy-policy`.
+
+
+---
+
+## 30. Phase 10 — Blog & Content Management (2026-12-16)
+
+- **Implementation Status:** COMPLETE — Evaluated CMS options, selected Repository-Based Content Management, implemented `/blog` and `/blog/[slug]` with Zod-validated structured content, publishing-state enforcement, SEO metadata, `BlogPosting` JSON-LD, sitemap integration, and unit + browser verification.
+- **CMS Architecture Decision:**
+  - **Selected Approach:** Option A — Repository-Based Content Management (strongly typed TypeScript registries validated with Zod).
+  - **Why:** ARRRY's team works natively in Git/GitHub, and current requirements do not justify a database, auth/RBAC system, or recurring headless CMS subscription.
+  - **Database & External Services:** None required (`$0/month` additional operating cost).
+  - **Admin CMS:** Not implemented; Git pull requests and CI checks serve as the editorial review and publishing workflow.
+  - **Migration Path:** Content schemas (`blogArticleSchema`, `testimonialSchema`) and query helpers (`src/lib/content/blog-queries.ts`) decouple UI templates from the storage source, allowing future migration to MDX files or a headless CMS without rewriting route components.
+- **Content Types & Governance:**
+  - **Blog Articles (`src/content/blog.ts`, `src/lib/content/blog-schema.ts`, `src/lib/content/blog-queries.ts`):** Supports `draft`, `published`, `scheduled`, and `archived` states. Drafts, archived articles, and future-scheduled articles are excluded at the retrieval layer, omitted from `generateStaticParams()` (`dynamicParams = false`), omitted from `sitemap.xml`, and return HTTP `404`.
+  - **Services (`src/config/services.ts`, `src/content/services.ts`):** Remain code-managed canonical sources of truth. To add or update a service, update `serviceCategories` in `src/config/services.ts` and the matching entry in `src/content/services.ts`, then run `npm test`.
+  - **Portfolio & Case Studies (`src/content/projects.ts`):** Remain code-managed with strict `publicationStatus` (`published` | `unpublished`) filtering and zero fabricated client records.
+  - **Testimonials (`src/content/testimonials.ts`, `src/lib/content/testimonial-schema.ts`):** Schema-enforced (`approved` | `pending` | `archived` with `approvalRef`). Currently `0` approved records; public testimonial sections remain omitted until verified approvals exist.
+  - **Contact Inquiries:** Delivered via Phase 09 `POST /api/contact` + Resend email; no database persistence or inquiry dashboard is implemented.
+- **Authoring & Publishing Workflow:**
+  1. Add or edit an article in `src/content/blog.ts` using structured content blocks (`paragraph`, `heading`, `list`, `code`, `blockquote`, `table`, `image`, `callout`).
+  2. Place any verified local images under `public/assets/images/blog/<slug>/` and reference them via root-relative paths.
+  3. Set `status: 'draft'` while authoring or `'scheduled'` with a future ISO `publishedAt` timestamp; switch to `'published'` upon review.
+  4. Run `npm run typecheck && npm run lint && npm test && npm run build` before merging.
+- **Verification:** `tests/unit/blog.test.ts` (8 tests) and `tests/unit/testimonials.test.ts` (3 tests), `npm run typecheck`, `npm run lint`, `npm test` (13 files, 58 tests), `npm run build` (30/30 static routes), and headless Chrome CDP across `/blog` and `/blog/modern-web-application-architecture` (`320px`–`1920px`, 0 overflow, 0 errors, `404` on draft/scheduled/unknown slugs).

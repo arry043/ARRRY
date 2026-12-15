@@ -553,3 +553,7 @@ The website will be considered ready for launch when:
 
 **Requirement baseline:** Version 1.0  
 **Change policy:** Any scope or architecture changes must be recorded in CHANGELOG.md and reflected in the relevant documentation.
+
+### Phase 10 Scope Clarification (2026-12-16)
+- Blog & content management is satisfied via a repository-based, Zod-validated TypeScript content architecture (`src/content/blog.ts`, `src/content/testimonials.ts`, `src/content/projects.ts`, `src/content/services.ts`) without introducing a database, external headless CMS, or admin dashboard.
+- Public routes `/blog` and `/blog/[slug]` enforce publishing states (`draft`, `published`, `scheduled`, `archived`) at the retrieval layer and exclude unpublished content from `sitemap.xml`.
