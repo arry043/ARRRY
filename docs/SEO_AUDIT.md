@@ -39,3 +39,24 @@
 
 - Canonical URLs in local verification use `NEXT_PUBLIC_SITE_URL=http://localhost:3000`; production deployment (Phase 13) must set `NEXT_PUBLIC_SITE_URL` to the final `https://` production domain.
 - Dedicated `1200x630` social share OG banner can be added later if desired; currently pages without custom cover images fall back to the `1024x1024` brand logo.
+
+---
+
+## 4. Production Verification (2026-12-16)
+
+Verified on https://arrry.in after merge PR #12 (SEO commit 4a1a1f5):
+
+- Titles: unique, descriptive titles confirmed live for home, /services, /services/ai-machine-learning, /about, /contact, /blog and a published blog article.
+- Blog 404: an unknown /blog/<slug> renders the branded 404 page; published articles render normally.
+- Schema: Schema.org validator reports 0 errors / 0 warnings for home (Organization, WebSite) and for /blog/modern-web-application-architecture (BreadcrumbList, BlogPosting).
+- Open Graph: home scan reports 0 errors; og:image is https://arrry.in/assets/brand/arrry-og-default.png at 1200x630, resolving the former 1024x1024 logo fallback limitation above.
+- Canonical / discovery: www.arrry.in redirects to arrry.in; /robots.txt allows public routes, disallows /api/, and references https://arrry.in/sitemap.xml; sitemap URLs use https://arrry.in.
+- PageSpeed Insights (mobile, home): Performance 96, Accessibility 100, Best Practices 96, SEO 100; FCP 1.1s, LCP 2.8s, TBT 40ms, CLS 0. Field data: no data yet.
+
+## 5. Next SEO Phases
+
+- [ ] Phase A - Indexation: verify the arrry.in property in Google Search Console and Bing Webmaster Tools, submit /sitemap.xml, and request indexing for home, /services, /blog and each published article; monitor coverage and canonical selection.
+- [ ] Phase B - Content and internal linking: publish service-led article clusters, link each article to its matching service page and related articles, and keep author, dates and cover images complete on every post.
+- [ ] Phase C - Entity and trust: add verified social profiles as Organization sameAs, publish approved case studies, and add CreativeWork schema only where the work details are verified.
+- [ ] Phase D - Performance: reduce mobile LCP below 2.5s (render-blocking requests were the largest PageSpeed insight), then re-run PageSpeed for home, a service page and a blog article.
+- [ ] Phase E - Monitoring: monthly checks of Search Console queries, indexed pages, 404s, sitemap freshness and structured-data validity; update this audit after each phase.
