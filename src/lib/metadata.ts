@@ -17,6 +17,12 @@ export interface PageMetadataOptions {
   };
 }
 
+export function normalizeCanonicalPath(path: string): string {
+  if (!path || path === '/') return '/';
+  const withLeading = path.startsWith('/') ? path : `/${path}`;
+  return withLeading.replace(/\/+$/, '') || '/';
+}
+
 export function createPageMetadata({
   title,
   description = siteConfig.description,
@@ -26,8 +32,10 @@ export function createPageMetadata({
   publishedTime,
   modifiedTime,
   image,
-}: PageMetadataOptions): Metadata {
-  const canonicalUrl = new URL(path, siteConfig.url).toString();
+  baseUrl = siteConfig.url,
+}: PageMetadataOptions & { baseUrl?: string }): Metadata {
+  const normalizedPath = normalizeCanonicalPath(path);
+  const canonicalUrl = new URL(normalizedPath, baseUrl).toString();
   const effectiveImage = image ?? {
     url: '/assets/brand/arrry-logo.png',
     alt: `${siteConfig.name} — ${siteConfig.tagline}`,
@@ -36,7 +44,7 @@ export function createPageMetadata({
   };
   const ogImages = [
     {
-      url: new URL(effectiveImage.url, siteConfig.url).toString(),
+      url: new URL(effectiveImage.url, baseUrl).toString(),
       alt: effectiveImage.alt ?? title,
       ...(effectiveImage.width ? { width: effectiveImage.width } : {}),
       ...(effectiveImage.height ? { height: effectiveImage.height } : {}),

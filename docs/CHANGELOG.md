@@ -409,3 +409,45 @@ Use this template for future releases and development milestones.
 
 ### Status
 - Phase 11 & Phase 12: **COMPLETE** (Ready for Phase 13 production deployment configuration).
+
+
+---
+
+## [0.12.0-phase-13-prep] — 2026-12-16
+
+### Added
+- **Health Endpoint:** Added `GET /api/health` (`src/app/api/health/route.ts`) returning `200` with `Cache-Control: no-store` and zero secret exposure, plus `tests/unit/health.test.ts`.
+- **Operational Documentation:** Added `docs/DEPLOYMENT.md`, `docs/PRODUCTION_ENVIRONMENT.md`, `docs/PRODUCTION_CHECKLIST.md`, `docs/MONITORING.md`, and `docs/ROLLBACK.md`.
+
+### Changed
+- Added `RESEND_FROM_EMAIL` validation to `src/lib/env.ts` and wired it into `src/lib/server/email.ts`.
+- Pinned `"engines": { "node": ">=22.0.0" }` in `package.json`.
+
+### Verification
+- `npm run typecheck`: Passed (0 errors).
+- `npm run lint`: Passed (0 errors, 0 warnings).
+- `npm test`: Passed (15 files, 62 tests).
+- `npm run build`: Passed (30/30 static routes + `/api/contact` + `/api/health`).
+- `npm run test:e2e`: Passed (11/11 Playwright specs).
+
+### Status
+- Phase 13: **PREPARED (Awaiting User Approval, Production Credentials & Live Deployment)** — Not yet deployed to a live domain.
+
+
+---
+
+## [0.13.0-phase-13.2] — 2026-12-16
+
+### Added
+- **Distributed Rate Limiting:** Added Upstash Redis REST backend (`createDistributedRateLimiter`) with atomic `INCR`/`PEXPIRE` and `SET ... NX` duplicate locks, IP normalization (`normalizeClientIp`), and fail-closed `503` error handling in `src/lib/server/rate-limit.ts` and `src/app/api/contact/route.ts`.
+- **Production SEO Fallback & Normalization:** Added trailing-slash normalization and Vercel `VERCEL_ENV` (`production` / `preview`) URL fallback in `src/lib/env.ts` and `normalizeCanonicalPath()` in `src/lib/metadata.ts`.
+- **Tests:** Added `tests/unit/seo-production.test.ts` (7 tests) and expanded `tests/unit/rate-limit.test.ts` (9 tests).
+
+### Changed
+- **Security (PostCSS):** Added `"overrides": { "postcss": "^8.5.35" }` in `package.json`, resolving all 4 PostCSS advisories (`npm audit` → `0 vulnerabilities`).
+- **CSP Hardening:** Removed `'unsafe-eval'` from `script-src` in production builds (`next.config.ts`).
+- **Environment Template:** Added `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` to `.env.example`.
+
+### Verification
+- `npm run typecheck`, `npm run lint`, `npm test` (`17` files, `78` tests), `npm audit` (`0` vulnerabilities), `npm run build` (`30/30` static routes), and `npm run test:e2e` (`31 passed, 2 skipped` across Chromium, Firefox 162.0, WebKit 27.2) all passed.
+- Live Lighthouse on `https://arrry.in`: Mobile `91 / 100 / 100 / 100`, Desktop `100 / 100 / 100 / 100`.

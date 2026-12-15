@@ -179,7 +179,7 @@ Defined in `.env.example` and validated in `src/lib/env.ts`:
 
 - Build command: `npm run build` (`next build`).
 - Start command: `npm run start` (`next start`).
-- Target platform: Vercel with `NEXT_PUBLIC_SITE_URL` configured per environment.
+- Target platform: Vercel with `NEXT_PUBLIC_SITE_URL`, Resend (`RESEND_API_KEY`, `CONTACT_RECIPIENT_EMAIL`, optional `RESEND_FROM_EMAIL`), and optional Turnstile keys configured per environment. See [DEPLOYMENT.md](./DEPLOYMENT.md) and [PRODUCTION_ENVIRONMENT.md](./PRODUCTION_ENVIRONMENT.md).
 
 ---
 
