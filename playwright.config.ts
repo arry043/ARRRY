@@ -31,6 +31,14 @@ export default defineConfig({
           : {}),
       },
     },
+    {
+      name: 'firefox',
+      use: { ...devices['Desktop Firefox'] },
+    },
+    {
+      name: 'webkit',
+      use: { ...devices['Desktop Safari'] },
+    },
   ],
   webServer: {
     command: './node_modules/.bin/next start -p 3015 -H 127.0.0.1',

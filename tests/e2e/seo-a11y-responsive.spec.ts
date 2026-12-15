@@ -201,7 +201,12 @@ test.describe('Phase 11 — SEO, Accessibility, Responsive & Lab Performance', (
 
   test('Lab performance timings (TTFB, FCP, CLS) on representative routes', async ({
     page,
+    browserName,
   }) => {
+    test.skip(
+      browserName !== 'chromium',
+      'layout-shift PerformanceObserver is Chromium-only',
+    );
     const perfRoutes = [
       '/',
       '/services',

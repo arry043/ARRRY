@@ -11,17 +11,17 @@ import {
   createEmailProvider,
 } from '@/lib/server/email';
 import {
-  checkDuplicateSubmission,
-  checkInquiryRateLimit,
+  createDistributedRateLimiter,
+  normalizeClientIp,
 } from '@/lib/server/rate-limit';
 import { verifyTurnstileToken } from '@/lib/server/turnstile';
 
 function getClientIp(request: NextRequest): string {
   const forwarded = request.headers.get('x-forwarded-for');
   if (forwarded) {
-    return forwarded.split(',')[0]?.trim() || 'unknown';
+    return normalizeClientIp(forwarded);
   }
-  return request.headers.get('x-real-ip')?.trim() || 'unknown';
+  return normalizeClientIp(request.headers.get('x-real-ip'));
 }
 
 export async function POST(request: NextRequest) {
@@ -65,7 +65,8 @@ export async function POST(request: NextRequest) {
     }
 
     const clientIp = getClientIp(request);
-    const rateDecision = checkInquiryRateLimit(clientIp);
+    const limiter = createDistributedRateLimiter();
+    const rateDecision = await limiter.checkRateLimit(clientIp);
     if (!rateDecision.allowed) {
       throw new AppError(
         'RATE_LIMITED',
@@ -75,7 +76,7 @@ export async function POST(request: NextRequest) {
     }
 
     if (
-      checkDuplicateSubmission(
+      await limiter.checkDuplicate(
         inquiry.email,
         inquiry.service,
         inquiry.description,

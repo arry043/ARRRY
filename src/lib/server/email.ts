@@ -91,8 +91,7 @@ export function createEmailProvider(
   const recipient = env.CONTACT_RECIPIENT_EMAIL;
   const configured = Boolean(apiKey && recipient);
   const fromAddress =
-    process.env.RESEND_FROM_EMAIL?.trim() ||
-    'ARRRY Website <onboarding@resend.dev>';
+    env.RESEND_FROM_EMAIL || 'ARRRY Website <onboarding@resend.dev>';
 
   return {
     isConfigured: () => configured,

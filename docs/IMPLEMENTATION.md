@@ -1063,3 +1063,15 @@ ARRRY/
   - **Performance (CLS):** Eliminated initial-paint footer layout shift on `/` (`CLS: 0.2208 → 0`) by setting `min-h-[calc(100dvh-4rem)]` on `src/app/loading.tsx` and `#main-content` (`src/app/layout.tsx`) plus `min-h-[380px]` on `DemoTabSkeleton`.
   - **Accessibility (WCAG 2.2 AA):** Darkened `--color-muted` from `#87919A` to `#656F7A` (`5.05:1` on white), removed low-contrast opacity classes in `ServiceSubservices.tsx` (`opacity-75`) and `InteractiveProcessTimeline.tsx` (`opacity-80`), added a keyboard `Skip to main content` link in `src/app/layout.tsx`, and fixed the `Header.tsx` hover/click mega-menu toggle race condition.
   - **Testing & CI:** Added `@playwright/test` and `@axe-core/playwright`, implemented `tests/unit/seo-integration.test.ts`, `tests/e2e/journeys.spec.ts` (all 7 critical user journeys), and `tests/e2e/seo-a11y-responsive.spec.ts` (SEO, `axe-core` across 12 routes, 10 viewports `320px`–`1920px`, lab CLS/TTFB/FCP), and wired Playwright E2E + `axe-core` into `.github/workflows/ci.yml`.
+
+
+---
+
+## 32. Phase 13 — Deployment & Production Readiness (2026-12-16)
+
+- **Implementation Status:** **PREPARED (BLOCKED ON EXTERNAL PRODUCTION DEPLOYMENT & CREDENTIALS)** — Production build, runtime smoke verification, environment validation, `/api/health` endpoint, Node `>=22.0.0` engine pin, and operational documentation completed locally. Live deployment, custom domain/HTTPS, production Resend delivery, Turnstile keys, and analytics await user configuration and explicit deployment approval.
+- **Prepared Operational Documentation:** [DEPLOYMENT.md](./DEPLOYMENT.md), [PRODUCTION_ENVIRONMENT.md](./PRODUCTION_ENVIRONMENT.md), [PRODUCTION_CHECKLIST.md](./PRODUCTION_CHECKLIST.md), [MONITORING.md](./MONITORING.md), and [ROLLBACK.md](./ROLLBACK.md).
+- **Code Improvements:**
+  - Added `RESEND_FROM_EMAIL` to `serverEnvSchema` in `src/lib/env.ts` and wired `env.RESEND_FROM_EMAIL` in `src/lib/server/email.ts`.
+  - Pinned `"engines": { "node": ">=22.0.0" }` in `package.json`.
+  - Added safe, secret-free `GET /api/health` endpoint (`src/app/api/health/route.ts`) with `Cache-Control: no-store` and unit test (`tests/unit/health.test.ts`).
