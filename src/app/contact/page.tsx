@@ -1,6 +1,7 @@
 import { Suspense } from 'react';
 import { ShieldCheck, Workflow } from 'lucide-react';
 import { createPageMetadata } from '@/lib/metadata';
+import { createWebPageJsonLd } from '@/lib/structured-data';
 import { Container } from '@/components/layout/Container';
 import { Section } from '@/components/layout/Section';
 import { ContactForm } from '@/components/contact/ContactForm';
@@ -25,8 +26,20 @@ function ContactFormFallback() {
 }
 
 export default function ContactPage() {
+  const jsonLd = createWebPageJsonLd({
+    type: 'ContactPage',
+    name: 'Contact & Project Inquiry',
+    description:
+      'Share your software idea, requirements, and goals with ARRRY to start a project conversation.',
+    path: '/contact',
+  });
+
   return (
     <main className="bg-white text-[var(--color-charcoal)]">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
       {/* Contact Hero */}
       <Section
         surface="white"

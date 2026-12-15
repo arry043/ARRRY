@@ -46,7 +46,7 @@ export const serviceCategories: readonly ServiceCategory[] = [
       'cloud-devops',
       'automation',
     ],
-    seoTitle: 'AI & Machine Learning Services',
+    seoTitle: 'AI & Machine Learning Development Services',
     seoDescription:
       'Build intelligent products, LLM & RAG pipelines, AI assistants, and workflow automation integrated securely with your business systems.',
   },
@@ -65,7 +65,7 @@ export const serviceCategories: readonly ServiceCategory[] = [
       'cloud-devops',
       'maintenance-support',
     ],
-    seoTitle: 'Web Development Services',
+    seoTitle: 'Custom Web & Next.js Development Services',
     seoDescription:
       'Fast, responsive, and accessible websites, SaaS platforms, customer portals, and web applications engineered with React, Next.js, and TypeScript.',
   },
@@ -84,7 +84,7 @@ export const serviceCategories: readonly ServiceCategory[] = [
       'cloud-devops',
       'maintenance-support',
     ],
-    seoTitle: 'Mobile App Development Services',
+    seoTitle: 'Mobile App Development (iOS, Android & Flutter)',
     seoDescription:
       'Cross-platform iOS and Android mobile applications engineered with React Native, Expo, and Flutter, connected to reliable APIs.',
   },
@@ -103,7 +103,7 @@ export const serviceCategories: readonly ServiceCategory[] = [
       'automation',
       'cloud-devops',
     ],
-    seoTitle: 'Custom Software Development Solutions',
+    seoTitle: 'Custom Software Development Company & Solutions',
     seoDescription:
       'Purpose-built business applications, management systems, internal tools, and customer portals tailored to how your organization operates.',
   },
@@ -122,7 +122,7 @@ export const serviceCategories: readonly ServiceCategory[] = [
       'custom-software',
       'cybersecurity-qa',
     ],
-    seoTitle: 'UI/UX & Product Design Services',
+    seoTitle: 'UI/UX & Digital Product Design Agency',
     seoDescription:
       'Intuitive, accessible digital product design spanning user flows, wireframes, interactive prototypes, design systems, and developer handoff.',
   },
@@ -141,7 +141,7 @@ export const serviceCategories: readonly ServiceCategory[] = [
       'maintenance-support',
       'web-development',
     ],
-    seoTitle: 'Cloud, DevOps & Infrastructure Services',
+    seoTitle: 'Cloud, DevOps & CI/CD Engineering Services',
     seoDescription:
       'Cloud deployment, CI/CD pipelines, Docker containerization, environment management, and observability to keep applications reliable.',
   },
@@ -160,7 +160,7 @@ export const serviceCategories: readonly ServiceCategory[] = [
       'cloud-devops',
       'cybersecurity-qa',
     ],
-    seoTitle: 'Backend & API Engineering Services',
+    seoTitle: 'Backend & API Development Services',
     seoDescription:
       'Resilient server-side logic, REST and GraphQL APIs, PostgreSQL database modeling, authentication, and third-party integrations.',
   },
@@ -179,7 +179,7 @@ export const serviceCategories: readonly ServiceCategory[] = [
       'backend-api-engineering',
       'maintenance-support',
     ],
-    seoTitle: 'Automation & Digital Transformation Services',
+    seoTitle: 'Business Process Automation & AI Workflows',
     seoDescription:
       'Reduce repetitive manual work by connecting business systems, event triggers, notifications, and AI-assisted workflows.',
   },
@@ -198,7 +198,7 @@ export const serviceCategories: readonly ServiceCategory[] = [
       'web-development',
       'maintenance-support',
     ],
-    seoTitle: 'Cybersecurity & Quality Assurance Services',
+    seoTitle: 'Application Security & Software QA Services',
     seoDescription:
       'Systematic functional, regression, API, accessibility, and security-focused engineering checks to improve software reliability.',
   },

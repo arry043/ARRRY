@@ -107,7 +107,7 @@ describe('Service detail content & metadata', () => {
 describe('Service SEO metadata & structured data', () => {
   it('generates canonical metadata for valid slugs and empty metadata for invalid slugs', () => {
     const validMeta = getServiceMetadata('web-development');
-    expect(validMeta.title).toBe('Web Development Services');
+    expect(validMeta.title).toBe('Custom Web & Next.js Development Services');
     expect(validMeta.alternates?.canonical).toBe(
       'http://localhost:3000/services/web-development',
     );

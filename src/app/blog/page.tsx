@@ -1,5 +1,6 @@
 import { ArrowRight } from 'lucide-react';
 import { createPageMetadata } from '@/lib/metadata';
+import { createCollectionPageJsonLd } from '@/lib/structured-data';
 import {
   getFeaturedArticle,
   getPublishedArticles,
@@ -25,9 +26,19 @@ export default function BlogPage() {
   const featuredArticle = getFeaturedArticle();
   const categories = getPublishedBlogCategories();
   const tags = getPublishedBlogTags();
+  const jsonLd = createCollectionPageJsonLd({
+    name: 'Insights, Ideas & Engineering',
+    description:
+      'Practical articles from ARRRY on software development, AI systems, web architecture, product engineering, and digital transformation.',
+    path: '/blog',
+  });
 
   return (
     <main className="bg-white text-[var(--color-charcoal)]">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
       {/* Blog Hero */}
       <Section
         surface="white"

@@ -13,6 +13,7 @@ import {
   getRelatedArticles,
 } from '@/lib/content/blog-queries';
 import { siteConfig } from '@/config/site';
+import { createBreadcrumbListJsonLd } from '@/lib/structured-data';
 import { Container } from '@/components/layout/Container';
 import { Section } from '@/components/layout/Section';
 import { FadeIn } from '@/components/motion';
@@ -30,12 +31,19 @@ export function BlogArticleTemplate({ article }: { article: BlogArticle }) {
   const { previous, next } = getAdjacentArticles(article.slug);
   const canonicalUrl = new URL(`/blog/${article.slug}`, siteConfig.url).toString();
   const structuredData = getBlogArticleStructuredData(article);
+  const breadcrumbJsonLd = createBreadcrumbListJsonLd([
+    { name: 'Home', path: '/' },
+    { name: 'Blog', path: '/blog' },
+    { name: article.title, path: `/blog/${article.slug}` },
+  ]);
 
   return (
     <main className="bg-white text-[var(--color-charcoal)]">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify([structuredData, breadcrumbJsonLd]),
+        }}
       />
 
       {/* Article Header */}

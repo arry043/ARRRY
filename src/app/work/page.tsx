@@ -1,5 +1,6 @@
 import { ArrowRight } from 'lucide-react';
 import { createPageMetadata } from '@/lib/metadata';
+import { createCollectionPageJsonLd } from '@/lib/structured-data';
 import {
   getPublishedCategories,
   getPublishedProjects,
@@ -21,9 +22,19 @@ export const metadata = createPageMetadata({
 export default function WorkPage() {
   const projects = getPublishedProjects();
   const categories = getPublishedCategories();
+  const jsonLd = createCollectionPageJsonLd({
+    name: 'Work & Case Studies',
+    description:
+      'Explore software products, web applications, and engineering case studies built by ARRRY.',
+    path: '/work',
+  });
 
   return (
     <main className="bg-white text-[var(--color-charcoal)]">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
       {/* Portfolio Hero */}
       <Section
         surface="white"
