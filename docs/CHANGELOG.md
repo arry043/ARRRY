@@ -384,3 +384,28 @@ Use this template for future releases and development milestones.
 
 ### Status
 - Phase 10: **COMPLETE** (Repository-based content architecture; no admin CMS or database required).
+
+
+---
+
+## [0.11.0-phase-11-12] — 2026-12-16
+
+### Added
+- **E2E, SEO, A11y & Performance Test Suite:** Added `playwright.config.ts`, `tests/e2e/journeys.spec.ts` (all 7 critical user journeys), `tests/e2e/seo-a11y-responsive.spec.ts` (SEO, `axe-core` WCAG 2.2 AA across 12 routes, 10 viewports `320px`–`1920px`, lab performance), and `tests/unit/seo-integration.test.ts`.
+- **Audit Documentation:** Created `docs/SEO_AUDIT.md`, `docs/PERFORMANCE_AUDIT.md`, `docs/ACCESSIBILITY_AUDIT.md`, and `docs/QA_REPORT.md`.
+
+### Changed
+- **SEO & Metadata:** Replaced Phase 02 scaffold on `/terms-and-conditions` with production copy, added `Disallow: /api/` to `src/app/robots.ts`, added default `og:image` fallback in `src/lib/metadata.ts`, and added `Organization` / `WebSite` JSON-LD on `/`.
+- **Performance (CLS):** Reserved viewport height (`min-h-[calc(100dvh-4rem)]`) in `src/app/loading.tsx` and `#main-content` (`src/app/layout.tsx`) and `min-h-[380px]` in `DemoTabSkeleton` (`src/components/home/InteractiveServiceShowcase.tsx`), reducing homepage lab CLS from `0.2208` to `0`.
+- **Accessibility & UX:** Updated `--color-muted` to `#656F7A` in `src/styles/tokens.css`, removed failing `opacity-75`/`opacity-80` text classes in `ServiceSubservices.tsx` and `InteractiveProcessTimeline.tsx`, added `Skip to main content` link in `src/app/layout.tsx`, and fixed `Services` mega-menu hover/click race condition in `src/components/layout/Header.tsx`.
+- **CI:** Updated `.github/workflows/ci.yml` to run Playwright Chromium E2E and `axe-core` checks.
+
+### Verification
+- `npm run typecheck`: Passed (0 errors).
+- `npm run lint`: Passed (0 errors, 0 warnings).
+- `npm test`: Passed (14 files, 61 tests).
+- `npm run build`: Passed (30/30 static routes).
+- `npm run test:e2e`: Passed (11/11 Playwright specs including all 7 journeys, 12-route `axe-core` audit, 10-viewport responsive checks, and `CLS: 0` lab measurements).
+
+### Status
+- Phase 11 & Phase 12: **COMPLETE** (Ready for Phase 13 production deployment configuration).

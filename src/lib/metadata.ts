@@ -28,16 +28,20 @@ export function createPageMetadata({
   image,
 }: PageMetadataOptions): Metadata {
   const canonicalUrl = new URL(path, siteConfig.url).toString();
-  const ogImages = image
-    ? [
-        {
-          url: new URL(image.url, siteConfig.url).toString(),
-          alt: image.alt ?? title,
-          ...(image.width ? { width: image.width } : {}),
-          ...(image.height ? { height: image.height } : {}),
-        },
-      ]
-    : undefined;
+  const effectiveImage = image ?? {
+    url: '/assets/brand/arrry-logo.png',
+    alt: `${siteConfig.name} — ${siteConfig.tagline}`,
+    width: 1024,
+    height: 1024,
+  };
+  const ogImages = [
+    {
+      url: new URL(effectiveImage.url, siteConfig.url).toString(),
+      alt: effectiveImage.alt ?? title,
+      ...(effectiveImage.width ? { width: effectiveImage.width } : {}),
+      ...(effectiveImage.height ? { height: effectiveImage.height } : {}),
+    },
+  ];
 
   return {
     title,
