@@ -16,7 +16,7 @@ export function createOrganizationJsonLd(baseUrl: string = siteConfig.url) {
     url: baseUrl,
     description: siteConfig.description,
     slogan: siteConfig.tagline,
-    logo: new URL('/icon.svg', baseUrl).toString(),
+    logo: new URL('/assets/brand/arrry-logo.png', baseUrl).toString(),
     sameAs: [...siteConfig.sameAs],
     knowsAbout: [
       'AI and machine learning solutions',
@@ -75,15 +75,7 @@ function webSiteReference(baseUrl: string) {
 }
 
 export function createCollectionPageJsonLd(
-  {
-    name,
-    description,
-    path,
-  }: {
-    name: string;
-    description: string;
-    path: string;
-  },
+  { name, description, path }: { name: string; description: string; path: string },
   baseUrl: string = siteConfig.url,
 ) {
   return {
@@ -142,9 +134,7 @@ export function createCreativeWorkJsonLd(
     },
     keywords: project.technologies.join(', '),
     ...(project.coverImage
-      ? {
-          image: new URL(project.coverImage.src, baseUrl).toString(),
-        }
+      ? { image: new URL(project.coverImage.src, baseUrl).toString() }
       : {}),
   };
 }
