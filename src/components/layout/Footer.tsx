@@ -29,7 +29,7 @@ export function Footer() {
               Building intelligent software, digital products, and technology
               solutions that move businesses forward.
             </p>
-            <p className="mt-4 text-sm"><a href={siteConfig.sameAs[0]} rel="me noopener noreferrer" className="font-medium text-white underline">ARRRY on GitHub</a>a></p>
+            <p className="mt-4 text-sm"><a href={siteConfig.sameAs[0]} rel="me noopener noreferrer" className="font-medium text-white underline">ARRRY on GitHub</a></p>
             <div className="mt-6">
               <Link
                 href={ctaLinks.primary.href}
