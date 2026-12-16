@@ -149,21 +149,20 @@ test.describe('Phase 11 — SEO, Accessibility, Responsive & Lab Performance', (
       await page.goto(route);
       for (const width of RESPONSIVE_VIEWPORTS) {
         await page.setViewportSize({ width, height: 900 });
-        await page.evaluate(async () => {
-          window.scrollTo(0, document.body.scrollHeight / 2);
-          await new Promise((r) => setTimeout(r, 150));
+        // Scrolling past a lazy image can leave it pending indefinitely in WebKit.
+        // Exercise the full page, then request any deferred images for this integrity check.
+        await page.evaluate(() => {
           window.scrollTo(0, document.body.scrollHeight);
-          await Promise.all(
-            Array.from(document.images).map((img) =>
-              img.complete
-                ? Promise.resolve()
-                : new Promise((resolve) => {
-                    img.addEventListener('load', resolve, { once: true });
-                    img.addEventListener('error', resolve, { once: true });
-                  }),
-            ),
-          );
+          for (const img of document.images) {
+            if (!img.complete && img.loading === 'lazy') img.loading = 'eager';
+          }
         });
+        await expect.poll(
+          () => page.evaluate(() => Array.from(document.images)
+            .filter((img) => !img.complete)
+            .map((img) => img.currentSrc || img.src)),
+          { timeout: 5000, message: `Pending images on ${route} at ${width}px` },
+        ).toEqual([]);
 
         const metrics = await page.evaluate(() => ({
           scrollWidth: document.documentElement.scrollWidth,
