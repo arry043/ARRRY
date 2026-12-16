@@ -6,8 +6,11 @@ import {
   type BlogCategoryId,
   type BlogTagId,
 } from '@/lib/content/blog-schema';
-import { blogArticles } from '@/content/blog';
+import { blogArticles as coreBlogArticles } from '@/content/blog';
+import { serviceBlogArticles } from '@/content/blog-service-articles';
 import { siteConfig } from '@/config/site';
+const blogArticles = [...coreBlogArticles, ...serviceBlogArticles];
+
 
 /**
  * Enforces publishing state at the content retrieval layer.
