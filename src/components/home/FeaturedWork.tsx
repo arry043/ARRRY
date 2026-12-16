@@ -19,9 +19,8 @@ export function FeaturedWork() {
               Built for real production constraints
             </h2>
             <p className="mt-3 text-body-md text-[var(--color-slate)]">
-              We publish case studies only with verified client approval and
-              documented technical architectures—never fabricated claims or
-              placeholder metrics.
+              Explore how we built this site. We share client projects only with
+              permission.
             </p>
           </div>
           <div className="shrink-0">
@@ -42,26 +41,23 @@ export function FeaturedWork() {
               <IconWrapper variant="subtle" size="md">
                 <FolderGit2 className="h-5 w-5" aria-hidden="true" />
               </IconWrapper>
-              <Badge variant="neutral">Portfolio Curation</Badge>
+              <Badge variant="neutral">In-house case study</Badge>
             </div>
             <h3 className="mt-5 text-heading-sm text-[var(--color-charcoal)]">
-              Case studies are published upon client approval
+              ARRRY Official Web Platform
             </h3>
             <p className="mt-2.5 text-sm leading-relaxed text-[var(--color-slate)]">
-              Approved project breakdowns, architecture decisions, and live
-              screenshots will appear in our Work directory as client
-              engagements are cleared for public release. In the meantime, the
-              interactive prototypes above and this platform demonstrate our
-              frontend, design-system, and engineering standards firsthand.
+              See how we used Next.js to pre-render ten service pages and built
+              five interactive demos that visitors can try in their browser.
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
               <ButtonLink
-                href="/work"
+                href="/work/arrry-web-platform"
                 variant="outline"
                 size="sm"
                 rightIcon={<ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />}
               >
-                Visit Work Directory
+                Read the ARRRY platform case study
               </ButtonLink>
               <ButtonLink href="/contact" variant="link" size="sm">
                 Request a capability walkthrough
