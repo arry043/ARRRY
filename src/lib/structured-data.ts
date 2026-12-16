@@ -15,6 +15,7 @@ export function createOrganizationJsonLd(baseUrl: string = siteConfig.url) {
     name: siteConfig.name,
     url: baseUrl,
     description: siteConfig.description,
+    disambiguatingDescription: 'ARRRY (spelled A-R-R-R-Y) is a software development studio at arrry.in, not the programming term array.',
     slogan: siteConfig.tagline,
     logo: new URL('/assets/brand/arrry-logo.png', baseUrl).toString(),
     sameAs: [...siteConfig.sameAs],
