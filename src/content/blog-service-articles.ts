@@ -31,7 +31,7 @@ export const serviceBlogArticles: readonly BlogArticle[] =
       excerpt:
         'A practical planning guide for mobile products, from defining the first release to architecture, offline behaviour, analytics and store submission.',
       category: 'mobile-development',
-      tags: ['mobile', 'planning', 'architecture', 'release'],
+      tags: ['architecture', 'product-strategy', 'testing'],
       coverImage: {
         src: '/assets/images/blog/mobile-app-planning-guide.svg',
         alt: 'Mobile App Planning Guide cover by ARRRY with a phone outline.',
@@ -70,7 +70,7 @@ export const serviceBlogArticles: readonly BlogArticle[] =
       excerpt:
         'How user flows, prototypes, accessibility and design systems turn complex software into products people can use with confidence.',
       category: 'ui-ux-design',
-      tags: ['ui-ux', 'design-systems', 'accessibility', 'prototyping'],
+      tags: ['design-systems', 'accessibility', 'product-strategy'],
       coverImage: {
         src: '/assets/images/blog/ui-ux-design-for-software-products.svg',
         alt: 'UI/UX Design for Software Products cover by ARRRY.',
@@ -109,7 +109,7 @@ export const serviceBlogArticles: readonly BlogArticle[] =
       excerpt:
         'The delivery pipeline, observability and cost controls a growing product needs before scale turns small operational gaps into incidents.',
       category: 'cloud-devops',
-      tags: ['cloud', 'devops', 'ci-cd', 'observability'],
+      tags: ['cloud-infrastructure', 'security', 'performance'],
       coverImage: {
         src: '/assets/images/blog/cloud-devops-for-growing-products.svg',
         alt: 'Cloud and DevOps for Growing Products cover by ARRRY.',
@@ -148,7 +148,7 @@ export const serviceBlogArticles: readonly BlogArticle[] =
       excerpt:
         'How to choose automation candidates, keep humans in control of judgement calls, and make automated workflows observable and reversible.',
       category: 'automation',
-      tags: ['automation', 'workflows', 'operations', 'integrations'],
+      tags: ['automation', 'api-design', 'product-strategy'],
       coverImage: {
         src: '/assets/images/blog/business-automation-without-chaos.svg',
         alt: 'Business Automation Without Chaos cover by ARRRY.',
