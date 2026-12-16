@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { ArrowUpRight } from 'lucide-react';
 import { brand } from '@/config/brand';
+import { siteConfig } from '@/config/site';
 import { ctaLinks, footerNavigation } from '@/config/navigation';
 import { Container } from '@/components/layout/Container';
 import { Logo } from '@/components/shared/Logo';
@@ -28,6 +29,7 @@ export function Footer() {
               Building intelligent software, digital products, and technology
               solutions that move businesses forward.
             </p>
+            <p className="mt-4 text-sm"><a href={siteConfig.sameAs[0]} rel="me noopener noreferrer" className="font-medium text-white underline">ARRRY on GitHub</a>a></p>
             <div className="mt-6">
               <Link
                 href={ctaLinks.primary.href}
