@@ -21,13 +21,10 @@ export function BrandIdentitySection() {
           ARRRY, Spelled A-R-R-R-Y
         </h2>
         <p className="mt-4 max-w-3xl text-body-md text-[var(--color-graphite)]">
-          ARRRY is a software development studio. The name is spelled with
-          three Rs, A-R-R-R-Y, and is pronounced like the word
-          &ldquo;array&rdquo;. ARRRY is not the programming term
-          &ldquo;array&rdquo;, and it is not affiliated with any other company
-          or product using a similar name. If you are looking for the studio
-          behind this website, the spelling and the domain are the reliable
-          identifiers.
+          ARRRY builds web and mobile apps, AI tools, and custom software.
+          You may also see our name written as Arry with two Rs. We spell it
+          ARRRY with three Rs and pronounce it like &ldquo;array&rdquo;.
+          Our official website is arrry.in.
         </p>
         <div className="mt-8 grid gap-6 md:grid-cols-3">
           <Card className="p-6">
