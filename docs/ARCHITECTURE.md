@@ -160,7 +160,7 @@ Defined in `.env.example` and validated in `src/lib/env.ts`:
 
 - `src/app/not-found.tsx` — Branded 404 page.
 - `src/app/error.tsx` & `src/app/global-error.tsx` — Client error boundaries with safe user-facing copy and recovery actions.
-- `src/app/loading.tsx` — Skeleton loading state.
+- `src/components/layout/PageLoading.tsx` provides the shared skeleton for route-level loading boundaries. Keep the blog outside a loading boundary so Next.js can set HTTP 404 for unpublished articles before streaming starts.
 - `src/components/ui/StatePanel.tsx` — Reusable `empty`, `error`, and `loading` panel.
 - `src/lib/errors.ts` & `src/lib/api-response.ts` — Typed `AppError` hierarchy and standardized API JSON responses.
 

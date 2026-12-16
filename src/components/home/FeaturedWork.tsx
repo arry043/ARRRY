@@ -57,7 +57,7 @@ export function FeaturedWork() {
                 size="sm"
                 rightIcon={<ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />}
               >
-                Read the ARRRY platform case study
+                Read case study
               </ButtonLink>
               <ButtonLink href="/contact" variant="link" size="sm">
                 Request a capability walkthrough
