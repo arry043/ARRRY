@@ -8,6 +8,7 @@ import { Container } from '@/components/layout/Container';
 import { Section } from '@/components/layout/Section';
 import { FadeIn, StaggerGroup, StaggerItem } from '@/components/motion';
 import { AboutDeliveryVisual } from '@/components/about/AboutDeliveryVisual';
+import { BrandIdentitySection } from '@/components/about/BrandIdentitySection';
 import { Badge } from '@/components/ui/Badge';
 import { ButtonLink } from '@/components/ui/ButtonLink';
 
@@ -253,6 +254,7 @@ export default function AboutPage() {
           </div>
         </Container>
       </Section>
+    <BrandIdentitySection />
     </main>
   );
 }
