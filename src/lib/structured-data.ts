@@ -39,6 +39,7 @@ export function createWebSiteJsonLd(baseUrl: string = siteConfig.url) {
     '@type': 'WebSite',
     '@id': new URL('/#website', baseUrl).toString(),
     name: siteConfig.name,
+    alternateName: ['Arry'],
     url: baseUrl,
     publisher: { '@id': organizationId(baseUrl) },
     inLanguage: 'en',
