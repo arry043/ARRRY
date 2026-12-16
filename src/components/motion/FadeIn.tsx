@@ -32,7 +32,7 @@ export function FadeIn({
 
   return (
     <motion.div
-      initial={prefersReducedMotion ? false : 'hidden'}
+      initial={trigger === 'mount' || prefersReducedMotion ? false : 'hidden'}
       animate={trigger === 'mount' ? 'visible' : undefined}
       whileInView={trigger === 'inView' ? 'visible' : undefined}
       viewport={trigger === 'inView' ? viewportOnce : undefined}

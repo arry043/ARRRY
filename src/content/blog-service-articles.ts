@@ -166,7 +166,7 @@ export const serviceBlogArticles: readonly BlogArticle[] =
           'Choose automation candidates wisely, keep approvals where judgement matters, and build workflows that are observable, idempotent and reversible.',
       },
       content: [
-        p('Automation promises to remove repetitive work, but automating a messy process simply produces mess at higher speed. The discipline is choosing the right workflows, keeping people in control where judgement matters, and making every automated step visible. That is the approach behind our [business automation](/services/business-automation) work.'),
+        p('Automation promises to remove repetitive work, but automating a messy process simply produces mess at higher speed. The discipline is choosing the right workflows, keeping people in control where judgement matters, and making every automated step visible. That is the approach behind our [business automation](/services/automation) work.'),
         h('choose-candidates', '1. Choose Candidates by Frequency and Stability'),
         p('The best first candidates are frequent, rule-based and stable: copying data between systems, generating standard documents, sending reminders, reconciling records and routing requests. Rare, ambiguous or constantly changing processes are poor candidates, because the rules will be wrong as often as they are right. Start where the process is already understood and the cost of a mistake is recoverable.'),
         h('map-before-building', '2. Map the Process Before Building Anything'),

@@ -4,6 +4,8 @@ import { siteConfig } from '@/config/site';
 import { getPublishedArticles } from '@/lib/content/blog-queries';
 import { getPublishedProjects } from '@/content/projects';
 
+export const revalidate = 900;
+
 const staticPaths = [
   '/',
   '/services',

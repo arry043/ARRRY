@@ -9,6 +9,7 @@ import {
 import { blogArticles as coreBlogArticles } from '@/content/blog';
 import { serviceBlogArticles } from '@/content/blog-service-articles';
 import { siteConfig } from '@/config/site';
+import { organizationId } from '@/lib/structured-data';
 const blogArticles = [...coreBlogArticles, ...serviceBlogArticles];
 
 
@@ -213,16 +214,27 @@ export function getBlogArticleStructuredData(article: BlogArticle) {
     headline: article.title,
     description: article.seo.description,
     url: canonicalUrl,
+    mainEntityOfPage: {
+      '@type': 'WebPage',
+      '@id': canonicalUrl,
+    },
     datePublished: article.publishedAt,
     dateModified: article.updatedAt ?? article.publishedAt,
     author: {
       '@type': 'Organization',
+      '@id': organizationId(),
       name: article.author.name,
+      url: siteConfig.url,
     },
     publisher: {
       '@type': 'Organization',
+      '@id': organizationId(),
       name: siteConfig.name,
       url: siteConfig.url,
+      logo: {
+        '@type': 'ImageObject',
+        url: new URL('/assets/brand/arrry-logo.png', siteConfig.url).toString(),
+      },
     },
     articleSection: blogCategoryRegistry[article.category].label,
     keywords: article.tags.map((tag) => blogTagLabels[tag]).join(', '),

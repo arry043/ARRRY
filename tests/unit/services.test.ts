@@ -123,8 +123,10 @@ describe('Service SEO metadata & structured data', () => {
     expect(schema.url).toBe('http://localhost:3000/services/ai-machine-learning');
     expect(schema.provider).toEqual({
       '@type': 'Organization',
+      '@id': 'http://localhost:3000/#organization',
       name: 'ARRRY',
       url: 'http://localhost:3000',
+      sameAs: ['https://github.com/arry043'],
     });
   });
 });

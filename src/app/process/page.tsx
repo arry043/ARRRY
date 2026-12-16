@@ -1,6 +1,10 @@
 import { ArrowRight } from 'lucide-react';
 import { createPageMetadata } from '@/lib/metadata';
 import {
+  createBreadcrumbListJsonLd,
+  createWebPageJsonLd,
+} from '@/lib/structured-data';
+import {
   processCollaborationPoints,
   processStages,
 } from '@/content/process';
@@ -21,8 +25,26 @@ export const metadata = createPageMetadata({
 });
 
 export default function ProcessPage() {
+  const webPageJsonLd = createWebPageJsonLd({
+    type: 'WebPage',
+    name: 'How We Work — Development Process',
+    description:
+      'Explore ARRRY’s eight-stage software development process from Discovery and Requirement Analysis through Design, Engineering, QA, Deployment, and Maintenance.',
+    path: '/process',
+  });
+  const breadcrumbJsonLd = createBreadcrumbListJsonLd([
+    { name: 'Home', path: '/' },
+    { name: 'Process', path: '/process' },
+  ]);
+
   return (
     <main className="bg-white text-[var(--color-charcoal)]">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify([webPageJsonLd, breadcrumbJsonLd]),
+        }}
+      />
       {/* Process Hero */}
       <Section
         surface="white"

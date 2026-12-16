@@ -20,7 +20,7 @@ export function Footer() {
               aria-label="ARRRY — Home"
               className="inline-flex items-center rounded-[var(--radius-md)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary-on-dark)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--color-charcoal-deep)]"
             >
-              <Logo variant="full" surface="dark" size="md" priority />
+              <Logo variant="full" surface="dark" size="md" />
             </Link>
             <p className="mt-4 text-sm font-medium text-[var(--color-primary-on-dark)]">
               {brand.tagline}

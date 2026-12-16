@@ -8,6 +8,7 @@ import { createPageMetadata } from '@/lib/metadata';
 import { BlogArticleTemplate } from '@/components/blog/BlogArticleTemplate';
 
 export const dynamicParams = false;
+export const revalidate = 900;
 
 export function generateStaticParams() {
   return getPublishedArticles().map((article) => ({ slug: article.slug }));
@@ -22,6 +23,9 @@ export async function generateMetadata({
   const article = getPublishedArticleBySlug(slug);
   if (!article) return {};
 
+  const hasRasterCover =
+    article.coverImage && !article.coverImage.src.toLowerCase().endsWith('.svg');
+
   return createPageMetadata({
     title: article.seo.title,
     description: article.seo.description,
@@ -29,7 +33,7 @@ export async function generateMetadata({
     type: 'article',
     publishedTime: article.publishedAt,
     modifiedTime: article.updatedAt ?? article.publishedAt,
-    ...(article.coverImage
+    ...(hasRasterCover && article.coverImage
       ? {
           image: {
             url: article.coverImage.src,

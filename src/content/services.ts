@@ -8,6 +8,7 @@ import {
 } from '@/config/services';
 import { siteConfig } from '@/config/site';
 import { createPageMetadata } from '@/lib/metadata';
+import { organizationId } from '@/lib/structured-data';
 
 export interface ServiceSubservice {
   id: string;
@@ -1987,8 +1988,10 @@ export function getServiceStructuredData(slug: ServiceSlug) {
     url: new URL(service.route, siteConfig.url).toString(),
     provider: {
       '@type': 'Organization',
+      '@id': organizationId(),
       name: siteConfig.name,
       url: siteConfig.url,
+      sameAs: [...siteConfig.sameAs],
     },
   };
 }

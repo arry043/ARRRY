@@ -53,7 +53,7 @@
   --text-on-dark-secondary: var(--color-muted-on-dark);
 
   /* Typography */
-  --font-sans: 'sohne-var', var(--font-jakarta), var(--font-inter), -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+  --font-sans: 'sohne-var', var(--font-jakarta), -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
   --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
   /* Layout & Containers */

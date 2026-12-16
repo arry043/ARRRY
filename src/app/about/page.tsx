@@ -217,6 +217,9 @@ export default function AboutPage() {
       {/* End-to-End Delivery Visual */}
       <AboutDeliveryVisual />
 
+      {/* Brand Identity & Disambiguation */}
+      <BrandIdentitySection />
+
       {/* Final CTA */}
       <Section
         surface="charcoal-deep"
@@ -254,7 +257,6 @@ export default function AboutPage() {
           </div>
         </Container>
       </Section>
-    <BrandIdentitySection />
     </main>
   );
 }
