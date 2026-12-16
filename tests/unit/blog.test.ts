@@ -5,6 +5,7 @@ import {
   filterPublishedArticles,
   getAdjacentArticles,
   getArticleHeadings,
+  getBlogRouteParams,
   getBlogArticleStructuredData,
   getFeaturedArticle,
   getPublishedArticleBySlug,
@@ -25,6 +26,24 @@ describe('Blog content registry & retrieval (Phase 10)', () => {
     const slugs = new Set(blogArticles.map((a) => a.slug));
     expect(ids.size).toBe(blogArticles.length);
     expect(slugs.size).toBe(blogArticles.length);
+  });
+
+  it('registers future article routes without publishing their content early', () => {
+    const routes = getBlogRouteParams().map(({ slug }) => slug);
+    const before = new Date('2026-12-16T08:59:00Z');
+    const after = new Date('2026-12-16T09:16:00Z');
+    const newlyPublic = getPublishedArticles(undefined, after).filter(
+      ({ slug }) => !getPublishedArticleBySlug(slug, undefined, before),
+    );
+
+    expect(newlyPublic).toHaveLength(4);
+    for (const { slug } of newlyPublic) {
+      expect(routes).toContain(slug);
+    }
+    expect(routes).toContain('workflow-automation-reliability-scheduled');
+    expect(routes).not.toContain('cloud-deployment-fundamentals-draft');
+    expect(getPublishedArticleBySlug('workflow-automation-reliability-scheduled', undefined, after))
+      .toBeUndefined();
   });
 
   it('excludes draft and future-scheduled articles from public queries', () => {

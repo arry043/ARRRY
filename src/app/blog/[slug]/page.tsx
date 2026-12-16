@@ -2,7 +2,7 @@ import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import {
   getPublishedArticleBySlug,
-  getPublishedArticles,
+  getBlogRouteParams,
 } from '@/lib/content/blog-queries';
 import { createPageMetadata } from '@/lib/metadata';
 import { BlogArticleTemplate } from '@/components/blog/BlogArticleTemplate';
@@ -11,7 +11,7 @@ export const dynamicParams = false;
 export const revalidate = 900;
 
 export function generateStaticParams() {
-  return getPublishedArticles().map((article) => ({ slug: article.slug }));
+  return getBlogRouteParams();
 }
 
 export async function generateMetadata({

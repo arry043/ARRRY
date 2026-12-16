@@ -13,6 +13,14 @@ import { organizationId } from '@/lib/structured-data';
 const blogArticles = [...coreBlogArticles, ...serviceBlogArticles];
 
 
+// Register future routes at build time so ISR can publish them without a rebuild.
+// Page content and metadata still use getPublishedArticleBySlug at request time.
+export function getBlogRouteParams() {
+  return blogArticles
+    .filter(({ status }) => status === 'published' || status === 'scheduled')
+    .map(({ slug }) => ({ slug }));
+}
+
 /**
  * Enforces publishing state at the content retrieval layer.
  * - `draft` and `archived` are never public.
