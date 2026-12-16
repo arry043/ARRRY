@@ -11,6 +11,9 @@ export const siteConfig = {
   description:
     'ARRRY is a software development studio delivering AI & Machine Learning, Web, Mobile, Cloud, and custom software engineering from idea to production.',
   locale: 'en_US',
+  // Only profiles verified as belonging to ARRRY. Add LinkedIn, X or
+  // Instagram here once the owner confirms the exact URLs; never guess handles.
+  sameAs: ['https://github.com/arry043'],
   features: {
     analyticsEnabled: false,
     contactSubmissionEnabled: false,

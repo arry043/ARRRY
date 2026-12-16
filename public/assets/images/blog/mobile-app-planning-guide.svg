@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1344" height="756" viewBox="0 0 1344 756" role="img" aria-label="Mobile app planning guide by ARRRY">
+  <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0b1220"/><stop offset="1" stop-color="#155e75"/></linearGradient></defs>
+  <rect width="1344" height="756" fill="url(#g)"/>
+  <rect x="880" y="110" width="260" height="536" rx="42" fill="none" stroke="#67e8f9" stroke-width="10"/>
+  <rect x="925" y="190" width="170" height="28" rx="14" fill="#a5f3fc"/>
+  <rect x="925" y="260" width="170" height="120" rx="20" fill="#164e63"/>
+  <rect x="925" y="415" width="120" height="24" rx="12" fill="#cffafe"/>
+  <rect x="925" y="465" width="150" height="24" rx="12" fill="#cffafe" opacity=".65"/>
+  <text x="96" y="300" font-family="Arial, sans-serif" font-size="72" font-weight="700" fill="#ffffff">Mobile App</text>
+  <text x="96" y="385" font-family="Arial, sans-serif" font-size="72" font-weight="700" fill="#67e8f9">Planning Guide</text>
+  <text x="100" y="465" font-family="Arial, sans-serif" font-size="34" fill="#e2e8f0">Scope · Architecture · Release</text>
+  <text x="100" y="650" font-family="Arial, sans-serif" font-size="30" font-weight="700" letter-spacing="6" fill="#ffffff">ARRRY</text>
+</svg>

@@ -12,6 +12,7 @@ import {
   getBlogArticleStructuredData,
   getRelatedArticles,
 } from '@/lib/content/blog-queries';
+import { getRelatedServiceForCategory } from '@/lib/content/blog-service-links';
 import { siteConfig } from '@/config/site';
 import { createBreadcrumbListJsonLd } from '@/lib/structured-data';
 import { Container } from '@/components/layout/Container';
@@ -26,6 +27,7 @@ import { BlogShareActions } from './BlogShareActions';
 
 export function BlogArticleTemplate({ article }: { article: BlogArticle }) {
   const category = blogCategoryRegistry[article.category];
+  const relatedService = getRelatedServiceForCategory(article.category);
   const headings = getArticleHeadings(article);
   const related = getRelatedArticles(article, 3);
   const { previous, next } = getAdjacentArticles(article.slug);
@@ -316,12 +318,12 @@ export function BlogArticleTemplate({ article }: { article: BlogArticle }) {
               Start Your Project
             </ButtonLink>
             <ButtonLink
-              href="/services"
+              href={relatedService.href}
               variant="outline"
               size="lg"
               className="border-[var(--color-border-dark)] bg-[var(--color-charcoal)] text-white hover:border-[var(--color-primary-on-dark)] hover:bg-[var(--color-charcoal)] hover:text-[var(--color-primary-on-dark)]"
             >
-              Explore Services
+              Explore{' '} {relatedService.label}
             </ButtonLink>
           </div>
         </Container>

@@ -8,6 +8,7 @@ import {
 } from '@/content/services';
 import { createBreadcrumbListJsonLd } from '@/lib/structured-data';
 import { ServiceDetailTemplate } from '@/components/services/ServiceDetailTemplate';
+import { ServiceRelatedArticles } from '@/components/services/ServiceRelatedArticles';
 
 export const dynamicParams = false;
 
@@ -52,6 +53,10 @@ export default async function ServiceDetailPage({
         }}
       />
       <ServiceDetailTemplate service={service} />
+      <ServiceRelatedArticles
+        serviceSlug={service.slug}
+        serviceTitle={service.title}
+      />
     </>
   );
 }
