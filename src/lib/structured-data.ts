@@ -97,7 +97,7 @@ export function createWebPageJsonLd(
     description,
     path,
   }: {
-    type: 'AboutPage' | 'ContactPage';
+    type: 'WebPage' | 'AboutPage' | 'ContactPage';
     name: string;
     description: string;
     path: string;

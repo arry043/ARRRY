@@ -14,6 +14,8 @@ import { BlogListingClient } from '@/components/blog/BlogListingClient';
 import { Badge } from '@/components/ui/Badge';
 import { ButtonLink } from '@/components/ui/ButtonLink';
 
+export const revalidate = 900;
+
 export const metadata = createPageMetadata({
   title: 'Insights, Ideas & Engineering',
   description:
