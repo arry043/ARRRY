@@ -143,23 +143,9 @@ test.describe('Phase 11 — SEO, Accessibility, Responsive & Lab Performance', (
     }
   });
 
-  test('Responsive layout & image integrity across 320px–1920px', async ({
-    page,
-  }) => {
-    const routesToCheck = [
-      '/',
-      '/services',
-      '/services/ai-machine-learning',
-      '/work',
-      '/work/arrry-web-platform',
-      '/about',
-      '/process',
-      '/contact',
-      '/blog',
-      '/blog/modern-web-application-architecture',
-    ];
-
-    for (const route of routesToCheck) {
+  // Give each route its own timeout and report failures by URL.
+  for (const route of REPRESENTATIVE_ROUTES) {
+    test(`Responsive layout & image integrity across 320px–1920px on ${route}`, async ({ page }) => {
       await page.goto(route);
       for (const width of RESPONSIVE_VIEWPORTS) {
         await page.setViewportSize({ width, height: 900 });
@@ -196,8 +182,8 @@ test.describe('Phase 11 — SEO, Accessibility, Responsive & Lab Performance', (
           `Broken images on ${route} at ${width}px`,
         ).toBe(0);
       }
-    }
-  });
+    });
+  }
 
   test('Lab performance timings (TTFB, FCP, CLS) on representative routes', async ({
     page,
