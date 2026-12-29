@@ -80,7 +80,30 @@ export default function PrivacyPolicyPage() {
 
             <div>
               <h2 className="text-heading-sm text-[var(--color-charcoal)]">
-                4. Data Minimization &amp; Requests
+                4. Resources Directory, Analytics &amp; Affiliate Links
+              </h2>
+              <p className="mt-2">
+                When enabled, ARRRY Resources records first-party aggregate
+                resource view events and outbound link click events (such as
+                CTA placement, UTM campaign tags, and referrer hostname) without
+                third-party advertising pixels, cross-site tracking cookies, or
+                raw IP storage in analytics tables. Operational rate limiting
+                uses hashed network identifiers temporarily to prevent abuse.
+                Outbound links lead to third-party websites governed by their
+                own privacy policies; see our{' '}
+                <Link
+                  href="/disclosure"
+                  className="font-medium text-[var(--color-primary)] underline-offset-2 hover:underline"
+                >
+                  Affiliate Disclosure
+                </Link>
+                .
+              </p>
+            </div>
+
+            <div>
+              <h2 className="text-heading-sm text-[var(--color-charcoal)]">
+                5. Data Minimization &amp; Requests
               </h2>
               <p className="mt-2">
                 Please avoid submitting sensitive personal records, passwords, or

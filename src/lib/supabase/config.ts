@@ -15,6 +15,7 @@ const uuidSchema = z.string().uuid('ADMIN_USER_ID must be a valid UUID.');
 export interface ResourcesFeatureConfig {
   resourcesEnabled: boolean;
   affiliateLinksEnabled: boolean;
+  analyticsEnabled: boolean;
 }
 
 export interface SupabasePublicConfig {
@@ -32,9 +33,12 @@ export function getResourcesFeatureConfig(
   const resourcesEnabled = parseStrictBoolean(source.RESOURCES_ENABLED, false);
   const affiliateLinksEnabled =
     resourcesEnabled && parseStrictBoolean(source.AFFILIATE_LINKS_ENABLED, false);
+  const analyticsEnabled =
+    resourcesEnabled && parseStrictBoolean(source.RESOURCE_ANALYTICS_ENABLED, false);
   return {
     resourcesEnabled,
     affiliateLinksEnabled,
+    analyticsEnabled,
   };
 }
 

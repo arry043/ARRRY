@@ -64,6 +64,7 @@ const serverEnvSchema = z.object({
   UPSTASH_REDIS_REST_TOKEN: z.string().min(1).optional(),
   RESOURCES_ENABLED: strictBooleanSchema(false),
   AFFILIATE_LINKS_ENABLED: strictBooleanSchema(false),
+  RESOURCE_ANALYTICS_ENABLED: strictBooleanSchema(false),
   ADMIN_USER_ID: z.string().optional(),
 });
 
@@ -124,6 +125,7 @@ export function getServerEnv(source: Record<string, string | undefined> = proces
     UPSTASH_REDIS_REST_TOKEN: emptyToUndefined(source.UPSTASH_REDIS_REST_TOKEN),
     RESOURCES_ENABLED: emptyToUndefined(source.RESOURCES_ENABLED),
     AFFILIATE_LINKS_ENABLED: emptyToUndefined(source.AFFILIATE_LINKS_ENABLED),
+    RESOURCE_ANALYTICS_ENABLED: emptyToUndefined(source.RESOURCE_ANALYTICS_ENABLED),
     ADMIN_USER_ID: emptyToUndefined(source.ADMIN_USER_ID),
   });
 

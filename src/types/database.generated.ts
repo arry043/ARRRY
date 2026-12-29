@@ -78,6 +78,8 @@ export type Database = {
           id: string
           is_active: boolean
           last_login_at: string | null
+          mfa_bootstrap_enabled: boolean
+          mfa_enrolled_at: string | null
           role: string
           updated_at: string
         }
@@ -86,6 +88,8 @@ export type Database = {
           id: string
           is_active?: boolean
           last_login_at?: string | null
+          mfa_bootstrap_enabled?: boolean
+          mfa_enrolled_at?: string | null
           role?: string
           updated_at?: string
         }
@@ -94,6 +98,8 @@ export type Database = {
           id?: string
           is_active?: boolean
           last_login_at?: string | null
+          mfa_bootstrap_enabled?: boolean
+          mfa_enrolled_at?: string | null
           role?: string
           updated_at?: string
         }
@@ -106,12 +112,17 @@ export type Database = {
           allows_redirect: boolean
           approval_confirmed: boolean
           approved_at: string | null
+          approved_creative_assets: string | null
           commission_currency: string | null
           commission_enabled: boolean
           commission_rate: number | null
           commission_type: string
+          compliance_notes: string | null
           cookie_window_days: number | null
+          coupon_promotion_permitted: boolean
           created_at: string
+          custom_params_permitted: boolean
+          direct_link_required: boolean
           expires_at: string | null
           fixed_commission_amount: number | null
           id: string
@@ -121,6 +132,7 @@ export type Database = {
           network: string | null
           private_notes: string | null
           programme_url: string | null
+          recurring_period: string | null
           status: string
           terms_url: string | null
           updated_at: string
@@ -131,12 +143,17 @@ export type Database = {
           allows_redirect?: boolean
           approval_confirmed?: boolean
           approved_at?: string | null
+          approved_creative_assets?: string | null
           commission_currency?: string | null
           commission_enabled?: boolean
           commission_rate?: number | null
           commission_type?: string
+          compliance_notes?: string | null
           cookie_window_days?: number | null
+          coupon_promotion_permitted?: boolean
           created_at?: string
+          custom_params_permitted?: boolean
+          direct_link_required?: boolean
           expires_at?: string | null
           fixed_commission_amount?: number | null
           id?: string
@@ -146,6 +163,7 @@ export type Database = {
           network?: string | null
           private_notes?: string | null
           programme_url?: string | null
+          recurring_period?: string | null
           status?: string
           terms_url?: string | null
           updated_at?: string
@@ -156,12 +174,17 @@ export type Database = {
           allows_redirect?: boolean
           approval_confirmed?: boolean
           approved_at?: string | null
+          approved_creative_assets?: string | null
           commission_currency?: string | null
           commission_enabled?: boolean
           commission_rate?: number | null
           commission_type?: string
+          compliance_notes?: string | null
           cookie_window_days?: number | null
+          coupon_promotion_permitted?: boolean
           created_at?: string
+          custom_params_permitted?: boolean
+          direct_link_required?: boolean
           expires_at?: string | null
           fixed_commission_amount?: number | null
           id?: string
@@ -171,6 +194,7 @@ export type Database = {
           network?: string | null
           private_notes?: string | null
           programme_url?: string | null
+          recurring_period?: string | null
           status?: string
           terms_url?: string | null
           updated_at?: string
@@ -225,8 +249,10 @@ export type Database = {
           resource_id: string
           resource_link_id: string | null
           utm_campaign: string | null
+          utm_content: string | null
           utm_medium: string | null
           utm_source: string | null
+          utm_term: string | null
         }
         Insert: {
           cta_placement?: string
@@ -239,8 +265,10 @@ export type Database = {
           resource_id: string
           resource_link_id?: string | null
           utm_campaign?: string | null
+          utm_content?: string | null
           utm_medium?: string | null
           utm_source?: string | null
+          utm_term?: string | null
         }
         Update: {
           cta_placement?: string
@@ -253,8 +281,10 @@ export type Database = {
           resource_id?: string
           resource_link_id?: string | null
           utm_campaign?: string | null
+          utm_content?: string | null
           utm_medium?: string | null
           utm_source?: string | null
+          utm_term?: string | null
         }
         Relationships: [
           {
@@ -374,6 +404,8 @@ export type Database = {
           referrer_host: string | null
           resource_id: string
           source: string | null
+          utm_content: string | null
+          utm_term: string | null
         }
         Insert: {
           campaign?: string | null
@@ -385,6 +417,8 @@ export type Database = {
           referrer_host?: string | null
           resource_id: string
           source?: string | null
+          utm_content?: string | null
+          utm_term?: string | null
         }
         Update: {
           campaign?: string | null
@@ -396,6 +430,8 @@ export type Database = {
           referrer_host?: string | null
           resource_id?: string
           source?: string | null
+          utm_content?: string | null
+          utm_term?: string | null
         }
         Relationships: [
           {
@@ -418,6 +454,7 @@ export type Database = {
         Row: {
           archived_at: string | null
           best_for: string[]
+          billing_interval: string | null
           category_id: string
           cons: string[]
           cover_image_alt: string | null
@@ -425,13 +462,16 @@ export type Database = {
           created_at: string
           created_by: string | null
           experience_level: string
+          experience_note: string | null
           id: string
           is_featured: boolean
           key_features: string[]
+          last_reviewed_at: string | null
           license_type: string | null
           logo_alt: string | null
           logo_path: string | null
           personal_recommendation: string | null
+          practical_use_cases: string[]
           pricing_checked_at: string | null
           pricing_currency: string | null
           pricing_model: string
@@ -458,6 +498,7 @@ export type Database = {
         Insert: {
           archived_at?: string | null
           best_for?: string[]
+          billing_interval?: string | null
           category_id: string
           cons?: string[]
           cover_image_alt?: string | null
@@ -465,13 +506,16 @@ export type Database = {
           created_at?: string
           created_by?: string | null
           experience_level?: string
+          experience_note?: string | null
           id?: string
           is_featured?: boolean
           key_features?: string[]
+          last_reviewed_at?: string | null
           license_type?: string | null
           logo_alt?: string | null
           logo_path?: string | null
           personal_recommendation?: string | null
+          practical_use_cases?: string[]
           pricing_checked_at?: string | null
           pricing_currency?: string | null
           pricing_model?: string
@@ -498,6 +542,7 @@ export type Database = {
         Update: {
           archived_at?: string | null
           best_for?: string[]
+          billing_interval?: string | null
           category_id?: string
           cons?: string[]
           cover_image_alt?: string | null
@@ -505,13 +550,16 @@ export type Database = {
           created_at?: string
           created_by?: string | null
           experience_level?: string
+          experience_note?: string | null
           id?: string
           is_featured?: boolean
           key_features?: string[]
+          last_reviewed_at?: string | null
           license_type?: string | null
           logo_alt?: string | null
           logo_path?: string | null
           personal_recommendation?: string | null
+          practical_use_cases?: string[]
           pricing_checked_at?: string | null
           pricing_currency?: string | null
           pricing_model?: string
@@ -597,7 +645,9 @@ export type Database = {
       }
       public_resource_links: {
         Row: {
+          allows_redirect: boolean | null
           id: string | null
+          is_affiliate: boolean | null
           is_primary: boolean | null
           label: string | null
           link_type: string | null
@@ -625,20 +675,25 @@ export type Database = {
       public_resources: {
         Row: {
           best_for: string[] | null
+          billing_interval: string | null
           category_id: string | null
           category_name: string | null
           category_slug: string | null
           cons: string[] | null
           cover_image_alt: string | null
           cover_image_path: string | null
+          created_at: string | null
           experience_level: string | null
+          experience_note: string | null
           id: string | null
           is_featured: boolean | null
           key_features: string[] | null
+          last_reviewed_at: string | null
           license_type: string | null
           logo_alt: string | null
           logo_path: string | null
           personal_recommendation: string | null
+          practical_use_cases: string[] | null
           pricing_checked_at: string | null
           pricing_currency: string | null
           pricing_model: string | null
@@ -679,7 +734,39 @@ export type Database = {
       }
     }
     Functions: {
-      [_ in never]: never
+      complete_owner_mfa_bootstrap: { Args: never; Returns: undefined }
+      record_owner_login: { Args: never; Returns: undefined }
+      record_resource_click: {
+        Args: {
+          p_cta_placement: string
+          p_event_id?: string
+          p_is_affiliate?: boolean
+          p_link_type: string
+          p_referrer_host?: string
+          p_resource_id: string
+          p_resource_link_id: string
+          p_utm_campaign?: string
+          p_utm_content?: string
+          p_utm_medium?: string
+          p_utm_source?: string
+          p_utm_term?: string
+        }
+        Returns: boolean
+      }
+      record_resource_view: {
+        Args: {
+          p_campaign?: string
+          p_event_id?: string
+          p_medium?: string
+          p_page_type: string
+          p_referrer_host?: string
+          p_resource_id: string
+          p_source?: string
+          p_utm_content?: string
+          p_utm_term?: string
+        }
+        Returns: boolean
+      }
     }
     Enums: {
       [_ in never]: never

@@ -1,6 +1,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowRight, Check, ChevronRight, ExternalLink } from 'lucide-react';
+import { RelatedResourcesSection } from '@/components/resources/RelatedResourcesSection';
 import { getServiceBySlug } from '@/config/services';
 import {
   getRelatedPublishedProjects,
@@ -331,6 +332,13 @@ export function ProjectDetailView({ project }: ProjectDetailViewProps) {
           </Container>
         </Section>
       )}
+
+      <RelatedResourcesSection
+        contentType="project"
+        slug={project.slug}
+        heading="Technology and resources"
+        subheading="Platforms and developer tools associated with this project."
+      />
 
       {/* Contextual CTA */}
       <Section

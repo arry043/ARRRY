@@ -14,7 +14,7 @@ export const tokens = {
     softWhite: '#F5F7F7',
 
     slate: '#5E6873',
-    muted: '#87919A',
+    muted: '#656F7A',
     mutedOnDark: '#C3CBCB',
     border: '#E5E9E8',
     borderStrong: '#CBD3D1',
