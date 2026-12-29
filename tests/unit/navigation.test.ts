@@ -21,13 +21,14 @@ describe('Navigation config & active route matching', () => {
     ).toBe(false);
   });
 
-  it('includes all 5 primary navigation items and all 10 services in footer', () => {
+  it('includes all 6 primary navigation items and all 10 services in footer', () => {
     expect(primaryNavLinks.map((i) => i.label)).toEqual([
       'Services',
       'Work',
       'About',
       'Process',
       'Blog',
+      'Resources',
     ]);
     expect(footerNavigation.services).toHaveLength(serviceCategories.length);
   });

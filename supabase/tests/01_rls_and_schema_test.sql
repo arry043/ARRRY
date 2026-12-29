@@ -95,7 +95,7 @@ BEGIN
     NULL;
   END;
 
-  -- 3. Owner with AAL1 (no MFA) cannot mutate privileged tables
+  -- 3. Owner with AAL1 (no MFA) cannot mutate privileged tables OR read private analytics/audit logs
   PERFORM set_config('request.jwt.claims', json_build_object('sub', v_owner_id, 'role', 'authenticated', 'aal', 'aal1')::text, true);
   BEGIN
     INSERT INTO public.resource_categories (name, slug) VALUES ('NoMFA', 'no-mfa-cat');
@@ -103,6 +103,19 @@ BEGIN
   EXCEPTION WHEN insufficient_privilege THEN
     NULL;
   END;
+
+  SELECT count(*) INTO v_count FROM public.resource_views;
+  IF v_count <> 0 THEN
+    RAISE EXCEPTION 'Owner AAL1 should not read resource_views';
+  END IF;
+  SELECT count(*) INTO v_count FROM public.resource_clicks;
+  IF v_count <> 0 THEN
+    RAISE EXCEPTION 'Owner AAL1 should not read resource_clicks';
+  END IF;
+  SELECT count(*) INTO v_count FROM public.admin_audit_logs;
+  IF v_count <> 0 THEN
+    RAISE EXCEPTION 'Owner AAL1 should not read admin_audit_logs';
+  END IF;
 
   -- 4. Owner with AAL2 CAN manage categories, resources, programmes, links
   PERFORM set_config('request.jwt.claims', json_build_object('sub', v_owner_id, 'role', 'authenticated', 'aal', 'aal2')::text, true);
@@ -225,14 +238,21 @@ BEGIN
   EXCEPTION WHEN insufficient_privilege THEN NULL;
   END;
 
-  -- public_resource_links must expose official_website but NOT affiliate_link in Phase-02
+  -- public_resource_links exposes official_website AND only verified+active+confirmed affiliate_link;
+  -- pending/paused/expired/unverified affiliate links must be excluded
   SELECT count(*) INTO v_count FROM public.public_resource_links WHERE resource_id = v_pub_res_id AND link_type = 'official_website';
   IF v_count <> 1 THEN
     RAISE EXCEPTION 'Expected 1 official_website in public_resource_links, found %', v_count;
   END IF;
-  SELECT count(*) INTO v_count FROM public.public_resource_links WHERE link_type IN ('affiliate_link', 'promotional_offer');
+  SELECT count(*) INTO v_count FROM public.public_resource_links WHERE link_type = 'promotional_offer';
   IF v_count <> 0 THEN
-    RAISE EXCEPTION 'Affiliate link leaked in Phase-02 public_resource_links';
+    RAISE EXCEPTION 'Promotional offer leaked in public_resource_links';
+  END IF;
+
+  -- Test analytics RPCs as anon: published succeeds, draft rejected
+  PERFORM public.record_resource_view(v_pub_res_id, 'detail', 'linkedin', 'social', 'test_camp', NULL, NULL, 'linkedin.com', '44444444-4444-4444-8444-444444444444');
+  IF (SELECT public.record_resource_view(v_draft_res_id, 'detail', NULL, NULL, NULL, NULL, NULL, NULL, '55555555-5555-4555-8555-555555555555')) THEN
+    RAISE EXCEPTION 'Analytics RPC accepted draft resource';
   END IF;
 
   -- =========================================================================

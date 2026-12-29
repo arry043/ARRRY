@@ -7,6 +7,7 @@ import { ServiceIntroduction } from '@/components/services/ServiceIntroduction';
 import { ServiceProcess } from '@/components/services/ServiceProcess';
 import { ServiceRelatedServices } from '@/components/services/ServiceRelatedServices';
 import { ServiceRelatedWork } from '@/components/services/ServiceRelatedWork';
+import { RelatedResourcesSection } from '@/components/resources/RelatedResourcesSection';
 import { ServiceSubservices } from '@/components/services/ServiceSubservices';
 import { ServiceTechnologies } from '@/components/services/ServiceTechnologies';
 import { ServiceUseCases } from '@/components/services/ServiceUseCases';
@@ -31,6 +32,11 @@ export function ServiceDetailTemplate({ service }: ServiceDetailTemplateProps) {
         items={service.faq}
       />
       <ServiceRelatedServices currentSlug={service.slug} />
+      <RelatedResourcesSection
+        contentType="service"
+        slug={service.slug}
+        heading="Recommended tools for this capability"
+      />
       <ServiceCTA
         description={service.ctaDescription}
         primaryHref={`/contact?service=${service.slug}`}

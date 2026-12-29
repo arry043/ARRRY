@@ -12,6 +12,7 @@ export const primaryNavLinks: readonly PrimaryNavLink[] = [
   { label: 'About', href: '/about' },
   { label: 'Process', href: '/process' },
   { label: 'Blog', href: '/blog' },
+  { label: 'Resources', href: '/resources' },
 ] as const;
 
 export const ctaLinks = {
@@ -34,6 +35,7 @@ export const footerNavigation = {
   explore: [
     { label: 'Work', href: '/work' },
     { label: 'Blog', href: '/blog' },
+    { label: 'Resources', href: '/resources' },
     { label: 'All Services', href: '/services' },
   ],
   services: serviceCategories.map((service) => ({
@@ -43,5 +45,6 @@ export const footerNavigation = {
   legal: [
     { label: 'Privacy Policy', href: '/privacy-policy' },
     { label: 'Terms & Conditions', href: '/terms-and-conditions' },
+    { label: 'Affiliate Disclosure', href: '/disclosure' },
   ],
 } as const;

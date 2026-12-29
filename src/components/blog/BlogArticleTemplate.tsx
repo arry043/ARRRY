@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { ArrowLeft, ArrowRight, Calendar, ChevronRight, Clock } from 'lucide-react';
+import { RelatedResourcesSection } from '@/components/resources/RelatedResourcesSection';
 import {
   blogCategoryRegistry,
   blogTagLabels,
@@ -283,6 +284,13 @@ export function BlogArticleTemplate({ article }: { article: BlogArticle }) {
           </Container>
         </Section>
       )}
+
+      <RelatedResourcesSection
+        contentType="blog"
+        slug={article.slug}
+        heading="Tools for this workflow"
+        subheading="Resources and platforms referenced alongside this engineering guide."
+      />
 
       {/* Final CTA */}
       <Section

@@ -1,8 +1,7 @@
 import type { Metadata } from 'next';
 import { JetBrains_Mono, Plus_Jakarta_Sans } from 'next/font/google';
 import { siteConfig } from '@/config/site';
-import { Footer } from '@/components/layout/Footer';
-import { Header } from '@/components/layout/Header';
+import { PublicChrome } from '@/components/layout/PublicChrome';
 import { MotionProvider } from '@/components/shared/MotionPrimitives';
 import './globals.css';
 
@@ -53,13 +52,7 @@ export default function RootLayout({
           Skip to main content
         </a>
         <MotionProvider>
-          <div className="flex min-h-screen flex-col">
-            <Header />
-            <div id="main-content" tabIndex={-1} className="min-h-[calc(100dvh-4rem)] flex-1 outline-none">
-              {children}
-            </div>
-            <Footer />
-          </div>
+          <PublicChrome>{children}</PublicChrome>
         </MotionProvider>
       </body>
     </html>
