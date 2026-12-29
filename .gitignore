@@ -26,6 +26,11 @@ pnpm-debug.log*
 coverage/
 playwright-report/
 test-results/
+ARRRY-Resources-Local-RC1-Visuals.zip
+
+# Supabase local state
+supabase/.temp/
+supabase/.branches/
 
 # OS & Editor
 .DS_Store

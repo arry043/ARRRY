@@ -385,7 +385,7 @@ export async function updateResourceAction(
 
   const { data: existing, error: fetchErr } = await supabase
     .from('resources')
-    .select('id, slug, updated_at, logo_path, cover_image_path')
+    .select('id, slug, status, updated_at, logo_path, cover_image_path')
     .eq('id', id)
     .maybeSingle();
 
@@ -456,6 +456,21 @@ export async function updateResourceAction(
 
   revalidateResourcePaths({ slug: existing.slug });
   if (input.slug !== existing.slug) {
+    // Prevent redirect loops if reverting to an older slug
+    await supabase
+      .from('resource_slug_history')
+      .delete()
+      .eq('old_slug', input.slug);
+
+    if (existing.status === 'published' || existing.status === 'scheduled') {
+      await supabase
+        .from('resource_slug_history')
+        .upsert(
+          { resource_id: id, old_slug: existing.slug },
+          { onConflict: 'old_slug' },
+        );
+    }
+
     revalidateResourcePaths({ slug: input.slug });
   }
 

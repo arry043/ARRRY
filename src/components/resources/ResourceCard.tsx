@@ -47,9 +47,12 @@ export function ResourceCard({
             // eslint-disable-next-line @next/next/no-img-element
             <img
               src={resource.logoUrl}
-              alt={resource.logoAlt ?? `${resource.title} logo`}
+              alt=""
+              aria-hidden="true"
               width={44}
               height={44}
+              loading="lazy"
+              decoding="async"
               className="h-11 w-11 shrink-0 rounded-[var(--radius-md)] border border-[var(--color-border)] bg-white object-contain p-1"
             />
           ) : (

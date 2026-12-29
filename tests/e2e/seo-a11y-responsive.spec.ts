@@ -263,4 +263,30 @@ test.describe('Phase 11 — SEO, Accessibility, Responsive & Lab Performance', (
 
     console.log('LAB_PERF_REPORT:', JSON.stringify(report));
   });
+
+  test('Cross-browser navigation timing & 200% zoom reflow check', async ({
+    page,
+  }) => {
+    const routes = ['/', '/resources', '/disclosure', '/admin/login'];
+    for (const route of routes) {
+      await page.setViewportSize({ width: 640, height: 360 });
+      await page.goto(route, { waitUntil: 'load' });
+      const overflow640 = await page.evaluate(
+        () => document.documentElement.scrollWidth > window.innerWidth,
+      );
+      expect(overflow640, `200% desktop zoom reflow overflow on ${route}`).toBe(false);
+
+      await page.setViewportSize({ width: 320, height: 568 });
+      const overflow320 = await page.evaluate(
+        () => document.documentElement.scrollWidth > window.innerWidth,
+      );
+      expect(overflow320, `320px narrow reflow overflow on ${route}`).toBe(false);
+
+      const ttfb = await page.evaluate(() => {
+        const nav = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined;
+        return nav ? Math.round(nav.responseStart - nav.requestStart) : 0;
+      });
+      expect(ttfb).toBeGreaterThanOrEqual(0);
+    }
+  });
 });

@@ -393,6 +393,42 @@ export type Database = {
           },
         ]
       }
+      resource_slug_history: {
+        Row: {
+          created_at: string
+          id: string
+          old_slug: string
+          resource_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          old_slug: string
+          resource_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          old_slug?: string
+          resource_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "resource_slug_history_resource_id_fkey"
+            columns: ["resource_id"]
+            isOneToOne: false
+            referencedRelation: "public_resources"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "resource_slug_history_resource_id_fkey"
+            columns: ["resource_id"]
+            isOneToOne: false
+            referencedRelation: "resources"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       resource_views: {
         Row: {
           campaign: string | null

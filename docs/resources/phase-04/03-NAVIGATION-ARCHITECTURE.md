@@ -2,7 +2,7 @@
 
 **Project:** ARRRY Resources & Affiliate Management System  
 **Phase:** PHASE-04  
-**Config:** [admin-navigation.ts](file:///Users/arry03/Desktop/ARRRY/ARRRY/src/config/admin-navigation.ts)
+**Config:** [admin-navigation.ts](src/config/admin-navigation.ts)
 
 ---
 

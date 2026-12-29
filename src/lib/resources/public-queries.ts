@@ -366,12 +366,13 @@ export async function getPublicDirectoryData(
 export async function getPublicResourceDetailBySlug(
   slug: string,
 ): Promise<
-  PublicQueryResult<{
-    resource: PublicResourceFull | null;
-    relatedResources: PublicResourceSummary[];
-    affiliateLinksEnabled: boolean;
-    analyticsEnabled: boolean;
-  }>
+  | PublicQueryResult<{
+      resource: PublicResourceFull | null;
+      relatedResources: PublicResourceSummary[];
+      affiliateLinksEnabled: boolean;
+      analyticsEnabled: boolean;
+    }>
+  | { status: 'redirect'; targetSlug: string }
 > {
   const features = getResourcesFeatureConfig();
   if (!features.resourcesEnabled) {
@@ -403,6 +404,27 @@ export async function getPublicResourceDetailBySlug(
     }
 
     if (!row) {
+      const { data: histRow } = await supabase
+        .from('resource_slug_history')
+        .select('resource_id')
+        .eq('old_slug', slug)
+        .maybeSingle();
+
+      if (histRow?.resource_id) {
+        const { data: targetRow } = await supabase
+          .from('public_resources')
+          .select('slug')
+          .eq('id', histRow.resource_id)
+          .maybeSingle();
+
+        if (targetRow?.slug && targetRow.slug !== slug) {
+          return {
+            status: 'redirect',
+            targetSlug: targetRow.slug,
+          };
+        }
+      }
+
       return {
         status: 'ok',
         resource: null,

@@ -151,7 +151,7 @@ describe('Blog content registry & retrieval (Phase 10)', () => {
     expect(adjacent.previous).not.toBeNull();
   });
 
-  it('generates valid BlogPosting structured data and includes only published articles in sitemap', () => {
+  it('generates valid BlogPosting structured data and includes only published articles in sitemap', async () => {
     const published = getPublishedArticles();
     const first = published[0];
     if (!first) throw new Error('Expected at least one published article');
@@ -161,7 +161,7 @@ describe('Blog content registry & retrieval (Phase 10)', () => {
     expect(jsonLd.headline).toBe(first.title);
     expect(jsonLd.datePublished).toBe(first.publishedAt);
 
-    const entries = sitemap();
+    const entries = await sitemap();
     const urls = entries.map((e) => e.url);
     expect(urls.some((u) => u.endsWith(`/blog/${first.slug}`))).toBe(true);
     expect(
