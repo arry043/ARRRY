@@ -4,6 +4,37 @@ function normalizeUrlOrigin(value: string): string {
   return value.trim().replace(/\/+$/, '');
 }
 
+function emptyToUndefined(value: string | undefined): string | undefined {
+  return value && value.trim().length > 0 ? value.trim() : undefined;
+}
+
+export function parseStrictBoolean(
+  value: string | undefined,
+  defaultValue = false,
+): boolean {
+  const trimmed = emptyToUndefined(value);
+  if (trimmed === undefined) return defaultValue;
+  if (trimmed === 'true') return true;
+  if (trimmed === 'false') return false;
+  throw new Error(`Invalid boolean environment value: "${trimmed}" (expected "true" or "false").`);
+}
+
+const strictBooleanSchema = (defaultValue = false) =>
+  z
+    .string()
+    .optional()
+    .transform((val, ctx) => {
+      try {
+        return parseStrictBoolean(val, defaultValue);
+      } catch (err) {
+        ctx.addIssue({
+          code: 'custom',
+          message: err instanceof Error ? err.message : 'Invalid boolean string',
+        });
+        return z.NEVER;
+      }
+    });
+
 const publicEnvSchema = z.object({
   NEXT_PUBLIC_SITE_URL: z
     .string()
@@ -19,6 +50,8 @@ const publicEnvSchema = z.object({
     )
     .default('http://localhost:3000'),
   NEXT_PUBLIC_TURNSTILE_SITE_KEY: z.string().min(1).optional(),
+  NEXT_PUBLIC_SUPABASE_URL: z.string().optional(),
+  NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: z.string().optional(),
 });
 
 const serverEnvSchema = z.object({
@@ -29,14 +62,13 @@ const serverEnvSchema = z.object({
   TURNSTILE_SECRET_KEY: z.string().min(1).optional(),
   UPSTASH_REDIS_REST_URL: z.string().url().optional(),
   UPSTASH_REDIS_REST_TOKEN: z.string().min(1).optional(),
+  RESOURCES_ENABLED: strictBooleanSchema(false),
+  AFFILIATE_LINKS_ENABLED: strictBooleanSchema(false),
+  ADMIN_USER_ID: z.string().optional(),
 });
 
 export type PublicEnv = z.infer<typeof publicEnvSchema>;
 export type ServerEnv = z.infer<typeof serverEnvSchema>;
-
-function emptyToUndefined(value: string | undefined): string | undefined {
-  return value && value.trim().length > 0 ? value.trim() : undefined;
-}
 
 function resolveSiteUrl(source: Record<string, string | undefined>): string | undefined {
   const explicit = emptyToUndefined(source.NEXT_PUBLIC_SITE_URL);
@@ -61,6 +93,10 @@ export function getPublicEnv(source: Record<string, string | undefined> = proces
   const parsed = publicEnvSchema.safeParse({
     NEXT_PUBLIC_SITE_URL: resolveSiteUrl(source),
     NEXT_PUBLIC_TURNSTILE_SITE_KEY: emptyToUndefined(source.NEXT_PUBLIC_TURNSTILE_SITE_KEY),
+    NEXT_PUBLIC_SUPABASE_URL: emptyToUndefined(source.NEXT_PUBLIC_SUPABASE_URL),
+    NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: emptyToUndefined(
+      source.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
+    ),
   });
 
   if (!parsed.success) {
@@ -86,6 +122,9 @@ export function getServerEnv(source: Record<string, string | undefined> = proces
     TURNSTILE_SECRET_KEY: emptyToUndefined(source.TURNSTILE_SECRET_KEY),
     UPSTASH_REDIS_REST_URL: emptyToUndefined(source.UPSTASH_REDIS_REST_URL),
     UPSTASH_REDIS_REST_TOKEN: emptyToUndefined(source.UPSTASH_REDIS_REST_TOKEN),
+    RESOURCES_ENABLED: emptyToUndefined(source.RESOURCES_ENABLED),
+    AFFILIATE_LINKS_ENABLED: emptyToUndefined(source.AFFILIATE_LINKS_ENABLED),
+    ADMIN_USER_ID: emptyToUndefined(source.ADMIN_USER_ID),
   });
 
   if (!parsed.success) {

@@ -1,0 +1,26 @@
+# 10 — Implementation Roadmap (PHASE-02 through PHASE-15)
+
+**Project:** ARRRY Resources & Affiliate Management System  
+**Phase:** PHASE-01 (Audit & Integration Planning)  
+**Sequencing Rule (`VERIFIED` Requirement):** **Phase-09 (Affiliate Disclosure & Transparency) MUST be completed and verified BEFORE any affiliate link is activated in production** (even if Resource/Affiliate CRUD in Phases 05–06 is built earlier with affiliate links kept inactive/official-only).
+
+---
+
+## Phase-by-Phase Plan (`PROPOSED`)
+
+| Phase | Objective | Dependencies | Key Deliverables & Files | Testing & Exit Gate | Rollback |
+|---|---|---|---|---|---|
+| **PHASE-02**<br>Supabase & DB Architecture | Install `@supabase/supabase-js` & `@supabase/ssr`; provision schema & RLS | Phase-01 | `package.json`, `src/lib/env.ts`, `src/lib/supabase/*`, `src/types/*`, `supabase/migrations/*` | `typecheck`, `lint`, `build` pass with `RESOURCES_ENABLED=false`; RLS verified | Revert packages/env; drop migration |
+| **PHASE-03**<br>Auth & Authorization | Single-owner Email OTP/Magic Link + MFA + `requireAdmin()` | Phase-02 | `src/middleware.ts`, `src/app/auth/callback/route.ts`, `src/lib/server/admin-auth.ts`, `/admin/login` | Unit tests for `requireAdmin()`; unauth `/admin` redirects to `/admin/login` | Disable `/admin` route & middleware |
+| **PHASE-04**<br>Admin Dashboard Foundation | Isolate `(public)` layout; build admin shell & shared UI primitives | Phase-03 | `src/app/(public)/layout.tsx`, `src/app/admin/layout.tsx`, `src/components/admin/*`, `Table/Modal/Toast` | Existing public E2E suite passes 22/22; `/admin` renders isolated shell | Restore `Header`/`Footer` to root layout |
+| **PHASE-05**<br>Resource & Category CRUD | Create, edit, schedule, publish, archive resources & categories | Phase-04 | `src/lib/resources/*`, `/admin/resources/**`, `/admin/categories`, Storage uploader | Zod unit tests + draft/archived isolation tests + audit log entries | Unpublish/archive resources; revert admin routes |
+| **PHASE-06**<br>Affiliate Programme & Link Mgmt | Manage affiliate programmes, link types, & fallback resolver | Phase-05 | `src/lib/affiliates/*`, `/admin/affiliates` | Unit tests for all 6 outbound link selection & fallback rules | Set all programmes `paused` (auto-falls back to official URLs) |
+| **PHASE-07**<br>Public Resources Listing | Launch `/resources` & `/resources/category/[slug]` + nav link | Phase-05, 06 | `src/app/(public)/resources/page.tsx`, `category/[slug]/page.tsx`, `src/components/resources/*`, `navigation.ts` | Playwright responsive (320px–1920px) + `axe-core` AA + DB-down fallback test | Set `RESOURCES_ENABLED=false`; remove nav link |
+| **PHASE-08**<br>Resource Detail Pages | Launch `/resources/[slug]` with `dynamicParams = true` & ISR | Phase-07 | `src/app/(public)/resources/[slug]/page.tsx`, `ResourceDetail`, `RelatedResources` | Draft/future-scheduled return `404`; `revalidateTag` updates live | Return `notFound()` via feature flag |
+| **PHASE-09**<br>Affiliate Disclosure & Transparency | Launch `/disclosure` + inline disclosures **before activating affiliate links** | Phase-07 | `src/content/disclosure.ts`, `src/app/(public)/disclosure/page.tsx`, `AffiliateDisclosure` | `/disclosure` live, linked in footer & resource cards; **Gate for live affiliate links** | Static page; low risk |
+| **PHASE-10**<br>Click Tracking & Analytics | Launch `/go/[slug]`, `/api/analytics/click`, `/admin/analytics` | Phase-06, 08, 09 | `src/app/go/[slug]/route.ts`, `src/app/api/analytics/click/route.ts`, `src/lib/analytics/*`, `/admin/analytics` | Open-redirect prevention tests, bot filter & 5s dedupe tests, zero-denom CTR tests | Disable `/go/[slug]`; fall back to direct official URLs |
+| **PHASE-11**<br>Blog & Portfolio Integration | Cross-link resources ↔ blog posts & work projects | Phase-08 | Updates to `BlogArticleTemplate`, `ProjectDetailView`, `ResourceDetail` | Unit tests for slug resolution & broken-link filtering | Remove cross-link sections |
+| **PHASE-12**<br>SEO, Sitemap & Structured Data | Dynamic `sitemap.ts` (with DB fallback), `robots.ts`, JSON-LD | Phase-08, 09 | `src/app/sitemap.ts`, `src/app/robots.ts`, `src/lib/structured-data.ts` | Sitemap resilient when DB down; `/admin`, `/auth`, `/go` disallowed & `noindex` | Revert `sitemap.ts` to static-only |
+| **PHASE-13**<br>Testing, A11y & Performance | Full E2E, cross-browser, `axe-core`, and regression verification | Phase-10–12 | `tests/unit/resources/*`, `tests/e2e/resources*.spec.ts` | 100% unit + Playwright (Chromium/Firefox/WebKit) + `axe-core` pass | Fix blockers before Phase-14 |
+| **PHASE-14**<br>Production Deployment & Verification | Configure Vercel prod env, Supabase prod, smoke checks | Phase-13 | Vercel env vars, Supabase prod migrations, `docs/DEPLOYMENT.md` update | `/api/health` 200, `/resources` live, `/admin` auth verified, existing site unaffected | Rollback Vercel deployment + `RESOURCES_ENABLED=false` |
+| **PHASE-15**<br>Collections, Offers & Earnings | V2 tables: collections, promo offers, confirmed earnings & payouts | Phase-14 | V2 migrations, `/resources/collections/[slug]`, `/admin/collections`, `/admin/offers`, `/admin/earnings` | Unit tests for EPC/Conversion Rate, coupon copy a11y, payout state separation | Hide V2 routes via feature flag |
