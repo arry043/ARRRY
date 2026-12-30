@@ -75,6 +75,13 @@ export interface DashboardOverviewData {
   };
   categorySummary: CategorySummary;
   analyticsSummary: DashboardAnalyticsSummary;
+  v2Summary: {
+    publishedCollections: number;
+    activeOffers: number;
+    confirmedEarningsBase: number;
+    outstandingBalanceBase: number;
+    reportingCurrency: string;
+  };
   systemStatus: {
     ownerVerified: boolean;
     mfaVerified: boolean;
@@ -137,6 +144,9 @@ export const getDashboardOverview = cache(async (): Promise<DashboardOverviewDat
     views30dResult,
     clicks30dResult,
     affClicks30dResult,
+    pubCollectionsResult,
+    activeOffersResult,
+    earningsSummaryResult,
   ] = await Promise.allSettled([
     supabase
       .from('resources')
@@ -200,6 +210,15 @@ export const getDashboardOverview = cache(async (): Promise<DashboardOverviewDat
       .select('id', { count: 'exact', head: true })
       .eq('is_affiliate', true)
       .gte('occurred_at', thirtyDaysAgoIso),
+    supabase
+      .from('resource_collections')
+      .select('id', { count: 'exact', head: true })
+      .eq('status', 'published'),
+    supabase
+      .from('resource_offers')
+      .select('id', { count: 'exact', head: true })
+      .eq('status', 'active'),
+    supabase.rpc('get_v2_earnings_summary'),
   ]);
 
   const readCount = (
@@ -313,6 +332,16 @@ export const getDashboardOverview = cache(async (): Promise<DashboardOverviewDat
   const views30d = readCount(views30dResult, 'views30d');
   const clicks30d = readCount(clicks30dResult, 'clicks30d');
   const affClicks30d = readCount(affClicks30dResult, 'affClicks30d');
+  const pubCollections = readCount(pubCollectionsResult, 'pubCollections');
+  const activeOffers = readCount(activeOffersResult, 'activeOffers');
+  const earnData =
+    earningsSummaryResult.status === 'fulfilled' && !earningsSummaryResult.value.error
+      ? ((earningsSummaryResult.value.data ?? {}) as {
+          confirmedBase?: number;
+          outstandingConfirmedBase?: number;
+          reportingCurrency?: string;
+        })
+      : {};
 
   return {
     owner: {
@@ -344,6 +373,13 @@ export const getDashboardOverview = cache(async (): Promise<DashboardOverviewDat
       outboundClicks30d: clicks30d.value ?? 0,
       affiliateClicks30d: affClicks30d.value ?? 0,
       error: views30d.error || clicks30d.error || affClicks30d.error,
+    },
+    v2Summary: {
+      publishedCollections: pubCollections.value ?? 0,
+      activeOffers: activeOffers.value ?? 0,
+      confirmedEarningsBase: Number(earnData.confirmedBase ?? 0),
+      outstandingBalanceBase: Number(earnData.outstandingConfirmedBase ?? 0),
+      reportingCurrency: earnData.reportingCurrency ?? 'INR',
     },
     systemStatus: {
       ownerVerified: true,

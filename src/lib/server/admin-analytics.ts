@@ -55,6 +55,14 @@ export interface PlacementMetric {
   affiliateClicks: number;
 }
 
+export interface ProgramComparisonMetric {
+  programId: string;
+  programName: string;
+  confirmedConversions: number;
+  confirmedEarningsBase: number;
+  pendingEarningsBase: number;
+}
+
 export interface AdminAnalyticsData {
   analyticsEnabled: boolean;
   rangeStartIso: string;
@@ -66,7 +74,25 @@ export interface AdminAnalyticsData {
     officialClicks: number;
     detailCtr: number | null;
     topResourceTitle: string | null;
+    confirmedConversions: number;
+    confirmedEarningsBase: number;
+    reportingCurrency: string;
+    epc: number | null;
+    rpmv: number | null;
   };
+  previousPeriod: {
+    detailViews: number;
+    outboundClicks: number;
+    affiliateClicks: number;
+  };
+  engagement: {
+    collectionViews: number;
+    offerViews: number;
+    couponCopies: number;
+    collectionResourceClicks: number;
+    offerRedemptionClicks: number;
+  };
+  programComparisons: ProgramComparisonMetric[];
   dailySeries: DailySeriesPoint[];
   topResources: TopResourceMetric[];
   sources: SourceMetric[];
@@ -177,8 +203,22 @@ export async function getAdminAnalyticsData(
     filters.from,
     filters.to,
   );
+  const rangeDurationMs = Math.max(86_400_000, new Date(endIso).getTime() - new Date(startIso).getTime());
+  const prevStartIso = new Date(new Date(startIso).getTime() - rangeDurationMs).toISOString();
+  const prevEndIso = startIso;
 
-  const [resList, catList, viewsRes, clicksRes] = await Promise.all([
+  const [
+    resList,
+    catList,
+    viewsRes,
+    clicksRes,
+    prevViewsCountRes,
+    prevClicksCountRes,
+    prevAffClicksCountRes,
+    engagementRes,
+    txPeriodRes,
+    settingsRes,
+  ] = await Promise.all([
     supabase
       .from('resources')
       .select('id, title, slug, category_id')
@@ -199,6 +239,37 @@ export async function getAdminAnalyticsData(
       .gte('occurred_at', startIso)
       .lt('occurred_at', endIso)
       .limit(10000),
+    supabase
+      .from('resource_views')
+      .select('id', { count: 'exact', head: true })
+      .eq('page_type', 'detail')
+      .gte('occurred_at', prevStartIso)
+      .lt('occurred_at', prevEndIso),
+    supabase
+      .from('resource_clicks')
+      .select('id', { count: 'exact', head: true })
+      .gte('occurred_at', prevStartIso)
+      .lt('occurred_at', prevEndIso),
+    supabase
+      .from('resource_clicks')
+      .select('id', { count: 'exact', head: true })
+      .eq('is_affiliate', true)
+      .gte('occurred_at', prevStartIso)
+      .lt('occurred_at', prevEndIso),
+    supabase.rpc('get_v2_engagement_summary', {
+      p_start: startIso,
+      p_end: endIso,
+    }),
+    supabase
+      .from('affiliate_transactions')
+      .select('affiliate_program_id, base_currency_amount, status, affiliate_programs(name)')
+      .gte('transaction_date', startIso)
+      .lt('transaction_date', endIso),
+    supabase
+      .from('resource_settings')
+      .select('default_reporting_currency')
+      .eq('id', 1)
+      .maybeSingle(),
   ]);
 
   const resources = resList.data ?? [];
@@ -404,6 +475,42 @@ export async function getAdminAnalyticsData(
     }))
     .sort((a, b) => b.clicks - a.clicks || b.views - a.views);
 
+  let confirmedConversions = 0;
+  let confirmedEarningsBase = 0;
+  const progMap = new Map<string, ProgramComparisonMetric>();
+  for (const tx of txPeriodRes.data ?? []) {
+    const pid = tx.affiliate_program_id;
+    const pname = (tx.affiliate_programs as { name?: string } | null)?.name ?? 'Unknown';
+    const entry = progMap.get(pid) ?? {
+      programId: pid,
+      programName: pname,
+      confirmedConversions: 0,
+      confirmedEarningsBase: 0,
+      pendingEarningsBase: 0,
+    };
+    const amt = Number(tx.base_currency_amount ?? 0);
+    if (tx.status === 'confirmed' || tx.status === 'partially_settled' || tx.status === 'settled') {
+      confirmedConversions += 1;
+      confirmedEarningsBase = Number((confirmedEarningsBase + amt).toFixed(2));
+      entry.confirmedConversions += 1;
+      entry.confirmedEarningsBase = Number((entry.confirmedEarningsBase + amt).toFixed(2));
+    } else if (tx.status === 'pending') {
+      entry.pendingEarningsBase = Number((entry.pendingEarningsBase + amt).toFixed(2));
+    }
+    progMap.set(pid, entry);
+  }
+
+  const epc =
+    totalAffiliateClicks > 0
+      ? Number((confirmedEarningsBase / totalAffiliateClicks).toFixed(2))
+      : null;
+  const rpmv =
+    totalDetailViews > 0
+      ? Number(((confirmedEarningsBase / totalDetailViews) * 1000).toFixed(2))
+      : null;
+
+  const eng = (engagementRes.data ?? {}) as Partial<AdminAnalyticsData['engagement']>;
+
   return {
     analyticsEnabled: features.analyticsEnabled,
     rangeStartIso: startIso,
@@ -415,7 +522,27 @@ export async function getAdminAnalyticsData(
       officialClicks: totalOfficialClicks,
       detailCtr: calculateCtr(totalDetailClicks, totalDetailViews),
       topResourceTitle: topResources[0]?.title ?? null,
+      confirmedConversions,
+      confirmedEarningsBase,
+      reportingCurrency: settingsRes.data?.default_reporting_currency ?? 'INR',
+      epc,
+      rpmv,
     },
+    previousPeriod: {
+      detailViews: prevViewsCountRes.count ?? 0,
+      outboundClicks: prevClicksCountRes.count ?? 0,
+      affiliateClicks: prevAffClicksCountRes.count ?? 0,
+    },
+    engagement: {
+      collectionViews: Number(eng.collectionViews ?? 0),
+      offerViews: Number(eng.offerViews ?? 0),
+      couponCopies: Number(eng.couponCopies ?? 0),
+      collectionResourceClicks: Number(eng.collectionResourceClicks ?? 0),
+      offerRedemptionClicks: Number(eng.offerRedemptionClicks ?? 0),
+    },
+    programComparisons: Array.from(progMap.values()).sort(
+      (a, b) => b.confirmedEarningsBase - a.confirmedEarningsBase,
+    ),
     dailySeries: Array.from(dailyMap.values()).sort((a, b) =>
       a.dateIst.localeCompare(b.dateIst),
     ),

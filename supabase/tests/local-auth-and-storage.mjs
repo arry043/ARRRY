@@ -32,8 +32,8 @@ async function fetchLatestOtpFromMailpit(mailpitUrl, targetEmail) {
     if (match) {
       const msgRes = await fetch(`${mailpitUrl}/api/v1/message/${match.ID}`);
       const msg = await msgRes.json();
-      const body = msg.HTML || msg.Text || '';
-      const otpMatch = body.match(/\b(\d{6})\b/);
+      const plain = (msg.Text || (msg.HTML || '').replace(/<[^>]+>/g, ' '));
+      const otpMatch = plain.match(/\b(\d{6})\b/);
       if (otpMatch) return { id: match.ID, otp: otpMatch[1] };
     }
     await new Promise((r) => setTimeout(r, 400));

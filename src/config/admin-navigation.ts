@@ -13,7 +13,10 @@ export type AdminNavIconName =
   | 'Handshake'
   | 'Tags'
   | 'Wallet'
+  | 'Landmark'
   | 'ChartNoAxesCombined'
+  | 'Megaphone'
+  | 'HeartPulse'
   | 'History'
   | 'Settings';
 
@@ -32,7 +35,7 @@ export const adminNavGroupLabels: Record<AdminNavGroupId, string> = {
   overview: 'Overview',
   content: 'Content',
   monetization: 'Monetization',
-  insights: 'Insights',
+  insights: 'Growth',
   system: 'System',
 };
 
@@ -73,7 +76,17 @@ export const adminNavigation: readonly AdminNavItem[] = [
     href: '/admin/collections',
     icon: 'Layers3',
     group: 'content',
-    enabled: false,
+    enabled: true,
+    implementationPhase: 'Phase-15',
+    match: 'prefix',
+  },
+  {
+    id: 'offers',
+    label: 'Offers',
+    href: '/admin/offers',
+    icon: 'Tags',
+    group: 'content',
+    enabled: true,
     implementationPhase: 'Phase-15',
     match: 'prefix',
   },
@@ -88,22 +101,22 @@ export const adminNavigation: readonly AdminNavItem[] = [
     match: 'prefix',
   },
   {
-    id: 'offers',
-    label: 'Offers',
-    href: '/admin/offers',
-    icon: 'Tags',
-    group: 'monetization',
-    enabled: false,
-    implementationPhase: 'Phase-15',
-    match: 'prefix',
-  },
-  {
     id: 'earnings',
     label: 'Earnings',
     href: '/admin/earnings',
     icon: 'Wallet',
     group: 'monetization',
-    enabled: false,
+    enabled: true,
+    implementationPhase: 'Phase-15',
+    match: 'prefix',
+  },
+  {
+    id: 'payouts',
+    label: 'Payouts',
+    href: '/admin/payouts',
+    icon: 'Landmark',
+    group: 'monetization',
+    enabled: true,
     implementationPhase: 'Phase-15',
     match: 'prefix',
   },
@@ -118,13 +131,33 @@ export const adminNavigation: readonly AdminNavItem[] = [
     match: 'prefix',
   },
   {
-    id: 'activity-log',
-    label: 'Activity Log',
-    href: '/admin/activity',
-    icon: 'History',
+    id: 'campaigns',
+    label: 'Campaigns',
+    href: '/admin/campaigns',
+    icon: 'Megaphone',
     group: 'insights',
-    enabled: false,
-    implementationPhase: 'Phase-05',
+    enabled: true,
+    implementationPhase: 'Phase-15',
+    match: 'prefix',
+  },
+  {
+    id: 'link-health',
+    label: 'Link Health',
+    href: '/admin/link-health',
+    icon: 'HeartPulse',
+    group: 'insights',
+    enabled: true,
+    implementationPhase: 'Phase-15',
+    match: 'prefix',
+  },
+  {
+    id: 'audit-logs',
+    label: 'Audit Logs',
+    href: '/admin/audit-logs',
+    icon: 'History',
+    group: 'system',
+    enabled: true,
+    implementationPhase: 'Phase-15',
     match: 'prefix',
   },
   {
@@ -133,8 +166,8 @@ export const adminNavigation: readonly AdminNavItem[] = [
     href: '/admin/settings',
     icon: 'Settings',
     group: 'system',
-    enabled: false,
-    implementationPhase: 'Phase-14',
+    enabled: true,
+    implementationPhase: 'Phase-15',
     match: 'prefix',
   },
 ] as const;

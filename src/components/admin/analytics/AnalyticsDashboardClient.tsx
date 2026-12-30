@@ -266,19 +266,19 @@ export function AnalyticsDashboardClient({
         <DashboardMetric
           label="Qualified Detail Views"
           value={data.summary.detailViews}
-          supportingText="Excludes admin previews & prefetch"
+          supportingText={`Previous period: ${data.previousPeriod.detailViews}`}
           icon={<BarChart3 className="h-4 w-4" />}
         />
         <DashboardMetric
           label="Outbound Clicks"
           value={data.summary.outboundClicks}
-          supportingText={`Official: ${data.summary.officialClicks}`}
+          supportingText={`Official: ${data.summary.officialClicks} · Prev: ${data.previousPeriod.outboundClicks}`}
           icon={<MousePointerClick className="h-4 w-4" />}
         />
         <DashboardMetric
           label="Affiliate Clicks"
           value={data.summary.affiliateClicks}
-          supportingText="Verified eligible monetized links"
+          supportingText={`Prev period: ${data.previousPeriod.affiliateClicks}`}
           icon={<ExternalLink className="h-4 w-4 text-[var(--color-primary)]" />}
         />
         <Card variant="standard" padding="md" className="flex flex-col justify-between rounded-[var(--radius-lg)] bg-white">
@@ -295,6 +295,77 @@ export function AnalyticsDashboardClient({
           </span>
         </Card>
       </div>
+
+      {/* V2 Monetization & Engagement Metrics */}
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <DashboardMetric
+          label="Confirmed Conversions"
+          value={data.summary.confirmedConversions}
+          supportingText={`Verified earnings: ${data.summary.reportingCurrency} ${data.summary.confirmedEarningsBase.toFixed(2)}`}
+          icon={<Check className="h-4 w-4 text-[var(--color-primary)]" />}
+        />
+        <Card variant="standard" padding="md" className="flex flex-col justify-between rounded-[var(--radius-lg)] bg-white">
+          <span className="text-[13px] font-medium text-[var(--color-slate)]">
+            EPC (Earnings / Aff. Click)
+          </span>
+          <div className="mt-3 text-[24px] font-semibold tabular-nums text-[var(--color-charcoal)]">
+            {data.summary.epc === null ? '—' : `${data.summary.reportingCurrency} ${data.summary.epc.toFixed(2)}`}
+          </div>
+          <span className="mt-2 text-xs text-[var(--color-muted)]">
+            RPMV: {data.summary.rpmv === null ? '—' : `${data.summary.reportingCurrency} ${data.summary.rpmv.toFixed(2)}`}
+          </span>
+        </Card>
+        <DashboardMetric
+          label="Collection & Offer Views"
+          value={data.engagement.collectionViews + data.engagement.offerViews}
+          supportingText={`Collections: ${data.engagement.collectionViews} · Offers: ${data.engagement.offerViews}`}
+          icon={<BarChart3 className="h-4 w-4" />}
+        />
+        <DashboardMetric
+          label="Coupon Copies"
+          value={data.engagement.couponCopies}
+          supportingText={`Offer clicks: ${data.engagement.offerRedemptionClicks}`}
+          icon={<Copy className="h-4 w-4" />}
+        />
+      </div>
+
+      {data.programComparisons.length > 0 && (
+        <Card variant="standard" padding="md" className="rounded-[var(--radius-lg)] bg-white">
+          <CardHeader>
+            <CardTitle className="text-base font-semibold text-[var(--color-charcoal)]">
+              Programme Performance Comparison
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="overflow-x-auto">
+              <table className="min-w-full divide-y divide-[var(--color-border)] text-sm">
+                <thead className="bg-[var(--color-soft-white)] text-left text-xs font-semibold uppercase tracking-wider text-[var(--color-muted)]">
+                  <tr>
+                    <th className="px-4 py-2.5">Programme</th>
+                    <th className="px-4 py-2.5 text-right">Confirmed Conversions</th>
+                    <th className="px-4 py-2.5 text-right">Confirmed ({data.summary.reportingCurrency})</th>
+                    <th className="px-4 py-2.5 text-right">Pending ({data.summary.reportingCurrency})</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[var(--color-border)]">
+                  {data.programComparisons.map((p) => (
+                    <tr key={p.programId}>
+                      <td className="px-4 py-2.5 font-medium text-[var(--color-charcoal)]">{p.programName}</td>
+                      <td className="px-4 py-2.5 text-right font-mono tabular-nums">{p.confirmedConversions}</td>
+                      <td className="px-4 py-2.5 text-right font-mono tabular-nums font-semibold text-[var(--color-primary)]">
+                        {p.confirmedEarningsBase.toFixed(2)}
+                      </td>
+                      <td className="px-4 py-2.5 text-right font-mono tabular-nums text-[var(--color-slate)]">
+                        {p.pendingEarningsBase.toFixed(2)}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </CardContent>
+        </Card>
+      )}
 
       {/* Daily Activity Chart */}
       <Card variant="standard" padding="md" className="rounded-[var(--radius-lg)] bg-white">

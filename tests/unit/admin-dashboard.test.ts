@@ -17,23 +17,26 @@ describe('Phase-04 Admin Navigation & Dashboard Helpers', () => {
     expect(tokens.colors.muted).toBe('#656F7A');
   });
 
-  it('enables implemented dashboard routes and keeps upcoming modules disabled', () => {
+  it('enables all V2 dashboard routes including collections, offers, earnings, and payouts', () => {
     const enabled = adminNavigation.filter((i) => i.enabled);
     expect(enabled.map((i) => i.id)).toContain('dashboard');
     expect(enabled.map((i) => i.id)).toContain('resources');
     expect(enabled.map((i) => i.id)).toContain('categories');
-    const collections = adminNavigation.find((i) => i.id === 'collections')!;
-    expect(collections.enabled).toBe(false);
+    expect(enabled.map((i) => i.id)).toContain('collections');
+    expect(enabled.map((i) => i.id)).toContain('offers');
+    expect(enabled.map((i) => i.id)).toContain('earnings');
+    expect(enabled.map((i) => i.id)).toContain('payouts');
   });
 
-  it('matches active admin routes accurately without matching disabled items', () => {
+  it('matches active admin routes accurately', () => {
     const dashboard = adminNavigation.find((i) => i.id === 'dashboard')!;
     const resources = adminNavigation.find((i) => i.id === 'resources')!;
     const collections = adminNavigation.find((i) => i.id === 'collections')!;
     expect(isAdminNavItemActive('/admin', dashboard)).toBe(true);
     expect(isAdminNavItemActive('/admin/resources', dashboard)).toBe(false);
     expect(isAdminNavItemActive('/admin/resources', resources)).toBe(true);
-    expect(isAdminNavItemActive('/admin/collections', collections)).toBe(false);
+    expect(isAdminNavItemActive('/admin/collections', collections)).toBe(true);
+    expect(isAdminNavItemActive('/admin/resources', collections)).toBe(false);
   });
 
   it('formats recognized and fallback audit log labels safely', () => {
