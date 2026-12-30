@@ -48,33 +48,42 @@ export default function PrivacyPolicyPage() {
                 >
                   /contact
                 </Link>
-                , we collect only the details you provide: your full name, email
-                address, selected service category, project description, and
-                optional budget range or expected timeline.
+                , we collect only the details you provide: your full name,
+                mandatory email address, optional phone number (normalized to
+                international E.164 format if provided), selected service
+                category, project description, and optional budget range or
+                expected timeline.
               </p>
             </div>
 
             <div>
               <h2 className="text-heading-sm text-[var(--color-charcoal)]">
-                2. Purpose of Collection
+                2. Purpose of Collection &amp; Storage
               </h2>
               <p className="mt-2">
-                We use this information solely to evaluate your project
-                requirements, respond to your inquiry, and coordinate an
-                appropriate discovery conversation. We do not sell your contact
+                We store your inquiry and related project correspondence
+                securely in our PostgreSQL database (hosted on Supabase) solely
+                to evaluate your project requirements, respond to your inquiry
+                from <span className="font-mono">contact@arrry.in</span>, and
+                manage client follow-ups. We never automatically subscribe
+                visitors to marketing emails and never sell your contact
                 information to third parties.
               </p>
             </div>
 
             <div>
               <h2 className="text-heading-sm text-[var(--color-charcoal)]">
-                3. Delivery &amp; Abuse-Prevention Providers
+                3. Delivery, Retention &amp; Abuse-Prevention Providers
               </h2>
               <p className="mt-2">
-                Submitted inquiries are validated on our server and delivered
-                using configured transactional email infrastructure (such as
-                Resend). Where enabled in production, Cloudflare Turnstile may
-                be used on the contact form to prevent automated spam.
+                Submitted inquiries are validated on our server and processed
+                using configured transactional email infrastructure (Resend) for
+                owner notifications and replies. Where enabled in production,
+                Cloudflare Turnstile is used on the contact form to prevent
+                automated spam. Inquiry records are retained only as long as
+                needed for active project evaluation, correspondence history,
+                and legitimate business recordkeeping, and may be archived or
+                permanently deleted upon request.
               </p>
             </div>
 

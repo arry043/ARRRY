@@ -1,8 +1,13 @@
 'use client';
 
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import Link from 'next/link';
+import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { ArrowRight, CheckCircle2, RotateCcw } from 'lucide-react';
+import { ArrowRight, CheckCircle2, Compass, FolderKanban, RotateCcw } from 'lucide-react';
+import {
+  DEFAULT_PHONE_COUNTRY,
+  PHONE_COUNTRIES,
+} from '@/lib/contact/phone';
 import {
   CONTACT_DESCRIPTION_MAX,
   CONTACT_DESCRIPTION_MIN,
@@ -43,18 +48,39 @@ declare global {
 interface FieldErrors {
   name?: string;
   email?: string;
+  phone?: string;
   service?: string;
   description?: string;
   budget?: string;
   timeline?: string;
 }
 
+interface SubmissionSuccess {
+  referenceId: string;
+  firstName: string;
+  service: ContactServiceValue;
+}
+
+function createIdempotencyKey(): string {
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+    return crypto.randomUUID();
+  }
+  return `inq-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+}
+
 export function ContactForm() {
   const searchParams = useSearchParams();
   const queryService = searchParams.get('service');
+  const utmSource = searchParams.get('utm_source') ?? undefined;
+  const utmMedium = searchParams.get('utm_medium') ?? undefined;
+  const utmCampaign = searchParams.get('utm_campaign') ?? undefined;
+
+  const phoneCountryId = useId();
 
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
+  const [phoneCountry, setPhoneCountry] = useState<string>(DEFAULT_PHONE_COUNTRY);
+  const [phone, setPhone] = useState('');
   const [service, setService] = useState<ContactServiceValue>(() =>
     resolvePreselectedService(queryService),
   );
@@ -63,15 +89,18 @@ export function ContactForm() {
   const [timeline, setTimeline] = useState<ContactTimelineValue>('not-decided');
   const [website, setWebsite] = useState(''); // Honeypot
   const [turnstileToken, setTurnstileToken] = useState<string>('');
+  const [idempotencyKey, setIdempotencyKey] = useState<string>(() =>
+    createIdempotencyKey(),
+  );
 
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [submittedService, setSubmittedService] =
-    useState<ContactServiceValue | null>(null);
+  const [submitted, setSubmitted] = useState<SubmissionSuccess | null>(null);
 
   const turnstileRef = useRef<HTMLDivElement | null>(null);
   const widgetIdRef = useRef<string | undefined>(undefined);
+  const errorAlertRef = useRef<HTMLDivElement | null>(null);
   const turnstileSiteKey = publicEnv.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
 
   useEffect(() => {
@@ -117,11 +146,19 @@ export function ContactForm() {
     const payload = {
       name,
       email,
+      phone,
+      phoneCountry,
       service,
       description,
       budget,
       timeline,
       website,
+      idempotencyKey,
+      source: 'website_contact',
+      sourcePage: '/contact',
+      ...(utmSource ? { utmSource } : {}),
+      ...(utmMedium ? { utmMedium } : {}),
+      ...(utmCampaign ? { utmCampaign } : {}),
       ...(turnstileToken ? { turnstileToken } : {}),
     };
 
@@ -136,11 +173,13 @@ export function ContactForm() {
       }
       setFieldErrors(nextErrors);
       setFormError('Please review the highlighted fields before submitting.');
+      requestAnimationFrame(() => errorAlertRef.current?.focus());
       return;
     }
 
     if (turnstileSiteKey && !turnstileToken) {
       setFormError('Please complete the verification check before submitting.');
+      requestAnimationFrame(() => errorAlertRef.current?.focus());
       return;
     }
 
@@ -150,13 +189,17 @@ export function ContactForm() {
       const response = await fetch('/api/contact', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(parsed.data),
+        body: JSON.stringify(payload),
       });
 
       const body = (await response.json().catch(() => null)) as
         | {
             ok: true;
-            data: { submitted: boolean; service: ContactServiceValue };
+            data: {
+              submitted: boolean;
+              referenceId: string;
+              service: ContactServiceValue;
+            };
           }
         | {
             ok: false;
@@ -187,20 +230,27 @@ export function ContactForm() {
           window.turnstile.reset(widgetIdRef.current);
           setTurnstileToken('');
         }
+        requestAnimationFrame(() => errorAlertRef.current?.focus());
         return;
       }
 
-      setSubmittedService(body.data.service);
+      const firstName = parsed.data.name.split(/\s+/)[0] || parsed.data.name;
+      setSubmitted({
+        referenceId: body.data.referenceId,
+        firstName,
+        service: body.data.service,
+      });
     } catch {
       setFormError(
         'Network error while submitting your inquiry. Your message has been preserved—please try again.',
       );
+      requestAnimationFrame(() => errorAlertRef.current?.focus());
     } finally {
       setIsSubmitting(false);
     }
   };
 
-  if (submittedService) {
+  if (submitted) {
     return (
       <div
         role="status"
@@ -212,32 +262,65 @@ export function ContactForm() {
             className="mt-0.5 h-6 w-6 shrink-0 text-[var(--color-primary)]"
             aria-hidden="true"
           />
-          <div>
+          <div className="min-w-0 flex-1">
             <h2 className="text-heading-sm text-[var(--color-charcoal)]">
-              Inquiry received
+              Thank you, {submitted.firstName}!
             </h2>
             <p className="mt-2 text-sm leading-relaxed text-[var(--color-charcoal)]">
-              Thank you, {name.trim()}. Your project inquiry regarding{' '}
-              <strong>{getServiceLabel(submittedService)}</strong> has been
-              delivered to the ARRRY team.
+              Your inquiry regarding{' '}
+              <strong>{getServiceLabel(submitted.service)}</strong> has been
+              received successfully. I&apos;ll review your requirements and get
+              back to you soon.
             </p>
-            <button
-              type="button"
-              onClick={() => {
-                setSubmittedService(null);
-                setName('');
-                setEmail('');
-                setDescription('');
-                setBudget('not-decided');
-                setTimeline('not-decided');
-                setFieldErrors({});
-                setFormError(null);
-              }}
-              className="mt-5 inline-flex min-h-[40px] items-center gap-1.5 rounded-[var(--radius-xs)] border border-[var(--color-primary)] bg-white px-4 text-xs font-medium text-[var(--color-primary)] cursor-pointer hover:bg-[var(--color-primary-light)]"
-            >
-              <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Send Another Inquiry</span>
-            </button>
+            <div className="mt-4 inline-flex items-center gap-2 rounded-[var(--radius-sm)] border border-[var(--color-success-border)] bg-white px-3 py-1.5 text-xs text-[var(--color-charcoal)]">
+              <span className="text-[var(--color-slate)]">Reference ID:</span>
+              <span className="font-mono font-semibold text-[var(--color-primary)]">
+                {submitted.referenceId}
+              </span>
+            </div>
+
+            <div className="mt-6 flex flex-wrap items-center gap-3">
+              <button
+                type="button"
+                onClick={() => {
+                  setSubmitted(null);
+                  setName('');
+                  setEmail('');
+                  setPhone('');
+                  setPhoneCountry(DEFAULT_PHONE_COUNTRY);
+                  setDescription('');
+                  setBudget('not-decided');
+                  setTimeline('not-decided');
+                  setFieldErrors({});
+                  setFormError(null);
+                  setIdempotencyKey(createIdempotencyKey());
+                  if (window.turnstile && widgetIdRef.current) {
+                    window.turnstile.reset(widgetIdRef.current);
+                    setTurnstileToken('');
+                  }
+                }}
+                className="inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 rounded-[var(--radius-xs)] border border-[var(--color-primary)] bg-white px-4 text-xs font-medium text-[var(--color-primary)] hover:bg-[var(--color-primary-light)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]"
+              >
+                <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Submit Another Inquiry</span>
+              </button>
+
+              <Link
+                href="/services"
+                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-[var(--radius-xs)] border border-[var(--color-border)] bg-white px-4 text-xs font-medium text-[var(--color-charcoal)] hover:bg-[var(--color-soft-white)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]"
+              >
+                <Compass className="h-3.5 w-3.5 text-[var(--color-slate)]" aria-hidden="true" />
+                <span>Explore Services</span>
+              </Link>
+
+              <Link
+                href="/work"
+                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-[var(--radius-xs)] border border-[var(--color-border)] bg-white px-4 text-xs font-medium text-[var(--color-charcoal)] hover:bg-[var(--color-soft-white)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]"
+              >
+                <FolderKanban className="h-3.5 w-3.5 text-[var(--color-slate)]" aria-hidden="true" />
+                <span>View My Work</span>
+              </Link>
+            </div>
           </div>
         </div>
       </div>
@@ -252,9 +335,11 @@ export function ContactForm() {
     >
       {formError && (
         <div
+          ref={errorAlertRef}
+          tabIndex={-1}
           role="alert"
           aria-live="polite"
-          className="rounded-[var(--radius-xs)] border border-[var(--color-danger-border)] bg-[var(--color-danger-bg)] px-4 py-3 text-sm text-[var(--color-danger)]"
+          className="rounded-[var(--radius-xs)] border border-[var(--color-danger-border)] bg-[var(--color-danger-bg)] px-4 py-3 text-sm text-[var(--color-danger)] focus:outline-none"
         >
           {formError}
         </div>
@@ -274,6 +359,7 @@ export function ContactForm() {
         />
       </div>
 
+      {/* Row 1: Full Name* | Email Address* */}
       <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
         <FormField
           id="contact-name"
@@ -307,7 +393,7 @@ export function ContactForm() {
             type="email"
             autoComplete="email"
             placeholder="you@company.com"
-            maxLength={160}
+            maxLength={254}
             value={email}
             hasError={Boolean(fieldErrors.email)}
             onChange={(e) => setEmail(e.target.value)}
@@ -316,23 +402,72 @@ export function ContactForm() {
         </FormField>
       </div>
 
-      <FormField
-        id="contact-service"
-        label="Service Required"
-        required
-        error={fieldErrors.service}
-      >
-        <Select
-          id="contact-service"
-          name="service"
-          options={contactServiceOptions}
-          value={service}
-          hasError={Boolean(fieldErrors.service)}
-          onChange={(e) => setService(e.target.value as ContactServiceValue)}
-          required
-        />
-      </FormField>
+      {/* Row 2: Phone Number (Optional) | Service Required* */}
+      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+        <FormField
+          id="contact-phone"
+          label="Phone Number (Optional)"
+          error={fieldErrors.phone}
+          helperText="Optional. Include if you prefer a phone call."
+        >
+          <div className="flex gap-2">
+            <div className="w-[128px] shrink-0">
+              <label htmlFor={phoneCountryId} className="sr-only">
+                Country calling code
+              </label>
+              <select
+                id={phoneCountryId}
+                name="phoneCountry"
+                aria-label="Country calling code"
+                value={phoneCountry}
+                onChange={(e) => setPhoneCountry(e.target.value)}
+                className="min-h-[44px] w-full rounded-[var(--radius-md)] border border-[var(--color-border)] bg-white px-2.5 text-sm text-[var(--color-charcoal)] focus:border-[var(--color-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]/20"
+              >
+                {PHONE_COUNTRIES.map((country) => (
+                  <option key={country.code} value={country.code}>
+                    {country.code === 'INTL'
+                      ? 'Other (+)'
+                      : `${country.code} (${country.dialCode})`}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="min-w-0 flex-1">
+              <Input
+                id="contact-phone"
+                name="phone"
+                type="tel"
+                inputMode="tel"
+                autoComplete="tel-national"
+                placeholder="98765 43210"
+                maxLength={32}
+                value={phone}
+                hasError={Boolean(fieldErrors.phone)}
+                onChange={(e) => setPhone(e.target.value)}
+              />
+            </div>
+          </div>
+        </FormField>
 
+        <FormField
+          id="contact-service"
+          label="Service Required"
+          required
+          error={fieldErrors.service}
+        >
+          <Select
+            id="contact-service"
+            name="service"
+            options={contactServiceOptions}
+            value={service}
+            hasError={Boolean(fieldErrors.service)}
+            onChange={(e) => setService(e.target.value as ContactServiceValue)}
+            required
+          />
+        </FormField>
+      </div>
+
+      {/* Row 3: Project Description* — Full width */}
       <FormField
         id="contact-description"
         label="Project Description"
@@ -353,6 +488,7 @@ export function ContactForm() {
         />
       </FormField>
 
+      {/* Row 4: Budget Range (Optional) | Expected Timeline (Optional) */}
       <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
         <FormField
           id="contact-budget"
@@ -393,15 +529,17 @@ export function ContactForm() {
         </div>
       )}
 
+      {/* Row 5: Privacy information | Submit Inquiry */}
       <div className="flex flex-col gap-3 pt-2 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-xs text-[var(--color-slate)]">
-          We only collect details needed to review your inquiry. See our{' '}
-          <a
+          We store only the details needed to review and respond to your
+          inquiry. See our{' '}
+          <Link
             href="/privacy-policy"
             className="font-medium text-[var(--color-primary)] underline-offset-2 hover:underline"
           >
             Privacy Policy
-          </a>
+          </Link>
           .
         </p>
 
@@ -411,6 +549,7 @@ export function ContactForm() {
           size="lg"
           isLoading={isSubmitting}
           disabled={isSubmitting}
+          className="w-full sm:w-auto"
           rightIcon={<ArrowRight className="h-4 w-4" aria-hidden="true" />}
         >
           {isSubmitting ? 'Submitting...' : 'Submit Inquiry'}

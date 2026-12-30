@@ -16,7 +16,6 @@ export const siteConfig = {
   sameAs: ['https://github.com/arry043'],
   features: {
     analyticsEnabled: false,
-    contactSubmissionEnabled: false,
     blogCmsEnabled: false,
   },
 } as const;
