@@ -66,6 +66,7 @@ const serverEnvSchema = z.object({
   AFFILIATE_LINKS_ENABLED: strictBooleanSchema(false),
   RESOURCE_ANALYTICS_ENABLED: strictBooleanSchema(false),
   ADMIN_USER_ID: z.string().optional(),
+  AUTH_RATE_LIMIT_SECRET: z.string().min(16).optional(),
 });
 
 export type PublicEnv = z.infer<typeof publicEnvSchema>;

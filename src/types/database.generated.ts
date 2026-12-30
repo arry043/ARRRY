@@ -770,6 +770,18 @@ export type Database = {
       }
     }
     Functions: {
+      check_auth_rate_limit: {
+        Args: {
+          p_key_hash: string
+          p_namespace: string
+          p_record_hit: boolean
+          p_server_secret: string
+        }
+        Returns: {
+          allowed: boolean
+          retry_after_seconds: number
+        }[]
+      }
       complete_owner_mfa_bootstrap: { Args: never; Returns: undefined }
       record_owner_login: { Args: never; Returns: undefined }
       record_resource_click: {

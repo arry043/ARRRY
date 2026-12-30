@@ -7,15 +7,12 @@ import { logger } from '@/lib/logger';
 import {
   getAdminAuthState,
   getSafeAdminRedirectPath,
-  requireOwnerIdentity,
 } from '@/lib/server/admin-auth';
 import {
   AUTH_RATE_LIMITS,
   checkOtpRequestRateLimit,
   checkOtpVerifyRateLimit,
-  checkTotpVerifyRateLimit,
   recordOtpVerifyFailure,
-  recordTotpVerifyFailure,
 } from '@/lib/server/admin-rate-limit';
 import { getResourcesFeatureConfig } from '@/lib/supabase/config';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
@@ -258,9 +255,15 @@ export async function verifyEmailOtpAction(
   const evaluation = await getAdminAuthState();
   if (
     evaluation.state === 'UNAUTHORIZED_USER' ||
-    evaluation.state === 'OWNER_INACTIVE'
+    evaluation.state === 'OWNER_INACTIVE' ||
+    evaluation.state === 'INVALID_AUTH_METHOD'
   ) {
     await supabase.auth.signOut({ scope: 'local' });
+  } else if (evaluation.state === 'AUTHENTICATED_OWNER' && evaluation.supabase) {
+    const { error: loginErr } = await evaluation.supabase.rpc('record_owner_login');
+    if (loginErr) {
+      logger.warn('Failed to update owner last_login_at', { error: loginErr });
+    }
   }
 
   redirect(getSafeAdminRedirectPath(evaluation.state));
@@ -269,138 +272,6 @@ export async function verifyEmailOtpAction(
 export async function clearOtpFlowAction() {
   await clearOtpFlowCookie();
   redirect('/admin/login');
-}
-
-export async function verifyMfaSetupAction(
-  _prev: AuthActionState,
-  formData: FormData,
-): Promise<AuthActionState> {
-  const evaluation = await requireOwnerIdentity();
-  if (evaluation.state !== 'MFA_ENROLLMENT_REQUIRED' || !evaluation.supabase || !evaluation.user) {
-    redirect(getSafeAdminRedirectPath(evaluation.state));
-  }
-
-  const factorId = String(formData.get('factorId') ?? '').trim();
-  const parsedCode = otpTokenSchema.safeParse(formData.get('code'));
-  if (!factorId || !parsedCode.success) {
-    return {
-      status: 'error',
-      message: 'Enter the 6-digit code from your authenticator app.',
-    };
-  }
-
-  const rate = await checkTotpVerifyRateLimit(evaluation.user.id);
-  if (!rate.allowed) {
-    return {
-      status: 'error',
-      message: 'Too many failed authenticator attempts. Please wait before trying again.',
-      retryAfterSeconds: rate.retryAfterSeconds,
-    };
-  }
-
-  const { data: challenge, error: challengeErr } =
-    await evaluation.supabase.auth.mfa.challenge({ factorId });
-
-  if (challengeErr || !challenge) {
-    logger.warn('MFA setup challenge creation failed');
-    return {
-      status: 'error',
-      message: 'Unable to start authenticator verification. Refresh and try again.',
-    };
-  }
-
-  const { error: verifyErr } = await evaluation.supabase.auth.mfa.verify({
-    factorId,
-    challengeId: challenge.id,
-    code: parsedCode.data,
-  });
-
-  if (verifyErr) {
-    await recordTotpVerifyFailure(evaluation.user.id);
-    logger.warn('MFA setup verification failed');
-    return {
-      status: 'error',
-      message: 'Incorrect authenticator code. Please try again.',
-    };
-  }
-
-  const { error: bootstrapErr } = await evaluation.supabase.rpc(
-    'complete_owner_mfa_bootstrap',
-  );
-  if (bootstrapErr) {
-    logger.error('Failed to close MFA bootstrap window', { error: bootstrapErr });
-  }
-
-  logger.info('MFA enrollment completed');
-  redirect('/admin');
-}
-
-export async function verifyMfaChallengeAction(
-  _prev: AuthActionState,
-  formData: FormData,
-): Promise<AuthActionState> {
-  const evaluation = await requireOwnerIdentity();
-  if (
-    evaluation.state !== 'MFA_CHALLENGE_REQUIRED' ||
-    !evaluation.supabase ||
-    !evaluation.user ||
-    !evaluation.verifiedFactorId
-  ) {
-    redirect(getSafeAdminRedirectPath(evaluation.state));
-  }
-
-  const parsedCode = otpTokenSchema.safeParse(formData.get('code'));
-  if (!parsedCode.success) {
-    return {
-      status: 'error',
-      message: 'Enter the 6-digit code from your authenticator app.',
-    };
-  }
-
-  const rate = await checkTotpVerifyRateLimit(evaluation.user.id);
-  if (!rate.allowed) {
-    return {
-      status: 'error',
-      message: 'Too many failed authenticator attempts. Please wait before trying again.',
-      retryAfterSeconds: rate.retryAfterSeconds,
-    };
-  }
-
-  const { data: challenge, error: challengeErr } =
-    await evaluation.supabase.auth.mfa.challenge({
-      factorId: evaluation.verifiedFactorId,
-    });
-
-  if (challengeErr || !challenge) {
-    logger.warn('MFA challenge creation failed');
-    return {
-      status: 'error',
-      message: 'Unable to start authenticator challenge. Please try again.',
-    };
-  }
-
-  const { error: verifyErr } = await evaluation.supabase.auth.mfa.verify({
-    factorId: evaluation.verifiedFactorId,
-    challengeId: challenge.id,
-    code: parsedCode.data,
-  });
-
-  if (verifyErr) {
-    await recordTotpVerifyFailure(evaluation.user.id);
-    logger.warn('MFA challenge verification failed');
-    return {
-      status: 'error',
-      message: 'Incorrect authenticator code. Please try again.',
-    };
-  }
-
-  const { error: loginErr } = await evaluation.supabase.rpc('record_owner_login');
-  if (loginErr) {
-    logger.warn('Failed to update owner last_login_at', { error: loginErr });
-  }
-
-  logger.info('MFA verification completed');
-  redirect('/admin');
 }
 
 export async function signOutAdminAction() {

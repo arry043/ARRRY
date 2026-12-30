@@ -7,15 +7,16 @@ import {
   AUTH_RATE_LIMITS,
   checkOtpRequestRateLimit,
   checkOtpVerifyRateLimit,
-  checkTotpVerifyRateLimit,
   clearAuthRateLimitMemoryForTests,
   hashAuthRateKey,
   recordOtpVerifyFailure,
-  recordTotpVerifyFailure,
 } from '@/lib/server/admin-rate-limit';
-import { getSafeAdminRedirectPath } from '@/lib/server/admin-auth';
+import {
+  getSafeAdminRedirectPath,
+  hasEmailOtpAmr,
+} from '@/lib/server/admin-auth';
 
-describe('Phase-03 Admin Authentication Helpers & Rate Limiting', () => {
+describe('Admin Email OTP Authentication Helpers & Rate Limiting', () => {
   beforeEach(() => {
     clearAuthRateLimitMemoryForTests();
   });
@@ -29,10 +30,19 @@ describe('Phase-03 Admin Authentication Helpers & Rate Limiting', () => {
     expect(getSafeAdminRedirectPath('UNAUTHENTICATED')).toBe('/admin/login');
     expect(getSafeAdminRedirectPath('UNAUTHORIZED_USER')).toBe('/admin/auth-error?reason=unauthorized');
     expect(getSafeAdminRedirectPath('OWNER_INACTIVE')).toBe('/admin/auth-error?reason=inactive');
-    expect(getSafeAdminRedirectPath('MFA_ENROLLMENT_REQUIRED')).toBe('/admin/mfa/setup');
-    expect(getSafeAdminRedirectPath('MFA_CHALLENGE_REQUIRED')).toBe('/admin/mfa/verify');
+    expect(getSafeAdminRedirectPath('INVALID_AUTH_METHOD')).toBe('/admin/auth-error?reason=method');
     expect(getSafeAdminRedirectPath('AUTHENTICATED_OWNER')).toBe('/admin');
     expect(getSafeAdminRedirectPath('AUTH_SERVICE_UNAVAILABLE')).toBe('/admin/auth-error?reason=unavailable');
+  });
+
+  it('accepts only otp authentication method references in JWT amr claims', () => {
+    expect(hasEmailOtpAmr([{ method: 'otp', timestamp: 1735530000 }])).toBe(true);
+    expect(hasEmailOtpAmr(['otp'])).toBe(true);
+    expect(hasEmailOtpAmr([{ method: 'password', timestamp: 1735530000 }])).toBe(false);
+    expect(hasEmailOtpAmr([{ method: 'oauth', timestamp: 1735530000 }])).toBe(false);
+    expect(hasEmailOtpAmr(['password'])).toBe(false);
+    expect(hasEmailOtpAmr([])).toBe(false);
+    expect(hasEmailOtpAmr(null)).toBe(false);
   });
 
   it('hashes auth rate-limit keys deterministically without storing raw identifiers', () => {
@@ -41,6 +51,12 @@ describe('Phase-03 Admin Authentication Helpers & Rate Limiting', () => {
     expect(k1).toBe(k2);
     expect(k1).not.toContain('owner@arrry.in');
     expect(k1).toHaveLength(32);
+
+    const hmac1 = hashAuthRateKey('otp_email', 'owner@arrry.in', 'test-server-secret-1234567890');
+    const hmac2 = hashAuthRateKey('otp_email', 'owner@arrry.in', 'different-secret-1234567890');
+    expect(hmac1).toHaveLength(32);
+    expect(hmac1).not.toBe(hmac2);
+    expect(hmac1).not.toBe(k1);
   });
 
   it('enforces OTP resend cooldown and email/IP limits', async () => {
@@ -76,20 +92,13 @@ describe('Phase-03 Admin Authentication Helpers & Rate Limiting', () => {
     expect(r4.allowed).toBe(false);
   });
 
-  it('enforces 5-failure limit on OTP and TOTP verification', async () => {
+  it('enforces 5-failure limit on OTP verification', async () => {
     const t0 = 1_700_000_000_000;
     for (let i = 0; i < 5; i++) {
       expect((await checkOtpVerifyRateLimit('owner@arrry.local', t0 + i)).allowed).toBe(true);
       await recordOtpVerifyFailure('owner@arrry.local', t0 + i);
     }
     expect((await checkOtpVerifyRateLimit('owner@arrry.local', t0 + 10)).allowed).toBe(false);
-
-    const uid = '11111111-1111-4111-8111-111111111111';
-    for (let i = 0; i < 5; i++) {
-      expect((await checkTotpVerifyRateLimit(uid, t0 + i)).allowed).toBe(true);
-      await recordTotpVerifyFailure(uid, t0 + i);
-    }
-    expect((await checkTotpVerifyRateLimit(uid, t0 + 10)).allowed).toBe(false);
   });
 
   it('redacts sensitive token, secret, password, and cookie fields in logger', () => {

@@ -1,5 +1,4 @@
 import { execSync, spawn } from 'node:child_process';
-import { createHmac } from 'node:crypto';
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { chromium } from 'playwright';
 import { createClient } from '@supabase/supabase-js';
@@ -21,37 +20,6 @@ function getLocalEnv() {
     }
   }
   return env;
-}
-
-function base32ToBuffer(base32) {
-  const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
-  const cleaned = base32.toUpperCase().replace(/=+$/, '').replace(/\s+/g, '');
-  let bits = '';
-  for (const char of cleaned) {
-    const val = alphabet.indexOf(char);
-    if (val === -1) throw new Error(`Invalid base32 char: ${char}`);
-    bits += val.toString(2).padStart(5, '0');
-  }
-  const bytes = [];
-  for (let i = 0; i + 8 <= bits.length; i += 8) {
-    bytes.push(Number.parseInt(bits.slice(i, i + 8), 2));
-  }
-  return Buffer.from(bytes);
-}
-
-function generateTotp(secret, timeMs = Date.now()) {
-  const key = base32ToBuffer(secret);
-  const counter = Math.floor(timeMs / 1000 / 30);
-  const buf = Buffer.alloc(8);
-  buf.writeBigUInt64BE(BigInt(counter));
-  const hmac = createHmac('sha1', key).update(buf).digest();
-  const offset = hmac[hmac.length - 1] & 0x0f;
-  const code =
-    ((hmac[offset] & 0x7f) << 24) |
-    ((hmac[offset + 1] & 0xff) << 16) |
-    ((hmac[offset + 2] & 0xff) << 8) |
-    (hmac[offset + 3] & 0xff);
-  return String(code % 1_000_000).padStart(6, '0');
 }
 
 function assert(cond, msg) {
@@ -177,7 +145,7 @@ async function main() {
       id: ownerId,
       role: 'owner',
       is_active: true,
-      mfa_bootstrap_enabled: true,
+      mfa_bootstrap_enabled: false,
     });
     assert(!adminInsertErr, `admin_users insert failed: ${adminInsertErr?.message}`);
 
@@ -191,7 +159,7 @@ async function main() {
       .single();
     assert(devCat?.id, 'developer-tools seed category missing');
 
-    // Authenticate owner via real Mailpit OTP + TOTP MFA in browser
+    // Authenticate owner via real Mailpit Email OTP in browser
     const ctx1 = await browser.newContext({ viewport: { width: 1440, height: 900 } });
     const page1 = await ctx1.newPage();
     await page1.goto(`${baseUrl}/admin/login`);
@@ -201,13 +169,8 @@ async function main() {
     const otp1 = await fetchLatestOtpFromMailpit(mailpitUrl, ownerEmail);
     await page1.getByLabel(/Verification code/i).fill(otp1);
     await page1.getByRole('button', { name: /Verify email/i }).click();
-    await page1.waitForURL('**/admin/mfa/setup');
-    await page1.getByRole('button', { name: /Reveal manual setup key/i }).click();
-    const secretText = (await page1.locator('code').first().textContent())?.trim() ?? '';
-    await page1.getByLabel(/Authenticator code/i).fill(generateTotp(secretText));
-    await page1.getByRole('button', { name: /Verify and continue/i }).click();
     await page1.waitForURL(`${baseUrl}/admin`);
-    console.log('PASS: Phase-13 owner authenticated with AAL2');
+    console.log('PASS: Phase-13 owner authenticated with Email OTP');
 
     // Create published resource & draft resource for SEO + Slug Redirect + Concurrency checks
     const slugInitial = `seo-tool-initial-${ts}`;

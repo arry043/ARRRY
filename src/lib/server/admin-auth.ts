@@ -12,18 +12,14 @@ export type AdminAuthState =
   | 'UNAUTHENTICATED'
   | 'UNAUTHORIZED_USER'
   | 'OWNER_INACTIVE'
-  | 'MFA_ENROLLMENT_REQUIRED'
-  | 'MFA_CHALLENGE_REQUIRED'
+  | 'INVALID_AUTH_METHOD'
   | 'AUTHENTICATED_OWNER'
   | 'AUTH_SERVICE_UNAVAILABLE';
 
 export interface AdminAuthEvaluation {
   state: AdminAuthState;
   user: User | null;
-  aal: 'aal1' | 'aal2' | null;
-  verifiedFactorId: string | null;
-  unverifiedFactorIds: string[];
-  mfaBootstrapEnabled: boolean;
+  authMethod: 'otp' | null;
   supabase: SupabaseClient<Database> | null;
 }
 
@@ -32,14 +28,24 @@ const ALLOWLISTED_AUTH_ROUTES: Record<AdminAuthState, string> = {
   UNAUTHENTICATED: '/admin/login',
   UNAUTHORIZED_USER: '/admin/auth-error?reason=unauthorized',
   OWNER_INACTIVE: '/admin/auth-error?reason=inactive',
-  MFA_ENROLLMENT_REQUIRED: '/admin/mfa/setup',
-  MFA_CHALLENGE_REQUIRED: '/admin/mfa/verify',
+  INVALID_AUTH_METHOD: '/admin/auth-error?reason=method',
   AUTHENTICATED_OWNER: '/admin',
   AUTH_SERVICE_UNAVAILABLE: '/admin/auth-error?reason=unavailable',
 };
 
 export function getSafeAdminRedirectPath(state: AdminAuthState): string {
   return ALLOWLISTED_AUTH_ROUTES[state];
+}
+
+export function hasEmailOtpAmr(amr: unknown): boolean {
+  if (!Array.isArray(amr)) return false;
+  return amr.some((entry) => {
+    if (typeof entry === 'string') return entry === 'otp';
+    if (entry && typeof entry === 'object') {
+      return (entry as { method?: unknown }).method === 'otp';
+    }
+    return false;
+  });
 }
 
 export async function getVerifiedUser(
@@ -69,10 +75,7 @@ export async function getAdminAuthState(
     return {
       state: 'DISABLED',
       user: null,
-      aal: null,
-      verifiedFactorId: null,
-      unverifiedFactorIds: [],
-      mfaBootstrapEnabled: false,
+      authMethod: null,
       supabase: null,
     };
   }
@@ -87,10 +90,7 @@ export async function getAdminAuthState(
     return {
       state: 'AUTH_SERVICE_UNAVAILABLE',
       user: null,
-      aal: null,
-      verifiedFactorId: null,
-      unverifiedFactorIds: [],
-      mfaBootstrapEnabled: false,
+      authMethod: null,
       supabase: null,
     };
   }
@@ -99,10 +99,7 @@ export async function getAdminAuthState(
     return {
       state: 'DISABLED',
       user: null,
-      aal: null,
-      verifiedFactorId: null,
-      unverifiedFactorIds: [],
-      mfaBootstrapEnabled: false,
+      authMethod: null,
       supabase: null,
     };
   }
@@ -112,10 +109,7 @@ export async function getAdminAuthState(
     return {
       state: 'AUTH_SERVICE_UNAVAILABLE',
       user: null,
-      aal: null,
-      verifiedFactorId: null,
-      unverifiedFactorIds: [],
-      mfaBootstrapEnabled: false,
+      authMethod: null,
       supabase,
     };
   }
@@ -124,10 +118,7 @@ export async function getAdminAuthState(
     return {
       state: 'UNAUTHENTICATED',
       user: null,
-      aal: null,
-      verifiedFactorId: null,
-      unverifiedFactorIds: [],
-      mfaBootstrapEnabled: false,
+      authMethod: null,
       supabase,
     };
   }
@@ -138,18 +129,46 @@ export async function getAdminAuthState(
     return {
       state: 'UNAUTHORIZED_USER',
       user,
-      aal: null,
-      verifiedFactorId: null,
-      unverifiedFactorIds: [],
-      mfaBootstrapEnabled: false,
+      authMethod: null,
       supabase,
     };
   }
 
-  // 2. Verify active admin_users record via RLS self-read
+  // 2. Verify trusted session authentication method (Email OTP only)
+  let claimsData: { claims?: { amr?: unknown; is_anonymous?: boolean } } | null = null;
+  let claimsErr: unknown = null;
+  try {
+    const res = await supabase.auth.getClaims();
+    claimsData = res.data as { claims?: { amr?: unknown; is_anonymous?: boolean } } | null;
+    claimsErr = res.error;
+  } catch (err) {
+    claimsErr = err;
+  }
+
+  if (claimsErr || !claimsData?.claims) {
+    logger.error('Failed to verify session claims', { error: claimsErr });
+    return {
+      state: 'AUTH_SERVICE_UNAVAILABLE',
+      user,
+      authMethod: null,
+      supabase,
+    };
+  }
+
+  if (claimsData.claims.is_anonymous || !hasEmailOtpAmr(claimsData.claims.amr)) {
+    logger.warn('Admin authorization denied: session did not authenticate via email OTP');
+    return {
+      state: 'INVALID_AUTH_METHOD',
+      user,
+      authMethod: null,
+      supabase,
+    };
+  }
+
+  // 3. Verify active admin_users record via RLS self-read
   const { data: adminRow, error: adminErr } = await supabase
     .from('admin_users')
-    .select('id, role, is_active, mfa_bootstrap_enabled')
+    .select('id, role, is_active')
     .eq('id', user.id)
     .maybeSingle();
 
@@ -158,10 +177,7 @@ export async function getAdminAuthState(
     return {
       state: 'AUTH_SERVICE_UNAVAILABLE',
       user,
-      aal: null,
-      verifiedFactorId: null,
-      unverifiedFactorIds: [],
-      mfaBootstrapEnabled: false,
+      authMethod: null,
       supabase,
     };
   }
@@ -171,115 +187,21 @@ export async function getAdminAuthState(
     return {
       state: 'OWNER_INACTIVE',
       user,
-      aal: null,
-      verifiedFactorId: null,
-      unverifiedFactorIds: [],
-      mfaBootstrapEnabled: false,
-      supabase,
-    };
-  }
-
-  // 3. Evaluate MFA assurance & enrolled TOTP factors
-  const [{ data: aalData, error: aalErr }, { data: factorsData, error: factorsErr }] =
-    await Promise.all([
-      supabase.auth.mfa.getAuthenticatorAssuranceLevel(),
-      supabase.auth.mfa.listFactors(),
-    ]);
-
-  if (aalErr || factorsErr || !aalData) {
-    logger.error('Failed to evaluate MFA assurance level', {
-      aalErr,
-      factorsErr,
-    });
-    return {
-      state: 'AUTH_SERVICE_UNAVAILABLE',
-      user,
-      aal: null,
-      verifiedFactorId: null,
-      unverifiedFactorIds: [],
-      mfaBootstrapEnabled: adminRow.mfa_bootstrap_enabled,
-      supabase,
-    };
-  }
-
-  const totpFactors = (factorsData?.all ?? []).filter(
-    (f) => f.factor_type === 'totp',
-  );
-  const verifiedFactor = totpFactors.find((f) => f.status === 'verified') ?? null;
-  const unverifiedFactorIds = totpFactors
-    .filter((f) => f.status !== 'verified')
-    .map((f) => f.id);
-
-  const currentLevel = (aalData.currentLevel as 'aal1' | 'aal2' | null) ?? 'aal1';
-
-  if (currentLevel === 'aal2' && verifiedFactor) {
-    return {
-      state: 'AUTHENTICATED_OWNER',
-      user,
-      aal: 'aal2',
-      verifiedFactorId: verifiedFactor.id,
-      unverifiedFactorIds,
-      mfaBootstrapEnabled: adminRow.mfa_bootstrap_enabled,
-      supabase,
-    };
-  }
-
-  if (verifiedFactor) {
-    return {
-      state: 'MFA_CHALLENGE_REQUIRED',
-      user,
-      aal: currentLevel,
-      verifiedFactorId: verifiedFactor.id,
-      unverifiedFactorIds,
-      mfaBootstrapEnabled: adminRow.mfa_bootstrap_enabled,
-      supabase,
-    };
-  }
-
-  // No verified factor exists: only allow enrollment during controlled bootstrap window
-  if (!adminRow.mfa_bootstrap_enabled) {
-    logger.warn('MFA factor missing and bootstrap window is closed');
-    return {
-      state: 'OWNER_INACTIVE',
-      user,
-      aal: currentLevel,
-      verifiedFactorId: null,
-      unverifiedFactorIds,
-      mfaBootstrapEnabled: false,
+      authMethod: null,
       supabase,
     };
   }
 
   return {
-    state: 'MFA_ENROLLMENT_REQUIRED',
+    state: 'AUTHENTICATED_OWNER',
     user,
-    aal: currentLevel,
-    verifiedFactorId: null,
-    unverifiedFactorIds,
-    mfaBootstrapEnabled: true,
+    authMethod: 'otp',
     supabase,
   };
 }
 
 /**
- * Restricted owner identity guard for MFA setup/challenge pages (permits AAL1).
- * Redirects unauthorized, inactive, or unauthenticated requests safely.
- */
-export async function requireOwnerIdentity(): Promise<AdminAuthEvaluation> {
-  const evaluation = await getAdminAuthState();
-  if (
-    evaluation.state === 'MFA_ENROLLMENT_REQUIRED' ||
-    evaluation.state === 'MFA_CHALLENGE_REQUIRED' ||
-    evaluation.state === 'AUTHENTICATED_OWNER'
-  ) {
-    return evaluation;
-  }
-
-  redirect(getSafeAdminRedirectPath(evaluation.state));
-}
-
-/**
- * Full administrative page guard (requires verified owner + active DB row + AAL2 MFA).
+ * Full administrative page guard (requires verified owner + Email OTP session + active DB row).
  */
 export async function requireAdmin(): Promise<
   AdminAuthEvaluation & { user: User; supabase: SupabaseClient<Database> }
@@ -333,7 +255,7 @@ export async function requireAdminAction(): Promise<
 
   throw new AppError(
     'VALIDATION_ERROR',
-    'Valid owner MFA authentication is required.',
+    'Valid owner email OTP authentication is required.',
     evaluation.state === 'UNAUTHENTICATED' ? 401 : 403,
   );
 }

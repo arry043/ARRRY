@@ -1,12 +1,14 @@
 import 'server-only';
-import { createHash } from 'node:crypto';
+import { createHash, createHmac } from 'node:crypto';
 import { getServerEnv } from '@/lib/env';
+import { logger } from '@/lib/logger';
 import { normalizeClientIp } from '@/lib/server/rate-limit';
+import { createPublicSupabaseClient } from '@/lib/supabase/public';
 
 export interface AuthRateLimitDecision {
   allowed: boolean;
   retryAfterSeconds: number;
-  backend: 'memory' | 'upstash';
+  backend: 'postgres' | 'upstash' | 'memory';
 }
 
 export const AUTH_RATE_LIMITS = {
@@ -17,12 +19,17 @@ export const AUTH_RATE_LIMITS = {
   otpResendCooldownMs: 60 * 1000,
   otpVerifyWindowMs: 10 * 60 * 1000,
   otpVerifyMaxFailures: 5,
-  totpVerifyWindowMs: 10 * 60 * 1000,
-  totpVerifyMaxFailures: 5,
 } as const;
+
+type AuthRateLimitNamespace =
+  | 'otp_cooldown'
+  | 'otp_email'
+  | 'otp_ip'
+  | 'otp_verify_fail';
 
 const buckets = new Map<string, number[]>();
 const MAX_KEYS = 2000;
+const DB_RATE_LIMIT_TIMEOUT_MS = 2500;
 
 function pruneBuckets() {
   if (buckets.size > MAX_KEYS) {
@@ -33,11 +40,17 @@ function pruneBuckets() {
   }
 }
 
-export function hashAuthRateKey(namespace: string, identifier: string): string {
-  return createHash('sha256')
-    .update(`arrry-auth:${namespace}:${identifier.trim().toLowerCase()}`)
-    .digest('hex')
-    .slice(0, 32);
+export function hashAuthRateKey(
+  namespace: string,
+  identifier: string,
+  secretOverride?: string,
+): string {
+  const payload = `arrry-auth:${namespace}:${identifier.trim().toLowerCase()}`;
+  const secret = secretOverride ?? getServerEnv().AUTH_RATE_LIMIT_SECRET;
+  if (secret) {
+    return createHmac('sha256', secret).update(payload).digest('hex').slice(0, 32);
+  }
+  return createHash('sha256').update(payload).digest('hex').slice(0, 32);
 }
 
 function checkSlidingWindowMemory(
@@ -63,6 +76,65 @@ function checkSlidingWindowMemory(
     buckets.set(key, recent);
   }
   return { allowed: true, retryAfterSeconds: 0, backend: 'memory' };
+}
+
+async function checkPostgresRateLimit(
+  namespace: AuthRateLimitNamespace,
+  keyHash: string,
+  recordHit: boolean,
+): Promise<AuthRateLimitDecision | null> {
+  let secret: string | undefined;
+  let supabase;
+  try {
+    secret = getServerEnv().AUTH_RATE_LIMIT_SECRET;
+    if (!secret) return null;
+    supabase = createPublicSupabaseClient();
+  } catch {
+    return null;
+  }
+
+  if (!supabase) return null;
+
+  let timeoutId: ReturnType<typeof setTimeout> | undefined;
+  try {
+    const rpcPromise = supabase.rpc('check_auth_rate_limit', {
+      p_namespace: namespace,
+      p_key_hash: keyHash,
+      p_record_hit: recordHit,
+      p_server_secret: secret,
+    });
+
+    const timeoutPromise = new Promise<never>((_, reject) => {
+      timeoutId = setTimeout(
+        () => reject(new Error('Postgres auth rate-limit RPC timed out')),
+        DB_RATE_LIMIT_TIMEOUT_MS,
+      );
+    });
+
+    const { data, error } = await Promise.race([rpcPromise, timeoutPromise]);
+    if (error || !Array.isArray(data) || data.length === 0) {
+      logger.warn('Distributed auth rate-limit RPC failed; falling back', {
+        namespace,
+        code: error?.code ?? 'EMPTY_RESULT',
+      });
+      return null;
+    }
+
+    const row = data[0] as { allowed: boolean; retry_after_seconds: number };
+    return {
+      allowed: Boolean(row.allowed),
+      retryAfterSeconds: Math.max(0, Number(row.retry_after_seconds ?? 0)),
+      backend: 'postgres',
+    };
+  } catch (err) {
+    logger.warn('Distributed auth rate-limit unavailable; falling back', {
+      namespace,
+      reason: err instanceof Error ? err.message : 'unknown',
+    });
+    return null;
+  } finally {
+    if (timeoutId) clearTimeout(timeoutId);
+  }
 }
 
 async function checkUpstashWindow(
@@ -128,7 +200,7 @@ async function checkUpstashWindow(
 }
 
 async function checkLimit(
-  namespace: string,
+  namespace: AuthRateLimitNamespace,
   identifier: string,
   windowMs: number,
   maxRequests: number,
@@ -136,6 +208,8 @@ async function checkLimit(
   now = Date.now(),
 ): Promise<AuthRateLimitDecision> {
   const key = hashAuthRateKey(namespace, identifier);
+  const pg = await checkPostgresRateLimit(namespace, key, recordHit);
+  if (pg) return pg;
   const upstash = await checkUpstashWindow(key, windowMs, maxRequests, recordHit);
   if (upstash) return upstash;
   return checkSlidingWindowMemory(key, windowMs, maxRequests, recordHit, now);
@@ -210,34 +284,6 @@ export async function recordOtpVerifyFailure(
     normalizedEmail,
     AUTH_RATE_LIMITS.otpVerifyWindowMs,
     AUTH_RATE_LIMITS.otpVerifyMaxFailures,
-    true,
-    now,
-  );
-}
-
-export async function checkTotpVerifyRateLimit(
-  userId: string,
-  now = Date.now(),
-): Promise<AuthRateLimitDecision> {
-  return checkLimit(
-    'totp_verify_fail',
-    userId,
-    AUTH_RATE_LIMITS.totpVerifyWindowMs,
-    AUTH_RATE_LIMITS.totpVerifyMaxFailures,
-    false,
-    now,
-  );
-}
-
-export async function recordTotpVerifyFailure(
-  userId: string,
-  now = Date.now(),
-): Promise<AuthRateLimitDecision> {
-  return checkLimit(
-    'totp_verify_fail',
-    userId,
-    AUTH_RATE_LIMITS.totpVerifyWindowMs,
-    AUTH_RATE_LIMITS.totpVerifyMaxFailures,
     true,
     now,
   );

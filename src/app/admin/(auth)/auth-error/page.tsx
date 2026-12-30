@@ -28,6 +28,12 @@ const ERROR_COPY: Record<
       'Owner authorization is currently inactive or requires recovery.',
     showSignOut: true,
   },
+  method: {
+    title: 'Unsupported sign-in method',
+    description:
+      'ARRRY administration requires signing in with a verified email OTP code.',
+    showSignOut: true,
+  },
   unavailable: {
     title: 'Authentication service unavailable',
     description:
