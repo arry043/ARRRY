@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import { CouponCard } from '@/components/resources/CouponCard';
+import { EngagementViewTracker } from '@/components/resources/EngagementViewTracker';
 import { getPublicOfferBySlug } from '@/lib/server/public-v2';
 import { getResourcesFeatureConfig } from '@/lib/supabase/config';
 
@@ -35,6 +36,12 @@ export default async function PublicOfferDetailPage({
 
   return (
     <main className="mx-auto max-w-3xl px-4 py-12 sm:px-6 lg:px-8 space-y-8">
+      <EngagementViewTracker
+        eventType="offer_view"
+        entityId={offer.id}
+        resourceId={offer.resourceId}
+        analyticsEnabled={analyticsEnabled}
+      />
       <nav aria-label="Breadcrumb" className="text-xs text-[var(--color-muted)]">
         <Link href="/" className="hover:underline">Home</Link>
         <span className="mx-2">/</span>

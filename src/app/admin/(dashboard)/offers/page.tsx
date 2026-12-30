@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { Plus, Tags } from 'lucide-react';
+import { OfferRowActions } from '@/components/admin/offers/OfferRowActions';
 import { AdminPageHeader } from '@/components/admin/layout/AdminPageHeader';
 import { Badge } from '@/components/ui/Badge';
 import { ButtonLink } from '@/components/ui/ButtonLink';
@@ -68,12 +69,15 @@ export default async function AdminOffersPage() {
                     {o.expiresAt ? new Date(o.expiresAt).toLocaleDateString('en-IN', { dateStyle: 'medium' }) : 'No expiry'}
                   </td>
                   <td className="px-4 py-3 text-right">
-                    <Link
-                      href={`/admin/offers/${o.id}/edit`}
-                      className="text-sm font-medium text-[var(--color-primary)] hover:underline"
-                    >
-                      Edit
-                    </Link>
+                    <div className="inline-flex items-center gap-2">
+                      <Link
+                        href={`/admin/offers/${o.id}/edit`}
+                        className="text-sm font-medium text-[var(--color-primary)] hover:underline"
+                      >
+                        Edit
+                      </Link>
+                      <OfferRowActions id={o.id} status={o.status} />
+                    </div>
                   </td>
                 </tr>
               ))}

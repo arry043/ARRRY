@@ -41,10 +41,10 @@ export interface PublicOfferSummary {
 
 export async function listPublicCollections(): Promise<PublicCollectionSummary[]> {
   if (!getResourcesFeatureConfig().resourcesEnabled) return [];
-  const supabase = createPublicSupabaseClient();
-  if (!supabase) return [];
 
   try {
+    const supabase = createPublicSupabaseClient();
+    if (!supabase) return [];
     const [{ data: collections, error }, { data: memberships }] = await Promise.all([
       supabase
         .from('public_resource_collections')
@@ -83,64 +83,69 @@ export async function listPublicCollections(): Promise<PublicCollectionSummary[]
 
 export async function getPublicCollectionBySlug(slug: string) {
   if (!getResourcesFeatureConfig().resourcesEnabled) return null;
-  const supabase = createPublicSupabaseClient();
-  if (!supabase) return null;
 
-  const { data: col } = await supabase
-    .from('public_resource_collections')
-    .select('*')
-    .eq('slug', slug)
-    .maybeSingle();
+  try {
+    const supabase = createPublicSupabaseClient();
+    if (!supabase) return null;
 
-  if (!col || !col.id) return null;
+    const { data: col } = await supabase
+      .from('public_resource_collections')
+      .select('*')
+      .eq('slug', slug)
+      .maybeSingle();
 
-  const { data: items } = await supabase
-    .from('public_collection_resources')
-    .select('resource_id, editorial_note, sort_order, is_featured')
-    .eq('collection_id', col.id)
-    .order('sort_order', { ascending: true });
+    if (!col || !col.id) return null;
 
-  const resourceIds = (items ?? []).map((i) => i.resource_id).filter(Boolean) as string[];
-  if (resourceIds.length === 0) return null;
+    const { data: items } = await supabase
+      .from('public_collection_resources')
+      .select('resource_id, editorial_note, sort_order, is_featured')
+      .eq('collection_id', col.id)
+      .order('sort_order', { ascending: true });
 
-  const { data: resources } = await supabase
-    .from('public_resources')
-    .select('id, slug, title, tagline, summary, experience_level, pricing_model, category_id')
-    .in('id', resourceIds);
+    const resourceIds = (items ?? []).map((i) => i.resource_id).filter(Boolean) as string[];
+    if (resourceIds.length === 0) return null;
 
-  const resMap = new Map((resources ?? []).map((r) => [r.id, r]));
-  const curatedItems = (items ?? [])
-    .map((item) => {
-      const r = item.resource_id ? resMap.get(item.resource_id) : null;
-      if (!r) return null;
-      return {
-        id: r.id!,
-        slug: r.slug!,
-        title: r.title!,
-        tagline: r.tagline,
-        summary: r.summary,
-        experienceLevel: r.experience_level ?? 'research_based',
-        pricingModel: r.pricing_model ?? 'freemium',
-        editorialNote: item.editorial_note,
-        isFeatured: Boolean(item.is_featured),
-      };
-    })
-    .filter((x): x is NonNullable<typeof x> => x !== null);
+    const { data: resources } = await supabase
+      .from('public_resources')
+      .select('id, slug, title, tagline, summary, experience_level, pricing_model, category_id')
+      .in('id', resourceIds);
 
-  if (curatedItems.length === 0) return null;
+    const resMap = new Map((resources ?? []).map((r) => [r.id, r]));
+    const curatedItems = (items ?? [])
+      .map((item) => {
+        const r = item.resource_id ? resMap.get(item.resource_id) : null;
+        if (!r) return null;
+        return {
+          id: r.id!,
+          slug: r.slug!,
+          title: r.title!,
+          tagline: r.tagline,
+          summary: r.summary,
+          experienceLevel: r.experience_level ?? 'research_based',
+          pricingModel: r.pricing_model ?? 'freemium',
+          editorialNote: item.editorial_note,
+          isFeatured: Boolean(item.is_featured),
+        };
+      })
+      .filter((x): x is NonNullable<typeof x> => x !== null);
 
-  return {
-    collection: col,
-    items: curatedItems,
-  };
+    if (curatedItems.length === 0) return null;
+
+    return {
+      collection: col,
+      items: curatedItems,
+    };
+  } catch {
+    return null;
+  }
 }
 
 export async function listPublicOffers(resourceId?: string): Promise<PublicOfferSummary[]> {
   if (!getResourcesFeatureConfig().resourcesEnabled) return [];
-  const supabase = createPublicSupabaseClient();
-  if (!supabase) return [];
 
   try {
+    const supabase = createPublicSupabaseClient();
+    if (!supabase) return [];
     let query = supabase
       .from('public_resource_offers')
       .select('*')

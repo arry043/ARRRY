@@ -95,6 +95,46 @@ export default async function AdminDashboardOverviewPage() {
         systemStatus={overview.systemStatus}
       />
 
+      {/* V2 Collections, Offers & Earnings Summary */}
+      <Card variant="standard" padding="md" className="rounded-[var(--radius-lg)] bg-white">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-base font-semibold text-[var(--color-charcoal)]">
+            Collections, Offers &amp; Verified Earnings
+          </h2>
+          <div className="flex items-center gap-3 text-xs font-medium text-[var(--color-primary)]">
+            <Link href="/admin/collections" className="hover:underline">Collections</Link>
+            <Link href="/admin/offers" className="hover:underline">Offers</Link>
+            <Link href="/admin/earnings" className="hover:underline">Earnings</Link>
+          </div>
+        </div>
+        <dl className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
+          <div className="rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-soft-white)] p-3">
+            <dt className="text-xs text-[var(--color-slate)]">Published Collections</dt>
+            <dd className="mt-1 font-mono text-xl font-semibold tabular-nums text-[var(--color-charcoal)]">
+              {overview.v2Summary.publishedCollections}
+            </dd>
+          </div>
+          <div className="rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-soft-white)] p-3">
+            <dt className="text-xs text-[var(--color-slate)]">Active Offers</dt>
+            <dd className="mt-1 font-mono text-xl font-semibold tabular-nums text-[var(--color-charcoal)]">
+              {overview.v2Summary.activeOffers}
+            </dd>
+          </div>
+          <div className="rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-soft-white)] p-3">
+            <dt className="text-xs text-[var(--color-slate)]">Confirmed Earnings</dt>
+            <dd className="mt-1 font-mono text-xl font-semibold tabular-nums text-[var(--color-primary)]">
+              {overview.v2Summary.reportingCurrency} {overview.v2Summary.confirmedEarningsBase.toFixed(2)}
+            </dd>
+          </div>
+          <div className="rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-soft-white)] p-3">
+            <dt className="text-xs text-[var(--color-slate)]">Outstanding Balance</dt>
+            <dd className="mt-1 font-mono text-xl font-semibold tabular-nums text-[var(--color-charcoal)]">
+              {overview.v2Summary.reportingCurrency} {overview.v2Summary.outstandingBalanceBase.toFixed(2)}
+            </dd>
+          </div>
+        </dl>
+      </Card>
+
       {/* 30-Day Analytics Summary */}
       <Card variant="standard" padding="md" className="rounded-[var(--radius-lg)] bg-white">
         <div className="flex flex-wrap items-center justify-between gap-2">

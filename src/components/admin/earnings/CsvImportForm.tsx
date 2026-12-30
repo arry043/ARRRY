@@ -22,6 +22,7 @@ export function CsvImportForm({
     dryRun: boolean;
     totalRows: number;
     validCount: number;
+    insertedCount: number;
     skippedDuplicateCount: number;
     errors: Array<{ row: number; message: string }>;
   } | null>(null);
@@ -111,7 +112,8 @@ export function CsvImportForm({
             {summary.dryRun ? 'Dry-Run Validation Preview' : 'Import Completed'}
           </p>
           <p className="text-xs text-[var(--color-slate)]">
-            Total rows: {summary.totalRows} · Valid: {summary.validCount} · Duplicates skipped: {summary.skippedDuplicateCount} · Errors: {summary.errors.length}
+            Total rows: {summary.totalRows} · Valid: {summary.validCount}
+            {!summary.dryRun ? ` · Inserted: ${summary.insertedCount}` : ''} · Duplicates skipped: {summary.skippedDuplicateCount} · Errors: {summary.errors.length}
           </p>
           {summary.errors.length > 0 && (
             <ul className="list-disc pl-5 text-xs text-[var(--color-danger)]">

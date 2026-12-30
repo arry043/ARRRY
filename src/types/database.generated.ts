@@ -725,6 +725,18 @@ isOneToOne: false
 "complete_owner_mfa_bootstrap":
 { Args: Record<PropertyKey, never>; Returns: undefined
                            },
+"create_payout_atomic":
+{ Args: { "p_affiliate_program_id": string,"p_allocations"?: Json,"p_base_currency": string,"p_base_currency_amount": number,"p_currency": string,"p_exchange_rate": number,"p_exchange_rate_date": string,"p_exchange_rate_source": string,"p_external_payout_reference": string,"p_fees": number,"p_gross_amount": number,"p_notes": string,"p_payment_method": string,"p_payout_date": string,"p_status": string,"p_withholding_amount": number }; Returns: string
+                           },
+"get_v2_earnings_summary":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"get_v2_engagement_summary":
+{ Args: { "p_end": string,"p_start": string }; Returns: Json
+                           },
+"import_affiliate_transactions_atomic":
+{ Args: { "p_rows": Json }; Returns: Json
+                           },
 "record_owner_login":
 { Args: Record<PropertyKey, never>; Returns: undefined
                            },
@@ -736,6 +748,9 @@ isOneToOne: false
                            },
 "record_resource_view":
 { Args: { "p_campaign"?: string,"p_event_id"?: string,"p_medium"?: string,"p_page_type": string,"p_referrer_host"?: string,"p_resource_id": string,"p_source"?: string,"p_utm_content"?: string,"p_utm_term"?: string }; Returns: boolean
+                           },
+"reverse_affiliate_payout":
+{ Args: { "p_payout_id": string,"p_reason"?: string }; Returns: undefined
                            }
           }
           Enums: {

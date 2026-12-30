@@ -45,7 +45,12 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'Validation failed' }, { status: 400 });
   }
 
-  const supabase = createPublicSupabaseClient();
+  let supabase: ReturnType<typeof createPublicSupabaseClient> = null;
+  try {
+    supabase = createPublicSupabaseClient();
+  } catch {
+    supabase = null;
+  }
   if (!supabase) {
     return NextResponse.json({ recorded: false }, { status: 202 });
   }

@@ -1,8 +1,10 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
+import { EngagementViewTracker } from '@/components/resources/EngagementViewTracker';
 import { Badge } from '@/components/ui/Badge';
 import { getPublicCollectionBySlug } from '@/lib/server/public-v2';
+import { getResourcesFeatureConfig } from '@/lib/supabase/config';
 
 export const dynamic = 'force-dynamic';
 
@@ -36,9 +38,15 @@ export default async function PublicCollectionDetailPage({
   if (!data) notFound();
 
   const { collection, items } = data;
+  const { analyticsEnabled } = getResourcesFeatureConfig();
 
   return (
     <main className="mx-auto max-w-5xl px-4 py-12 sm:px-6 lg:px-8">
+      <EngagementViewTracker
+        eventType="collection_view"
+        entityId={collection.id}
+        analyticsEnabled={analyticsEnabled}
+      />
       <nav aria-label="Breadcrumb" className="mb-6 text-xs text-[var(--color-muted)]">
         <Link href="/" className="hover:underline">Home</Link>
         <span className="mx-2">/</span>

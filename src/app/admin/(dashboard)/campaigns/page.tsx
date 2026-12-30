@@ -1,6 +1,8 @@
-import { Megaphone } from 'lucide-react';
+import { Megaphone, Plus } from 'lucide-react';
+import { CampaignRowActions } from '@/components/admin/campaigns/CampaignRowActions';
 import { AdminPageHeader } from '@/components/admin/layout/AdminPageHeader';
 import { Badge } from '@/components/ui/Badge';
+import { ButtonLink } from '@/components/ui/ButtonLink';
 import { StatePanel } from '@/components/ui/StatePanel';
 import { getPublicEnv } from '@/lib/env';
 import { requireAdmin } from '@/lib/server/admin-auth';
@@ -18,6 +20,12 @@ export default async function AdminCampaignsPage() {
       <AdminPageHeader
         title="Campaigns"
         description="Manage clean first-party UTM campaigns for LinkedIn, YouTube, Blog, and Newsletter sharing."
+        actions={
+          <ButtonLink href="/admin/campaigns/new" variant="primary" size="md">
+            <Plus className="mr-1.5 h-4 w-4" aria-hidden="true" />
+            New Campaign
+          </ButtonLink>
+        }
       />
 
       {campaigns.length === 0 ? (
@@ -25,6 +33,11 @@ export default async function AdminCampaignsPage() {
           variant="empty"
           title="No saved campaigns yet"
           description="Use the Campaign URL Builder in Analytics or create a persistent campaign to track channel attribution."
+          action={
+            <ButtonLink href="/admin/campaigns/new" variant="primary" size="md">
+              Create Campaign
+            </ButtonLink>
+          }
         />
       ) : (
         <div className="overflow-x-auto rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-white">
@@ -35,6 +48,7 @@ export default async function AdminCampaignsPage() {
                 <th className="px-4 py-3">Channel</th>
                 <th className="px-4 py-3">Shareable URL</th>
                 <th className="px-4 py-3">Status</th>
+                <th className="px-4 py-3 text-right">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[var(--color-border)]">
@@ -52,6 +66,9 @@ export default async function AdminCampaignsPage() {
                     <td className="px-4 py-3 font-mono text-xs text-[var(--color-slate)] max-w-md truncate">{url}</td>
                     <td className="px-4 py-3">
                       <Badge variant={c.status === 'active' ? 'success' : 'neutral'}>{c.status}</Badge>
+                    </td>
+                    <td className="px-4 py-3 text-right">
+                      <CampaignRowActions id={c.id} status={c.status} shareUrl={url} />
                     </td>
                   </tr>
                 );

@@ -52,6 +52,31 @@ export async function createCampaignAction(input: Record<string, unknown>) {
   return data;
 }
 
+export async function setCampaignStatusAction(
+  campaignId: string,
+  status: 'active' | 'paused' | 'archived',
+) {
+  const { supabase, user } = await requireAdminAction();
+  const { data, error } = await supabase
+    .from('resource_campaigns')
+    .update({ status })
+    .eq('id', campaignId)
+    .select('id, status')
+    .single();
+  if (error || !data) throw new AppError('VALIDATION_ERROR', error?.message ?? 'Update failed.', 400);
+
+  await supabase.from('admin_audit_logs').insert({
+    admin_user_id: user.id,
+    action: `campaign_status_${status}`,
+    entity_type: 'resource_campaign',
+    entity_id: campaignId,
+    metadata: { status },
+  });
+
+  revalidatePath('/admin/campaigns');
+  return data;
+}
+
 export async function listLinkHealthData() {
   const { supabase } = await requireAdminAction();
   const [{ data: links, error: lErr }, { data: checks, error: cErr }] = await Promise.all([

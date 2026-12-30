@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { Layers3, Plus } from 'lucide-react';
+import { CollectionRowActions } from '@/components/admin/collections/CollectionRowActions';
 import { AdminPageHeader } from '@/components/admin/layout/AdminPageHeader';
 import { Badge } from '@/components/ui/Badge';
 import { ButtonLink } from '@/components/ui/ButtonLink';
@@ -67,12 +68,15 @@ export default async function AdminCollectionsPage() {
                   <td className="px-4 py-3 font-mono tabular-nums">{c.itemCount}</td>
                   <td className="px-4 py-3">{c.isFeatured ? 'Yes' : 'No'}</td>
                   <td className="px-4 py-3 text-right">
-                    <Link
-                      href={`/admin/collections/${c.id}/edit`}
-                      className="text-sm font-medium text-[var(--color-primary)] hover:underline"
-                    >
-                      Edit
-                    </Link>
+                    <div className="inline-flex items-center gap-2">
+                      <Link
+                        href={`/admin/collections/${c.id}/edit`}
+                        className="text-sm font-medium text-[var(--color-primary)] hover:underline"
+                      >
+                        Edit
+                      </Link>
+                      <CollectionRowActions id={c.id} status={c.status} />
+                    </div>
                   </td>
                 </tr>
               ))}

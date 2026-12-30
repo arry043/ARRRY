@@ -1,12 +1,17 @@
-import { NextResponse } from 'next/server';
+import { NextRequest, NextResponse } from 'next/server';
 import { AppError } from '@/lib/errors';
 import { exportEarningsCsvAction } from '@/lib/server/admin-earnings';
 
 export const dynamic = 'force-dynamic';
 
-export async function GET() {
+export async function GET(request: NextRequest) {
   try {
-    const csv = await exportEarningsCsvAction();
+    const sp = request.nextUrl.searchParams;
+    const csv = await exportEarningsCsvAction({
+      status: sp.get('status') ?? undefined,
+      programId: sp.get('programId') ?? undefined,
+      currency: sp.get('currency') ?? undefined,
+    });
     return new NextResponse(csv, {
       status: 200,
       headers: {

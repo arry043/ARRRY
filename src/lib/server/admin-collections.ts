@@ -284,3 +284,87 @@ export async function importInitialCatalogDraftsAction(
     errors,
   };
 }
+
+export async function setCollectionStatusAction(
+  collectionId: string,
+  status: 'draft' | 'scheduled' | 'published' | 'archived',
+) {
+  const { supabase, user } = await requireAdminAction();
+  const { data, error } = await supabase
+    .from('resource_collections')
+    .update({ status })
+    .eq('id', collectionId)
+    .select('id, slug, status')
+    .single();
+
+  if (error || !data) throw new AppError('VALIDATION_ERROR', error?.message ?? 'Update failed.', 400);
+
+  await supabase.from('admin_audit_logs').insert({
+    admin_user_id: user.id,
+    action: `collection_status_${status}`,
+    entity_type: 'resource_collection',
+    entity_id: collectionId,
+    metadata: { status },
+  });
+
+  revalidatePath('/admin/collections');
+  revalidatePath('/resources/collections');
+  revalidatePath(`/resources/collections/${data.slug}`);
+  return data;
+}
+
+export async function duplicateCollectionAction(collectionId: string) {
+  const { supabase, user } = await requireAdminAction();
+  const { data: src, error: srcErr } = await supabase
+    .from('resource_collections')
+    .select('*, collection_resources(*)')
+    .eq('id', collectionId)
+    .single();
+
+  if (srcErr || !src) throw new AppError('NOT_FOUND', 'Collection not found.', 404);
+
+  const suffix = Date.now().toString(36).slice(-4);
+  const { data: copy, error: copyErr } = await supabase
+    .from('resource_collections')
+    .insert({
+      title: `${src.title} (Copy)`,
+      slug: `${src.slug}-copy-${suffix}`,
+      subtitle: src.subtitle,
+      description: src.description,
+      seo_title: src.seo_title,
+      seo_description: src.seo_description,
+      status: 'draft',
+      is_featured: false,
+      sort_order: src.sort_order,
+    })
+    .select('id')
+    .single();
+
+  if (copyErr || !copy) throw new AppError('VALIDATION_ERROR', copyErr?.message ?? 'Duplicate failed.', 400);
+
+  const items = ((src.collection_resources as Array<{
+    resource_id: string;
+    sort_order: number;
+    editorial_note: string | null;
+  }>) ?? []).map((item) => ({
+    collection_id: copy.id,
+    resource_id: item.resource_id,
+    sort_order: item.sort_order,
+    editorial_note: item.editorial_note,
+  }));
+
+  if (items.length > 0) {
+    await supabase.from('collection_resources').insert(items);
+  }
+
+  await supabase.from('admin_audit_logs').insert({
+    admin_user_id: user.id,
+    action: 'collection_duplicated',
+    entity_type: 'resource_collection',
+    entity_id: copy.id,
+    metadata: { source_id: collectionId },
+  });
+
+  revalidatePath('/admin/collections');
+  return copy;
+}

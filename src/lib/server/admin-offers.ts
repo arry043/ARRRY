@@ -125,3 +125,83 @@ export async function upsertOfferAction(
   revalidatePath('/admin/offers');
   return data;
 }
+
+export async function setOfferStatusAction(
+  offerId: string,
+  status: 'draft' | 'active' | 'paused' | 'expired' | 'archived',
+) {
+  const { supabase, user } = await requireAdminAction();
+  const { data, error } = await supabase
+    .from('resource_offers')
+    .update({ status })
+    .eq('id', offerId)
+    .select('id, slug, status')
+    .single();
+
+  if (error || !data) throw new AppError('VALIDATION_ERROR', error?.message ?? 'Update failed.', 400);
+
+  await supabase.from('admin_audit_logs').insert({
+    admin_user_id: user.id,
+    action: `offer_status_${status}`,
+    entity_type: 'resource_offer',
+    entity_id: offerId,
+    metadata: { status },
+  });
+
+  revalidatePath('/admin/offers');
+  revalidatePath('/resources/offers');
+  revalidatePath(`/resources/offers/${data.slug}`);
+  return data;
+}
+
+export async function duplicateOfferAction(offerId: string) {
+  const { supabase, user } = await requireAdminAction();
+  const { data: src, error: srcErr } = await supabase
+    .from('resource_offers')
+    .select('*')
+    .eq('id', offerId)
+    .single();
+
+  if (srcErr || !src) throw new AppError('NOT_FOUND', 'Offer not found.', 404);
+
+  const suffix = Date.now().toString(36).slice(-4);
+  const { data: copy, error: copyErr } = await supabase
+    .from('resource_offers')
+    .insert({
+      resource_id: src.resource_id,
+      affiliate_program_id: src.affiliate_program_id,
+      title: `${src.title} (Copy)`,
+      slug: `${src.slug}-copy-${suffix}`,
+      description: src.description,
+      offer_type: src.offer_type,
+      discount_type: src.discount_type,
+      discount_value: src.discount_value,
+      currency: src.currency,
+      coupon_code: src.coupon_code,
+      destination_url: src.destination_url,
+      redemption_instructions: src.redemption_instructions,
+      terms: src.terms,
+      terms_url: src.terms_url,
+      eligibility: src.eligibility,
+      starts_at: src.starts_at,
+      expires_at: src.expires_at,
+      status: 'draft',
+      is_featured: false,
+      last_verified_at: new Date().toISOString(),
+    })
+    .select('id')
+    .single();
+
+  if (copyErr || !copy) throw new AppError('VALIDATION_ERROR', copyErr?.message ?? 'Duplicate failed.', 400);
+
+  await supabase.from('admin_audit_logs').insert({
+    admin_user_id: user.id,
+    action: 'offer_duplicated',
+    entity_type: 'resource_offer',
+    entity_id: copy.id,
+    metadata: { source_id: offerId },
+  });
+
+  revalidatePath('/admin/offers');
+  return copy;
+}

@@ -28,6 +28,8 @@ coverage/
 playwright-report/
 test-results/
 ARRRY-Resources-Local-RC1-Visuals.zip
+ARRRY-Resources-V2-Visual-Review.zip
+artifacts/v2-visual-review/
 
 # Supabase local state
 supabase/.temp/
