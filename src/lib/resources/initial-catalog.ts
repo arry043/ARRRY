@@ -343,8 +343,8 @@ export const INITIAL_15_RESOURCE_CANDIDATES: readonly InitialResourceCandidate[]
     reviewBody:
       '## Overview\n\nRender fills the gap between serverless frontends and raw VPS administration, letting teams deploy Docker containers, cron jobs, and long-running workers easily.',
     personalRecommendation:
-      'Recommended research candidate when apps need persistent background workers or WebSocket servers.',
-    experienceLevel: 'research_based',
+      'Production-tested for ARRRY backend APIs on Render.com when persistent Node/Express or worker runtimes are needed.',
+    experienceLevel: 'production_tested',
     pricingModel: 'freemium',
     licenseType: 'Proprietary SaaS',
     pricingNote: 'Free tier for hobby web services (spins down on idle); Starter compute from $7/month.',
@@ -384,8 +384,8 @@ export const INITIAL_15_RESOURCE_CANDIDATES: readonly InitialResourceCandidate[]
     reviewBody:
       '## Overview\n\nCloudinary handles media-heavy applications where dynamic cropping, format negotiation, and video delivery matter.',
     personalRecommendation:
-      'Ideal when applications require dynamic on-the-fly media transformations beyond basic static storage.',
-    experienceLevel: 'research_based',
+      'Production-tested across ARRRY web platforms for signed media uploads, dynamic image optimization, and CDN delivery.',
+    experienceLevel: 'production_tested',
     pricingModel: 'freemium',
     licenseType: 'Proprietary SaaS',
     pricingNote: 'Free tier with 25 monthly credits; Plus tier starts at $89/month.',
@@ -548,8 +548,8 @@ export const INITIAL_15_RESOURCE_CANDIDATES: readonly InitialResourceCandidate[]
     reviewBody:
       '## Overview\n\nChatGPT accelerates architectural brainstorming, rubber-duck debugging, and structured documentation drafting when paired with human verification.',
     personalRecommendation:
-      'Useful AI assistant for rapid ideation and drafting; always verify generated code and facts independently.',
-    experienceLevel: 'research_based',
+      'Personally used for rapid ideation, debugging assistance, and structured drafting; always verify generated code independently.',
+    experienceLevel: 'personally_used',
     pricingModel: 'freemium',
     licenseType: 'Proprietary SaaS',
     pricingNote: 'Free tier available; Plus at $20/month; Team/Business plans from $25/user/month.',
@@ -589,8 +589,8 @@ export const INITIAL_15_RESOURCE_CANDIDATES: readonly InitialResourceCandidate[]
     reviewBody:
       '## Overview\n\nClaude provides large context windows and strong instruction following for refactoring plans, SQL reviews, and technical documentation.',
     personalRecommendation:
-      'Strong engineering companion for long-context code analysis and clean technical writing.',
-    experienceLevel: 'research_based',
+      'Personally used as an engineering companion for long-context code analysis, refactoring reviews, and technical writing.',
+    experienceLevel: 'personally_used',
     pricingModel: 'freemium',
     licenseType: 'Proprietary SaaS',
     pricingNote: 'Free tier available; Pro starts at $20/month ($17/mo billed annually); Team plans from $25/user/month.',

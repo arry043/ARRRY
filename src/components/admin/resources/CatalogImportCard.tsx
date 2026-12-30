@@ -6,17 +6,19 @@ import {
   importInitialCatalogDraftsAction,
   syncInitialDraftCatalogAction,
   type CatalogImportSummary,
+  type DraftSyncSummary,
 } from '@/lib/server/admin-collections';
 
 export function CatalogImportCard() {
   const [isPending, startTransition] = useTransition();
   const [summary, setSummary] = useState<CatalogImportSummary | null>(null);
-  const [syncMessage, setSyncMessage] = useState<string | null>(null);
+  const [syncSummary, setSyncSummary] = useState<DraftSyncSummary | null>(null);
+  const [selectedConflicts, setSelectedConflicts] = useState<string[]>([]);
   const [error, setError] = useState<string | null>(null);
 
   function run(dryRun: boolean) {
     setError(null);
-    setSyncMessage(null);
+    setSyncSummary(null);
     startTransition(async () => {
       try {
         const res = await importInitialCatalogDraftsAction(dryRun);
@@ -27,17 +29,24 @@ export function CatalogImportCard() {
     });
   }
 
-  function runSyncDrafts() {
+  function runSync(dryRun: boolean) {
     setError(null);
-    setSyncMessage(null);
+    setSummary(null);
     startTransition(async () => {
       try {
-        const res = await syncInitialDraftCatalogAction();
-        setSyncMessage(`Synced ${res.updatedCount} draft records with enriched editorial copy, FAQs, and logo paths (${res.errors.length} errors).`);
+        const res = await syncInitialDraftCatalogAction(dryRun, dryRun ? [] : selectedConflicts);
+        setSyncSummary(res);
+        if (!dryRun) setSelectedConflicts([]);
       } catch (err) {
         setError(err instanceof Error ? err.message : 'Draft sync failed.');
       }
     });
+  }
+
+  function toggleConflict(slug: string) {
+    setSelectedConflicts((prev) =>
+      prev.includes(slug) ? prev.filter((s) => s !== slug) : [...prev, slug],
+    );
   }
 
   return (
@@ -68,9 +77,44 @@ export function CatalogImportCard() {
         </div>
       )}
 
-      {syncMessage && (
-        <div className="rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-soft-white)] p-4 text-sm text-[var(--color-charcoal)]">
-          {syncMessage}
+      {syncSummary && (
+        <div className="rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-soft-white)] p-4 text-sm space-y-2">
+          <p className="font-semibold text-[var(--color-charcoal)]">
+            {syncSummary.dryRun ? 'Draft Sync Preview' : 'Draft Sync Completed'}
+          </p>
+          <p className="text-xs text-[var(--color-slate)]">
+            Evaluated: {syncSummary.totalDraftsEvaluated} · {syncSummary.dryRun ? 'Would update' : 'Updated'}: {syncSummary.updatedCount} · Unchanged: {syncSummary.unchangedCount} · Owner-edit conflicts skipped: {syncSummary.conflictSkippedCount} · Missing logos: {syncSummary.missingLogos.length} · Errors: {syncSummary.errors.length}
+          </p>
+          {syncSummary.items.some((i) => i.action !== 'unchanged') && (
+            <ul className="space-y-1.5 pt-2 text-xs">
+              {syncSummary.items
+                .filter((i) => i.action !== 'unchanged')
+                .map((item) => (
+                  <li key={item.slug} className="flex items-start justify-between gap-2 rounded border border-[var(--color-border)] bg-white p-2">
+                    <div>
+                      <span className="font-medium text-[var(--color-charcoal)]">{item.title}</span>{' '}
+                      <span className="font-mono text-[11px] text-[var(--color-muted)]">({item.action})</span>
+                      <div className="text-[11px] text-[var(--color-slate)]">
+                        Fields: {item.changedFields.join(', ')}
+                      </div>
+                      {item.logoWarning && (
+                        <div className="text-[11px] text-[var(--color-warning)]">{item.logoWarning}</div>
+                      )}
+                    </div>
+                    {syncSummary.dryRun && item.hasOwnerEditConflict && (
+                      <label className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[var(--color-charcoal)]">
+                        <input
+                          type="checkbox"
+                          checked={selectedConflicts.includes(item.slug)}
+                          onChange={() => toggleConflict(item.slug)}
+                        />
+                        Overwrite conflict
+                      </label>
+                    )}
+                  </li>
+                ))}
+            </ul>
+          )}
         </div>
       )}
 
@@ -81,8 +125,11 @@ export function CatalogImportCard() {
         <Button type="button" variant="primary" isLoading={isPending} onClick={() => run(false)}>
           Import 15 Drafts
         </Button>
-        <Button type="button" variant="outline" isLoading={isPending} onClick={runSyncDrafts}>
-          Sync Enriched Copy &amp; Logos to Drafts
+        <Button type="button" variant="outline" isLoading={isPending} onClick={() => runSync(true)}>
+          Preview Draft Sync
+        </Button>
+        <Button type="button" variant="outline" isLoading={isPending} onClick={() => runSync(false)}>
+          Apply Sync to Drafts
         </Button>
       </div>
     </div>

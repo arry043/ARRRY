@@ -6,6 +6,11 @@ import { requireAdminAction } from '@/lib/server/admin-auth';
 import { collectionInputSchema } from '@/lib/resources/v2-validation';
 import { INITIAL_15_RESOURCE_CANDIDATES } from '@/lib/resources/initial-catalog';
 import { INITIAL_6_COLLECTIONS } from '@/lib/resources/initial-collections';
+import {
+  planDraftSyncItem,
+  type DraftSyncPlanItem,
+  type ExistingDraftRecord,
+} from '@/lib/resources/catalog-sync-helpers';
 import { AppError } from '@/lib/errors';
 
 export interface AdminCollectionSummary {
@@ -370,40 +375,110 @@ export async function duplicateCollectionAction(collectionId: string) {
   return copy;
 }
 
-export async function importInitialCollectionsAction(dryRun = true) {
+export interface CollectionImportSummary {
+  dryRun: boolean;
+  totalCandidates: number;
+  createdCount: number;
+  repairedCount: number;
+  skippedExistingCount: number;
+  membershipCount: number;
+  missingResourceSlugs: Array<{ collectionSlug: string; resourceSlug: string }>;
+  errors: Array<{ slug: string; message: string }>;
+}
+
+export async function importInitialCollectionsAction(
+  dryRun = true,
+): Promise<CollectionImportSummary> {
   const { supabase, user } = await requireAdminAction();
 
-  const [{ data: existingCols }, { data: resources }] = await Promise.all([
-    supabase.from('resource_collections').select('slug'),
+  const [
+    { data: existingCols, error: colsErr },
+    { data: resources, error: resErr },
+    { data: existingMemberships, error: memErr },
+  ] = await Promise.all([
+    supabase.from('resource_collections').select('id, slug, status'),
     supabase.from('resources').select('id, slug'),
+    supabase.from('collection_resources').select('collection_id, resource_id'),
   ]);
 
-  const existingSlugs = new Set((existingCols ?? []).map((c) => c.slug));
+  if (colsErr) throw new AppError('INTERNAL_ERROR', `Failed to read collections: ${colsErr.message}`, 500);
+  if (resErr) throw new AppError('INTERNAL_ERROR', `Failed to read resources: ${resErr.message}`, 500);
+  if (memErr) throw new AppError('INTERNAL_ERROR', `Failed to read collection memberships: ${memErr.message}`, 500);
+
+  const existingBySlug = new Map((existingCols ?? []).map((c) => [c.slug, c]));
   const resourceIdBySlug = new Map((resources ?? []).map((r) => [r.slug, r.id]));
+  const existingPairs = new Set(
+    (existingMemberships ?? []).map((m) => `${m.collection_id}::${m.resource_id}`),
+  );
 
   let createdCount = 0;
+  let repairedCount = 0;
   let skippedExistingCount = 0;
   let membershipCount = 0;
+  const missingResourceSlugs: Array<{ collectionSlug: string; resourceSlug: string }> = [];
   const errors: Array<{ slug: string; message: string }> = [];
 
   for (const col of INITIAL_6_COLLECTIONS) {
-    if (existingSlugs.has(col.slug)) {
-      skippedExistingCount++;
-      continue;
-    }
-
     const itemsToInsert = col.items
       .map((item) => {
         const resId = resourceIdBySlug.get(item.resourceSlug);
-        return resId
-          ? {
-              resource_id: resId,
-              sort_order: item.sortOrder,
-              editorial_note: item.editorialNote,
-            }
-          : null;
+        if (!resId) {
+          missingResourceSlugs.push({ collectionSlug: col.slug, resourceSlug: item.resourceSlug });
+          return null;
+        }
+        return {
+          resource_id: resId,
+          sort_order: item.sortOrder,
+          editorial_note: item.editorialNote,
+        };
       })
       .filter((x): x is NonNullable<typeof x> => x !== null);
+
+    const existingCol = existingBySlug.get(col.slug);
+    if (existingCol) {
+      if (existingCol.status !== 'draft') {
+        skippedExistingCount++;
+        continue;
+      }
+
+      const missingForCol = itemsToInsert.filter(
+        (item) => !existingPairs.has(`${existingCol.id}::${item.resource_id}`),
+      );
+
+      if (missingForCol.length === 0) {
+        skippedExistingCount++;
+        continue;
+      }
+
+      if (dryRun) {
+        repairedCount++;
+        membershipCount += missingForCol.length;
+        continue;
+      }
+
+      const { error: repErr } = await supabase.from('collection_resources').insert(
+        missingForCol.map((item) => ({
+          collection_id: existingCol.id,
+          ...item,
+        })),
+      );
+
+      if (repErr) {
+        errors.push({ slug: col.slug, message: `Membership repair failed: ${repErr.message}` });
+        continue;
+      }
+
+      repairedCount++;
+      membershipCount += missingForCol.length;
+      await supabase.from('admin_audit_logs').insert({
+        admin_user_id: user.id,
+        action: 'collection_memberships_repaired',
+        entity_type: 'resource_collection',
+        entity_id: existingCol.id,
+        metadata: { slug: col.slug, added_memberships: missingForCol.length },
+      });
+      continue;
+    }
 
     if (dryRun) {
       createdCount++;
@@ -430,17 +505,26 @@ export async function importInitialCollectionsAction(dryRun = true) {
       .single();
 
     if (insErr || !inserted) {
-      errors.push({ slug: col.slug, message: insErr?.message ?? 'Insert failed' });
+      errors.push({ slug: col.slug, message: insErr?.message ?? 'Collection insert failed' });
       continue;
     }
 
     if (itemsToInsert.length > 0) {
-      await supabase.from('collection_resources').insert(
+      const { error: itemInsErr } = await supabase.from('collection_resources').insert(
         itemsToInsert.map((item) => ({
           collection_id: inserted.id,
           ...item,
         })),
       );
+      if (itemInsErr) {
+        // Atomic rollback of newly created collection so partial failure never leaves orphan state
+        await supabase.from('resource_collections').delete().eq('id', inserted.id);
+        errors.push({
+          slug: col.slug,
+          message: `Membership insert failed (rolled back collection): ${itemInsErr.message}`,
+        });
+        continue;
+      }
       membershipCount += itemsToInsert.length;
     }
 
@@ -455,7 +539,7 @@ export async function importInitialCollectionsAction(dryRun = true) {
     createdCount++;
   }
 
-  if (!dryRun) {
+  if (!dryRun && (createdCount > 0 || repairedCount > 0)) {
     revalidatePath('/admin/collections');
     revalidatePath('/admin');
   }
@@ -464,81 +548,134 @@ export async function importInitialCollectionsAction(dryRun = true) {
     dryRun,
     totalCandidates: INITIAL_6_COLLECTIONS.length,
     createdCount,
+    repairedCount,
     skippedExistingCount,
     membershipCount,
+    missingResourceSlugs,
     errors,
   };
 }
 
-export async function syncInitialDraftCatalogAction() {
+export interface DraftSyncSummary {
+  dryRun: boolean;
+  totalDraftsEvaluated: number;
+  updatedCount: number;
+  unchangedCount: number;
+  conflictSkippedCount: number;
+  missingLogos: string[];
+  items: DraftSyncPlanItem[];
+  errors: Array<{ slug: string; message: string }>;
+}
+
+export async function syncInitialDraftCatalogAction(
+  dryRun = true,
+  overwriteConflicts: string[] = [],
+): Promise<DraftSyncSummary> {
   const { supabase, user } = await requireAdminAction();
 
-  const { data: existingDrafts, error: fetchErr } = await supabase
-    .from('resources')
-    .select('id, slug, status, logo_path')
-    .eq('status', 'draft');
+  const [{ data: existingDrafts, error: fetchErr }, { data: storageFiles, error: storageErr }] =
+    await Promise.all([
+      supabase
+        .from('resources')
+        .select(
+          'id, slug, status, created_at, updated_at, title, tagline, summary, review_body, personal_recommendation, experience_level, pricing_model, license_type, pricing_note, starting_price, pricing_currency, key_features, best_for, think_twice_if, pros, cons, alternatives, secondary_tags, faq, logo_path, seo_title, seo_description',
+        )
+        .eq('status', 'draft'),
+      supabase.storage.from('resource-drafts').list('logos', { limit: 100 }),
+    ]);
 
   if (fetchErr) {
     throw new AppError('INTERNAL_ERROR', fetchErr.message, 500);
   }
+  if (storageErr) {
+    throw new AppError('INTERNAL_ERROR', `Failed to verify logo storage: ${storageErr.message}`, 500);
+  }
 
-  const draftBySlug = new Map((existingDrafts ?? []).map((d) => [d.slug, d]));
-  let updatedCount = 0;
+  const availableLogos = new Set((storageFiles ?? []).map((f) => f.name));
+  const overwriteSet = new Set(overwriteConflicts);
+  const draftBySlug = new Map(
+    ((existingDrafts ?? []) as unknown as ExistingDraftRecord[]).map((d) => [d.slug, d]),
+  );
+
+  const items: DraftSyncPlanItem[] = [];
+  const missingLogos: string[] = [];
   const errors: Array<{ slug: string; message: string }> = [];
+  let updatedCount = 0;
+  let unchangedCount = 0;
+  let conflictSkippedCount = 0;
 
-  for (const item of INITIAL_15_RESOURCE_CANDIDATES) {
-    const existing = draftBySlug.get(item.slug);
+  for (const candidate of INITIAL_15_RESOURCE_CANDIDATES) {
+    const existing = draftBySlug.get(candidate.slug);
     if (!existing) continue;
 
-    const nextLogoPath = existing.logo_path || `logos/${item.slug}.png`;
-    const { error: updErr } = await supabase
+    const plan = planDraftSyncItem(existing, candidate, availableLogos, overwriteSet);
+    items.push(plan);
+    if (plan.logoWarning) missingLogos.push(candidate.slug);
+
+    if (plan.action === 'unchanged') {
+      unchangedCount++;
+      continue;
+    }
+
+    if (plan.action === 'conflict_skipped') {
+      conflictSkippedCount++;
+      continue;
+    }
+
+    if (dryRun) {
+      updatedCount++;
+      continue;
+    }
+
+    const { data: updatedRow, error: updErr } = await supabase
       .from('resources')
       .update({
-        title: item.title,
-        tagline: item.tagline,
-        summary: item.summary,
-        review_body: item.reviewBody,
-        personal_recommendation: item.personalRecommendation,
-        experience_level: item.experienceLevel,
-        pricing_model: item.pricingModel,
-        license_type: item.licenseType,
-        pricing_note: item.pricingNote,
-        starting_price: item.startingPrice,
-        pricing_currency: item.startingPrice !== null ? item.pricingCurrency : null,
-        key_features: [...item.keyFeatures],
-        best_for: [...item.bestFor],
-        think_twice_if: [...item.thinkTwiceIf],
-        pros: [...item.pros],
-        cons: [...item.cons],
-        alternatives: [...item.alternatives],
-        secondary_tags: [...item.secondaryTags],
-        faq: item.faq,
-        logo_path: nextLogoPath,
-        seo_title: item.seoTitle,
-        seo_description: item.seoDescription,
+        ...plan.updatePayload,
         last_reviewed_at: new Date().toISOString(),
         updated_by: user.id,
       })
       .eq('id', existing.id)
-      .eq('status', 'draft');
+      .eq('status', 'draft')
+      .eq('updated_at', existing.updated_at)
+      .select('id')
+      .maybeSingle();
 
     if (updErr) {
-      errors.push({ slug: item.slug, message: updErr.message });
+      errors.push({ slug: candidate.slug, message: updErr.message });
+    } else if (!updatedRow) {
+      errors.push({
+        slug: candidate.slug,
+        message: 'Concurrent modification detected (updated_at changed). Re-run preview.',
+      });
     } else {
       updatedCount++;
     }
   }
 
-  if (updatedCount > 0) {
+  if (!dryRun && updatedCount > 0) {
     await supabase.from('admin_audit_logs').insert({
       admin_user_id: user.id,
       action: 'resources_draft_catalog_synced',
       entity_type: 'resource',
-      metadata: { updated_count: updatedCount },
+      metadata: {
+        updated_count: updatedCount,
+        unchanged_count: unchangedCount,
+        conflict_skipped_count: conflictSkippedCount,
+        overwrite_conflicts: overwriteConflicts,
+      },
     });
     revalidatePath('/admin/resources');
     revalidatePath('/admin');
   }
 
-  return { updatedCount, errors };
+  return {
+    dryRun,
+    totalDraftsEvaluated: items.length,
+    updatedCount,
+    unchangedCount,
+    conflictSkippedCount,
+    missingLogos,
+    items,
+    errors,
+  };
 }
