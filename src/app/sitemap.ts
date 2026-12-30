@@ -113,6 +113,66 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
               priority: 0.8,
             });
           }
+
+          const [colsRes, colItemsRes, offersRes] = await Promise.race([
+            Promise.all([
+              supabase
+                .from('public_resource_collections')
+                .select('id, slug, updated_at, published_at')
+                .limit(200),
+              supabase
+                .from('public_collection_resources')
+                .select('collection_id'),
+              supabase
+                .from('public_resource_offers')
+                .select('slug, updated_at')
+                .limit(500),
+            ]),
+            timeoutPromise,
+          ]);
+
+          const nonEmptyCollectionIds = new Set(
+            (colItemsRes.data ?? [])
+              .map((item) => item.collection_id)
+              .filter((id): id is string => Boolean(id)),
+          );
+          const eligibleCollections = (colsRes.data ?? []).filter(
+            (c) => c.id && c.slug && nonEmptyCollectionIds.has(c.id),
+          );
+
+          if (eligibleCollections.length > 0) {
+            resourceEntries.push({
+              url: new URL('/resources/collections', baseUrl).toString(),
+              changeFrequency: 'weekly',
+              priority: 0.75,
+            });
+            for (const c of eligibleCollections) {
+              const modDate = c.updated_at || c.published_at;
+              resourceEntries.push({
+                url: new URL(`/resources/collections/${c.slug}`, baseUrl).toString(),
+                ...(modDate ? { lastModified: new Date(modDate) } : {}),
+                changeFrequency: 'weekly',
+                priority: 0.75,
+              });
+            }
+          }
+
+          const eligibleOffers = (offersRes.data ?? []).filter((o) => Boolean(o.slug));
+          if (eligibleOffers.length > 0) {
+            resourceEntries.push({
+              url: new URL('/resources/offers', baseUrl).toString(),
+              changeFrequency: 'daily',
+              priority: 0.75,
+            });
+            for (const o of eligibleOffers) {
+              resourceEntries.push({
+                url: new URL(`/resources/offers/${o.slug}`, baseUrl).toString(),
+                ...(o.updated_at ? { lastModified: new Date(o.updated_at) } : {}),
+                changeFrequency: 'daily',
+                priority: 0.7,
+              });
+            }
+          }
         }
       }
     } catch (err) {
