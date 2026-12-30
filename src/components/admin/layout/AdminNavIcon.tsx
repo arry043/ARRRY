@@ -1,10 +1,12 @@
 import {
   Boxes,
+  CalendarClock,
   ChartNoAxesCombined,
   FolderTree,
   Handshake,
   HeartPulse,
   History,
+  Inbox,
   Landmark,
   Layers3,
   LayoutDashboard,
@@ -17,6 +19,8 @@ import type { AdminNavIconName } from '@/config/admin-navigation';
 
 const ICON_MAP = {
   LayoutDashboard,
+  Inbox,
+  CalendarClock,
   Boxes,
   FolderTree,
   Layers3,

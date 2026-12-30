@@ -11,10 +11,12 @@ const SIDEBAR_STORAGE_KEY = 'arrry_admin_sidebar_collapsed';
 export function AdminShell({
   ownerEmail,
   ownerInitials,
+  unreadQueriesCount = 0,
   children,
 }: {
   ownerEmail: string | null;
   ownerInitials: string;
+  unreadQueriesCount?: number;
   children: ReactNode;
 }) {
   const [collapsed, setCollapsed] = useState(false);
@@ -47,8 +49,16 @@ export function AdminShell({
   return (
     <ToastProvider>
       <div className="flex min-h-dvh bg-[var(--color-soft-white)] text-[var(--color-charcoal)]">
-        <AdminSidebar collapsed={collapsed} onToggleCollapse={toggleCollapse} />
-        <AdminMobileDrawer open={mobileOpen} onClose={closeMobile} />
+        <AdminSidebar
+          collapsed={collapsed}
+          onToggleCollapse={toggleCollapse}
+          unreadQueriesCount={unreadQueriesCount}
+        />
+        <AdminMobileDrawer
+          open={mobileOpen}
+          onClose={closeMobile}
+          unreadQueriesCount={unreadQueriesCount}
+        />
 
         <div className="flex min-w-0 flex-1 flex-col">
           <AdminTopbar
