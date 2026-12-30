@@ -13,8 +13,8 @@ describe('SEO integration (robots, sitemap, metadata)', () => {
     expect(config.sitemap).toMatch(/\/sitemap\.xml$/);
   });
 
-  it('sitemap() contains unique URLs for all services and excludes drafts', () => {
-    const entries = sitemap();
+  it('sitemap() contains unique URLs for all services and excludes drafts', async () => {
+    const entries = await sitemap();
     const urls = entries.map((e) => e.url);
     expect(new Set(urls).size).toBe(urls.length);
 

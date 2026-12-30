@@ -42,7 +42,7 @@ export function AdminOwnerMenu({
               </span>
               <Badge variant="success" className="gap-1 px-2 py-0 text-[10px]">
                 <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
-                AAL2
+                Owner authorized
               </Badge>
             </div>
             {email && (

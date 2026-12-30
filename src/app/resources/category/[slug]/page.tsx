@@ -1,8 +1,14 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ChevronRight } from 'lucide-react';
-import { createPageMetadata } from '@/lib/metadata';
 import { getPublicDirectoryData } from '@/lib/resources/public-queries';
+import { buildDirectoryMetadata } from '@/lib/resources/seo';
+import {
+  createBreadcrumbListJsonLd,
+  createCollectionPageJsonLd,
+  createItemListJsonLd,
+  serializeJsonLd,
+} from '@/lib/structured-data';
 import { Container } from '@/components/layout/Container';
 import { Section } from '@/components/layout/Section';
 import { Badge } from '@/components/ui/Badge';
@@ -13,23 +19,41 @@ export const dynamic = 'force-dynamic';
 
 export async function generateMetadata({
   params,
+  searchParams,
 }: {
   params: Promise<{ slug: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const { slug } = await params;
+  const sp = await searchParams;
+  const str = (k: string) => (typeof sp[k] === 'string' ? sp[k] : undefined);
+  const page = Math.max(1, Number(str('page')) || 1);
+  const hasFilters = Boolean(
+    str('q')?.trim() ||
+      (str('pricing') && str('pricing') !== 'all') ||
+      (str('experience') && str('experience') !== 'all') ||
+      str('opensource') === 'true' ||
+      (str('sort') && str('sort') !== 'recommended'),
+  );
+
   const result = await getPublicDirectoryData({ categorySlug: slug });
   if (result.status !== 'ok' || !result.activeCategory) {
-    return createPageMetadata({
+    return buildDirectoryMetadata({
+      basePath: `/resources/category/${slug}`,
       title: 'Resources Category',
-      path: `/resources/category/${slug}`,
-    });
+      description: 'Curated developer tools and platform recommendations by ARRRY.',
+      noIndex: true,
+    } as Parameters<typeof buildDirectoryMetadata>[0]);
   }
-  return createPageMetadata({
-    title: `${result.activeCategory.name} Resources`,
+  return buildDirectoryMetadata({
+    basePath: `/resources/category/${result.activeCategory.slug}`,
+    title: `${result.activeCategory.name} Tools & Resources`,
     description:
       result.activeCategory.description ||
       `Curated ${result.activeCategory.name} tools and recommendations by ARRRY.`,
-    path: `/resources/category/${result.activeCategory.slug}`,
+    page,
+    hasFilters,
+    ogQuery: `category=${encodeURIComponent(result.activeCategory.slug)}`,
   });
 }
 
@@ -59,8 +83,49 @@ export default async function ResourceCategoryPage({
     notFound();
   }
 
+  const jsonLd =
+    result.status === 'ok' && result.activeCategory
+      ? [
+          createCollectionPageJsonLd({
+            name: `${result.activeCategory.name} Tools & Resources`,
+            description:
+              result.activeCategory.description ||
+              `Curated ${result.activeCategory.name} tools and recommendations by ARRRY.`,
+            path:
+              page > 1
+                ? `/resources/category/${result.activeCategory.slug}?page=${page}`
+                : `/resources/category/${result.activeCategory.slug}`,
+          }),
+          createBreadcrumbListJsonLd([
+            { name: 'Home', path: '/' },
+            { name: 'Resources', path: '/resources' },
+            {
+              name: result.activeCategory.name,
+              path: `/resources/category/${result.activeCategory.slug}`,
+            },
+          ]),
+          ...(result.items.length > 0
+            ? [
+                createItemListJsonLd(
+                  result.items.map((r) => ({
+                    name: r.title,
+                    path: `/resources/${r.slug}`,
+                    description: r.tagline || r.summary,
+                  })),
+                ),
+              ]
+            : []),
+        ]
+      : null;
+
   return (
     <main className="bg-white text-[var(--color-charcoal)]">
+      {jsonLd && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
+        />
+      )}
       <Section
         surface="white"
         spacing="md"

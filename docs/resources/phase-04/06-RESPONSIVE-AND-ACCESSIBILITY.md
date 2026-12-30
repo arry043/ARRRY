@@ -16,9 +16,9 @@ All 9 viewports passed `document.documentElement.scrollWidth <= window.innerWidt
 
 ## 3. Sanitized Screenshot Index (`docs/resources/phase-04/screenshots/`)
 
-- [dashboard-empty-desktop.png](file:///Users/arry03/Desktop/ARRRY/ARRRY/docs/resources/phase-04/screenshots/dashboard-empty-desktop.png)
-- [dashboard-populated-desktop.png](file:///Users/arry03/Desktop/ARRRY/ARRRY/docs/resources/phase-04/screenshots/dashboard-populated-desktop.png)
-- [dashboard-collapsed-sidebar.png](file:///Users/arry03/Desktop/ARRRY/ARRRY/docs/resources/phase-04/screenshots/dashboard-collapsed-sidebar.png)
-- [dashboard-tablet.png](file:///Users/arry03/Desktop/ARRRY/ARRRY/docs/resources/phase-04/screenshots/dashboard-tablet.png)
-- [dashboard-mobile.png](file:///Users/arry03/Desktop/ARRRY/ARRRY/docs/resources/phase-04/screenshots/dashboard-mobile.png)
-- [dashboard-mobile-drawer.png](file:///Users/arry03/Desktop/ARRRY/ARRRY/docs/resources/phase-04/screenshots/dashboard-mobile-drawer.png)
+- [dashboard-empty-desktop.png](docs/resources/phase-04/screenshots/dashboard-empty-desktop.png)
+- [dashboard-populated-desktop.png](docs/resources/phase-04/screenshots/dashboard-populated-desktop.png)
+- [dashboard-collapsed-sidebar.png](docs/resources/phase-04/screenshots/dashboard-collapsed-sidebar.png)
+- [dashboard-tablet.png](docs/resources/phase-04/screenshots/dashboard-tablet.png)
+- [dashboard-mobile.png](docs/resources/phase-04/screenshots/dashboard-mobile.png)
+- [dashboard-mobile-drawer.png](docs/resources/phase-04/screenshots/dashboard-mobile-drawer.png)

@@ -1,0 +1,21 @@
+# 02 — Distributed PostgreSQL Rate Limiting
+
+- **Migration:** `supabase/migrations/20261230001100_distributed_auth_rate_limits.sql`
+- **Database Objects:**
+  - `private.auth_rate_limit_config` (stores SHA-256 hash of `AUTH_RATE_LIMIT_SECRET`; zero `anon`/`authenticated` grants).
+  - `private.auth_rate_limits` (`(namespace, key_hash)` primary key + `expires_at` index; zero `anon`/`authenticated` grants).
+  - `private.set_auth_rate_limit_secret(p_secret text)` (`postgres`/service-only).
+  - `public.check_auth_rate_limit(p_namespace, p_key_hash, p_record_hit, p_server_secret)` (`SECURITY DEFINER`, `SET search_path = ''`, verifies `p_server_secret` SHA-256 hash, enforces server-controlled windows/limits, executes atomic `INSERT ... ON CONFLICT DO UPDATE`, and performs bounded expired-row cleanup without touching unexpired rows).
+- **Enforced Limits:**
+  - `otp_cooldown`: 1 request / 60s per email
+  - `otp_email`: 3 requests / 900s (15m) per email
+  - `otp_ip`: 10 requests / 900s (15m) per network IP
+  - `otp_verify_fail`: 5 failed attempts / 600s (10m) per email flow
+- **Server Integration (`src/lib/server/admin-rate-limit.ts`):**
+  - Uses `createPublicSupabaseClient()` (publishable key only — no `service_role` client).
+  - Keys are HMAC-SHA256 hashed with `AUTH_RATE_LIMIT_SECRET`.
+  - `2500ms` RPC timeout with safe fallback to in-memory sliding window if PostgreSQL is unreachable.
+- **Verification (`supabase/tests/distributed-rate-limit-test.mjs`):**
+  - Wrong secret, unsupported namespace, and direct table access denied.
+  - 10 simultaneous cross-instance `otp_email` hits → strictly 3 allowed, 7 denied.
+  - Local DB latency: `samples=23`, `p50=2.6ms`–`11.0ms`, `p95=35.7ms`–`47.1ms`.

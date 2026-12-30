@@ -14,8 +14,6 @@ export default async function AdminVerifyEmailPage() {
   const evaluation = await getAdminAuthState();
   if (
     evaluation.state === 'AUTHENTICATED_OWNER' ||
-    evaluation.state === 'MFA_ENROLLMENT_REQUIRED' ||
-    evaluation.state === 'MFA_CHALLENGE_REQUIRED' ||
     evaluation.state === 'DISABLED' ||
     evaluation.state === 'AUTH_SERVICE_UNAVAILABLE'
   ) {

@@ -58,7 +58,7 @@ describe('Production SEO & environment URL resolution (Phase 13.2)', () => {
     const { default: prodSitemap } = await import('@/app/sitemap');
     const { default: prodRobots } = await import('@/app/robots');
 
-    const entries = prodSitemap();
+    const entries = await prodSitemap();
     expect(entries.length).toBeGreaterThan(10);
     expect(entries.every((e) => e.url.startsWith('https://arrry.in'))).toBe(
       true,

@@ -1,5 +1,4 @@
 import { execSync, spawn } from 'node:child_process';
-import { createHmac } from 'node:crypto';
 import { existsSync, mkdirSync } from 'node:fs';
 import { deflateSync } from 'node:zlib';
 import { chromium } from 'playwright';
@@ -23,37 +22,6 @@ function getLocalEnv() {
     }
   }
   return env;
-}
-
-function base32ToBuffer(base32) {
-  const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
-  const cleaned = base32.toUpperCase().replace(/=+$/, '').replace(/\s+/g, '');
-  let bits = '';
-  for (const char of cleaned) {
-    const val = alphabet.indexOf(char);
-    if (val === -1) throw new Error(`Invalid base32 char: ${char}`);
-    bits += val.toString(2).padStart(5, '0');
-  }
-  const bytes = [];
-  for (let i = 0; i + 8 <= bits.length; i += 8) {
-    bytes.push(Number.parseInt(bits.slice(i, i + 8), 2));
-  }
-  return Buffer.from(bytes);
-}
-
-function generateTotp(secret, timeMs = Date.now()) {
-  const key = base32ToBuffer(secret);
-  const counter = Math.floor(timeMs / 1000 / 30);
-  const buf = Buffer.alloc(8);
-  buf.writeBigUInt64BE(BigInt(counter));
-  const hmac = createHmac('sha1', key).update(buf).digest();
-  const offset = hmac[hmac.length - 1] & 0x0f;
-  const code =
-    ((hmac[offset] & 0x7f) << 24) |
-    ((hmac[offset + 1] & 0xff) << 16) |
-    ((hmac[offset + 2] & 0xff) << 8) |
-    (hmac[offset + 3] & 0xff);
-  return String(code % 1_000_000).padStart(6, '0');
 }
 
 function crc32(buf) {
@@ -231,7 +199,7 @@ async function main() {
       id: ownerId,
       role: 'owner',
       is_active: true,
-      mfa_bootstrap_enabled: true,
+      mfa_bootstrap_enabled: false,
     });
     assert(!adminInsertErr, `Failed to register disposable admin_users row: ${adminInsertErr?.message}`);
     await fetch(`${mailpitUrl}/api/v1/messages`, { method: 'DELETE' });
@@ -240,7 +208,7 @@ async function main() {
     const adminCtx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
     const adminPage = await adminCtx.newPage();
 
-    // 1. Auth login + Mailpit OTP + TOTP MFA
+    // 1. Auth login + Mailpit OTP -> /admin directly
     await adminPage.goto(`${baseUrl}/admin`);
     await adminPage.waitForURL('**/admin/login');
     await adminPage.getByLabel(/Email address/i).fill(ownerEmail);
@@ -249,15 +217,9 @@ async function main() {
     const otp1 = await fetchLatestOtpFromMailpit(mailpitUrl, ownerEmail);
     await adminPage.getByLabel(/Verification code/i).fill(otp1);
     await adminPage.getByRole('button', { name: /Verify email/i }).click();
-    await adminPage.waitForURL('**/admin/mfa/setup');
-    await adminPage.getByRole('button', { name: /Reveal manual setup key/i }).click();
-    const secretText = (await adminPage.locator('code').first().textContent())?.trim() ?? '';
-    assert(secretText.length >= 16, 'TOTP setup secret missing');
-    await adminPage.getByLabel(/Authenticator code/i).fill(generateTotp(secretText));
-    await adminPage.getByRole('button', { name: /Verify and continue/i }).click();
     await adminPage.waitForURL(`${baseUrl}/admin`);
     await adminPage.getByRole('heading', { name: 'Overview', exact: true }).waitFor();
-    console.log('PASS: Owner authenticated with AAL2 MFA');
+    console.log('PASS: Owner authenticated with Email OTP');
 
     // 2. Phase-05: Category creation
     await adminPage.goto(`${baseUrl}/admin/categories`);

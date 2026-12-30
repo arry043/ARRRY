@@ -1,5 +1,4 @@
 import { execSync } from 'node:child_process';
-import { createHmac } from 'node:crypto';
 import { createClient } from '@supabase/supabase-js';
 
 function getLocalEnv() {
@@ -17,37 +16,6 @@ function getLocalEnv() {
     }
   }
   return env;
-}
-
-function base32ToBuffer(base32) {
-  const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
-  const cleaned = base32.toUpperCase().replace(/=+$/, '').replace(/\s+/g, '');
-  let bits = '';
-  for (const char of cleaned) {
-    const val = alphabet.indexOf(char);
-    if (val === -1) throw new Error(`Invalid base32 char: ${char}`);
-    bits += val.toString(2).padStart(5, '0');
-  }
-  const bytes = [];
-  for (let i = 0; i + 8 <= bits.length; i += 8) {
-    bytes.push(Number.parseInt(bits.slice(i, i + 8), 2));
-  }
-  return Buffer.from(bytes);
-}
-
-function generateTotp(secret, timeMs = Date.now()) {
-  const key = base32ToBuffer(secret);
-  const counter = Math.floor(timeMs / 1000 / 30);
-  const buf = Buffer.alloc(8);
-  buf.writeBigUInt64BE(BigInt(counter));
-  const hmac = createHmac('sha1', key).update(buf).digest();
-  const offset = hmac[hmac.length - 1] & 0x0f;
-  const code =
-    ((hmac[offset] & 0x7f) << 24) |
-    ((hmac[offset + 1] & 0xff) << 16) |
-    ((hmac[offset + 2] & 0xff) << 8) |
-    (hmac[offset + 3] & 0xff);
-  return String(code % 1_000_000).padStart(6, '0');
 }
 
 function assert(cond, msg) {
@@ -118,7 +86,7 @@ async function main() {
       id: ownerId,
       role: 'owner',
       is_active: true,
-      mfa_bootstrap_enabled: true,
+      mfa_bootstrap_enabled: false,
     });
     assert(!insertAdminErr, `Failed to insert disposable admin_users: ${insertAdminErr?.message}`);
 
@@ -173,61 +141,17 @@ async function main() {
     });
     assert(!verifyErr && verifyData.session, `Real OTP verify failed: ${verifyErr?.message}`);
 
-    // Confirm AAL1
-    const { data: aal1 } = await ownerClient.auth.mfa.getAuthenticatorAssuranceLevel();
-    assert(aal1?.currentLevel === 'aal1', `Expected aal1, got ${aal1?.currentLevel}`);
-
-    // Confirm AAL1 cannot read private analytics/audit logs or write storage
-    const { data: aal1Logs } = await ownerClient.from('admin_audit_logs').select('id');
-    assert((aal1Logs ?? []).length === 0, 'AAL1 should not read admin_audit_logs');
-
-    const pngBytes = Buffer.from(
-      'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=',
-      'base64',
-    );
-    const { error: aal1UploadErr } = await ownerClient.storage
-      .from('resource-drafts')
-      .upload(`test/${ts}-aal1.png`, pngBytes, { contentType: 'image/png' });
-    assert(Boolean(aal1UploadErr), 'AAL1 owner should be denied storage upload');
-    console.log('PASS: Test A (Email OTP via Mailpit -> AAL1 verified, private data & storage denied)');
-
-    // Enroll TOTP
-    const { data: enrolled, error: enrollErr } = await ownerClient.auth.mfa.enroll({
-      factorType: 'totp',
-      friendlyName: 'Test Owner TOTP',
-    });
-    assert(!enrollErr && enrolled?.type === 'totp', `MFA enroll failed: ${enrollErr?.message}`);
-    const totpSecret = enrolled.totp.secret;
-
-    const { data: ch1 } = await ownerClient.auth.mfa.challenge({ factorId: enrolled.id });
-    // Incorrect TOTP fails
-    const { error: badTotpErr } = await ownerClient.auth.mfa.verify({
-      factorId: enrolled.id,
-      challengeId: ch1.id,
-      code: '000000',
-    });
-    assert(Boolean(badTotpErr), 'Incorrect TOTP should fail');
-
-    // Valid TOTP succeeds
-    const { data: ch2 } = await ownerClient.auth.mfa.challenge({ factorId: enrolled.id });
-    const validTotp1 = generateTotp(totpSecret);
-    const { error: mfaVerifyErr } = await ownerClient.auth.mfa.verify({
-      factorId: enrolled.id,
-      challengeId: ch2.id,
-      code: validTotp1,
-    });
-    assert(!mfaVerifyErr, `Real TOTP verify failed: ${mfaVerifyErr?.message}`);
-
-    const { data: aal2 } = await ownerClient.auth.mfa.getAuthenticatorAssuranceLevel();
-    assert(aal2?.currentLevel === 'aal2', `Expected aal2, got ${aal2?.currentLevel}`);
-
-    const { error: bootErr } = await ownerClient.rpc('complete_owner_mfa_bootstrap');
-    assert(!bootErr, `complete_owner_mfa_bootstrap failed: ${bootErr?.message}`);
-    console.log('PASS: Test A (TOTP enrollment + real verification -> AAL2 + bootstrap closed)');
+    const { error: loginErr } = await ownerClient.rpc('record_owner_login');
+    assert(!loginErr, `record_owner_login failed for OTP owner: ${loginErr?.message}`);
+    console.log('PASS: Test A (Email OTP via Mailpit -> verified owner session + record_owner_login)');
 
     // =========================================================================
     // REAL STORAGE API VERIFICATION (Section 05.B)
     // =========================================================================
+    const pngBytes = Buffer.from(
+      'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=',
+      'base64',
+    );
     const draftPath = `test/${ts}-draft.png`;
     const publicPath = `test/${ts}-public.png`;
 
@@ -237,7 +161,7 @@ async function main() {
       .upload(`test/${ts}-anon.png`, pngBytes, { contentType: 'image/png' });
     assert(Boolean(anonUpErr), 'Anon upload should be denied');
 
-    // AAL2 owner upload permitted to resource-drafts and resource-assets
+    // Email OTP owner upload permitted to resource-drafts and resource-assets
     const { error: draftUpErr } = await ownerClient.storage
       .from('resource-drafts')
       .upload(draftPath, pngBytes, { contentType: 'image/png' });
@@ -303,21 +227,15 @@ async function main() {
     });
     assert(!retOtpErr, `Returning owner OTP request failed: ${retOtpErr?.message}`);
     const { otp: secondOtp } = await fetchLatestOtpFromMailpit(mailpitUrl, ownerEmail);
-    await returningClient.auth.verifyOtp({
+    const { data: retData, error: retVerifyErr } = await returningClient.auth.verifyOtp({
       email: ownerEmail,
       token: secondOtp,
       type: 'email',
     });
-    const { data: factors } = await returningClient.auth.mfa.listFactors();
-    assert((factors?.totp ?? []).filter((f) => f.status === 'verified').length === 1, 'Expected 1 verified factor');
-    const { data: chRet } = await returningClient.auth.mfa.challenge({ factorId: enrolled.id });
-    const { error: retVerifyErr } = await returningClient.auth.mfa.verify({
-      factorId: enrolled.id,
-      challengeId: chRet.id,
-      code: generateTotp(totpSecret),
-    });
-    assert(!retVerifyErr, `Returning owner TOTP verify failed: ${retVerifyErr?.message}`);
-    console.log('PASS: Test B (Returning owner OTP + existing TOTP challenge -> AAL2)');
+    assert(!retVerifyErr && retData.session, `Returning owner OTP verify failed: ${retVerifyErr?.message}`);
+    const { error: retLoginErr } = await returningClient.rpc('record_owner_login');
+    assert(!retLoginErr, `Returning owner record_owner_login failed: ${retLoginErr?.message}`);
+    console.log('PASS: Test B (Returning owner Email OTP -> /admin authorized without MFA)');
 
     // =========================================================================
     // TEST C: NON-OWNER

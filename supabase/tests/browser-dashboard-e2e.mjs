@@ -1,5 +1,4 @@
 import { execSync, spawn } from 'node:child_process';
-import { createHmac } from 'node:crypto';
 import { existsSync, mkdirSync } from 'node:fs';
 import { chromium } from 'playwright';
 import AxeBuilder from '@axe-core/playwright';
@@ -22,37 +21,6 @@ function getLocalEnv() {
     }
   }
   return env;
-}
-
-function base32ToBuffer(base32) {
-  const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
-  const cleaned = base32.toUpperCase().replace(/=+$/, '').replace(/\s+/g, '');
-  let bits = '';
-  for (const char of cleaned) {
-    const val = alphabet.indexOf(char);
-    if (val === -1) throw new Error(`Invalid base32 char: ${char}`);
-    bits += val.toString(2).padStart(5, '0');
-  }
-  const bytes = [];
-  for (let i = 0; i + 8 <= bits.length; i += 8) {
-    bytes.push(Number.parseInt(bits.slice(i, i + 8), 2));
-  }
-  return Buffer.from(bytes);
-}
-
-function generateTotp(secret, timeMs = Date.now()) {
-  const key = base32ToBuffer(secret);
-  const counter = Math.floor(timeMs / 1000 / 30);
-  const buf = Buffer.alloc(8);
-  buf.writeBigUInt64BE(BigInt(counter));
-  const hmac = createHmac('sha1', key).update(buf).digest();
-  const offset = hmac[hmac.length - 1] & 0x0f;
-  const code =
-    ((hmac[offset] & 0x7f) << 24) |
-    ((hmac[offset + 1] & 0xff) << 16) |
-    ((hmac[offset + 2] & 0xff) << 8) |
-    (hmac[offset + 3] & 0xff);
-  return String(code % 1_000_000).padStart(6, '0');
 }
 
 function assert(cond, msg) {
@@ -142,7 +110,7 @@ async function main() {
       id: ownerId,
       role: 'owner',
       is_active: true,
-      mfa_bootstrap_enabled: true,
+      mfa_bootstrap_enabled: false,
     });
 
     await fetch(`${mailpitUrl}/api/v1/messages`, { method: 'DELETE' });
@@ -166,29 +134,16 @@ async function main() {
     await page.getByRole('button', { name: /Send verification code/i }).click();
     await page.waitForURL('**/admin/verify-email');
 
-    // 3. Retrieve real OTP from Mailpit and submit
+    // 3. Retrieve real OTP from Mailpit and submit -> redirects directly to /admin
     const otp1 = await fetchLatestOtpFromMailpit(mailpitUrl, ownerEmail);
     await page.getByLabel(/Verification code/i).fill(otp1);
     await page.getByRole('button', { name: /Verify email/i }).click();
-    await page.waitForURL('**/admin/mfa/setup');
-
-    // 4. Verify AAL1 cannot access /admin directly
-    await page.goto(`${baseUrl}/admin`);
-    await page.waitForURL('**/admin/mfa/setup');
-    console.log('PASS: AAL1 owner blocked from /admin dashboard');
-
-    // 5. Complete real TOTP enrollment via UI
-    const setupText = await page.locator('main').innerText();
-    if (!setupText.includes('Reveal manual setup key')) {
-      console.log('MFA SETUP PAGE TEXT:', setupText);
-    }
-    await page.getByRole('button', { name: /Reveal manual setup key/i }).click();
-    const secretText = (await page.locator('code').first().textContent())?.trim() ?? '';
-    assert(secretText.length >= 16, 'Manual TOTP secret missing');
-    const totp1 = generateTotp(secretText);
-    await page.getByLabel(/Authenticator code/i).fill(totp1);
-    await page.getByRole('button', { name: /Verify and continue/i }).click();
     await page.waitForURL(`${baseUrl}/admin`);
+
+    // 4. Verify obsolete MFA URLs redirect authorized owner to /admin
+    await page.goto(`${baseUrl}/admin/mfa/setup`);
+    await page.waitForURL(`${baseUrl}/admin`);
+    console.log('PASS: Email OTP verified directly to /admin and obsolete MFA URL redirected');
 
     // 6. Verify empty dashboard overview + capture screenshot
     await page.getByRole('heading', { name: 'Overview', exact: true }).waitFor();
@@ -360,11 +315,8 @@ async function main() {
       const otp2 = await fetchLatestOtpFromMailpit(mailpitUrl, ownerEmail);
       await page.getByLabel(/Verification code/i).fill(otp2);
       await page.getByRole('button', { name: /Verify email/i }).click();
-      await page.waitForURL('**/admin/mfa/verify');
-      await page.getByLabel(/Authenticator code/i).fill(generateTotp(secretText));
-      await page.getByRole('button', { name: /Verify and continue/i }).click();
       await page.waitForURL(`${baseUrl2}/admin`);
-      console.log('PASS: Returning owner MFA challenge -> /admin verified');
+      console.log('PASS: Returning owner Email OTP -> /admin verified');
     } finally {
       serverProc2.kill('SIGTERM');
     }

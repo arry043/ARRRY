@@ -393,6 +393,42 @@ export type Database = {
           },
         ]
       }
+      resource_slug_history: {
+        Row: {
+          created_at: string
+          id: string
+          old_slug: string
+          resource_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          old_slug: string
+          resource_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          old_slug?: string
+          resource_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "resource_slug_history_resource_id_fkey"
+            columns: ["resource_id"]
+            isOneToOne: false
+            referencedRelation: "public_resources"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "resource_slug_history_resource_id_fkey"
+            columns: ["resource_id"]
+            isOneToOne: false
+            referencedRelation: "resources"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       resource_views: {
         Row: {
           campaign: string | null
@@ -734,6 +770,18 @@ export type Database = {
       }
     }
     Functions: {
+      check_auth_rate_limit: {
+        Args: {
+          p_key_hash: string
+          p_namespace: string
+          p_record_hit: boolean
+          p_server_secret: string
+        }
+        Returns: {
+          allowed: boolean
+          retry_after_seconds: number
+        }[]
+      }
       complete_owner_mfa_bootstrap: { Args: never; Returns: undefined }
       record_owner_login: { Args: never; Returns: undefined }
       record_resource_click: {

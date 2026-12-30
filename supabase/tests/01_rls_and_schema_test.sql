@@ -85,9 +85,9 @@ BEGIN
     NULL;
   END;
 
-  -- 2. Non-owner authenticated cannot write to resources
+  -- 2. Non-owner authenticated cannot write to resources (even with otp amr)
   SET LOCAL ROLE authenticated;
-  PERFORM set_config('request.jwt.claims', json_build_object('sub', v_other_id, 'role', 'authenticated', 'aal', 'aal2')::text, true);
+  PERFORM set_config('request.jwt.claims', json_build_object('sub', v_other_id, 'role', 'authenticated', 'amr', json_build_array(json_build_object('method', 'otp', 'timestamp', 1735530000)))::text, true);
   BEGIN
     INSERT INTO public.resource_categories (name, slug) VALUES ('Hack', 'hack-cat');
     RAISE EXCEPTION 'Non-owner was able to insert category';
@@ -95,30 +95,30 @@ BEGIN
     NULL;
   END;
 
-  -- 3. Owner with AAL1 (no MFA) cannot mutate privileged tables OR read private analytics/audit logs
-  PERFORM set_config('request.jwt.claims', json_build_object('sub', v_owner_id, 'role', 'authenticated', 'aal', 'aal1')::text, true);
+  -- 3. Owner with non-OTP sign-in method (password) cannot mutate privileged tables OR read private analytics/audit logs
+  PERFORM set_config('request.jwt.claims', json_build_object('sub', v_owner_id, 'role', 'authenticated', 'amr', json_build_array(json_build_object('method', 'password', 'timestamp', 1735530000)))::text, true);
   BEGIN
-    INSERT INTO public.resource_categories (name, slug) VALUES ('NoMFA', 'no-mfa-cat');
-    RAISE EXCEPTION 'Owner without AAL2 MFA was able to insert category';
+    INSERT INTO public.resource_categories (name, slug) VALUES ('NoOtp', 'no-otp-cat');
+    RAISE EXCEPTION 'Owner without Email OTP amr was able to insert category';
   EXCEPTION WHEN insufficient_privilege THEN
     NULL;
   END;
 
   SELECT count(*) INTO v_count FROM public.resource_views;
   IF v_count <> 0 THEN
-    RAISE EXCEPTION 'Owner AAL1 should not read resource_views';
+    RAISE EXCEPTION 'Owner without Email OTP amr should not read resource_views';
   END IF;
   SELECT count(*) INTO v_count FROM public.resource_clicks;
   IF v_count <> 0 THEN
-    RAISE EXCEPTION 'Owner AAL1 should not read resource_clicks';
+    RAISE EXCEPTION 'Owner without Email OTP amr should not read resource_clicks';
   END IF;
   SELECT count(*) INTO v_count FROM public.admin_audit_logs;
   IF v_count <> 0 THEN
-    RAISE EXCEPTION 'Owner AAL1 should not read admin_audit_logs';
+    RAISE EXCEPTION 'Owner without Email OTP amr should not read admin_audit_logs';
   END IF;
 
-  -- 4. Owner with AAL2 CAN manage categories, resources, programmes, links
-  PERFORM set_config('request.jwt.claims', json_build_object('sub', v_owner_id, 'role', 'authenticated', 'aal', 'aal2')::text, true);
+  -- 4. Owner with Email OTP amr CAN manage categories, resources, programmes, links
+  PERFORM set_config('request.jwt.claims', json_build_object('sub', v_owner_id, 'role', 'authenticated', 'amr', json_build_array(json_build_object('method', 'otp', 'timestamp', 1735530000)))::text, true);
 
   SELECT count(*) INTO v_count FROM public.admin_users WHERE id = v_owner_id;
   IF v_count <> 1 THEN
@@ -301,14 +301,14 @@ BEGIN
   RESET ROLE;
   UPDATE public.admin_users SET is_active = false WHERE id = v_owner_id;
   SET LOCAL ROLE authenticated;
-  PERFORM set_config('request.jwt.claims', json_build_object('sub', v_owner_id, 'role', 'authenticated', 'aal', 'aal2')::text, true);
+  PERFORM set_config('request.jwt.claims', json_build_object('sub', v_owner_id, 'role', 'authenticated', 'amr', json_build_array(json_build_object('method', 'otp', 'timestamp', 1735530000)))::text, true);
   BEGIN
     INSERT INTO public.resource_categories (name, slug) VALUES ('Inactive Owner', 'inactive-owner-cat');
     RAISE EXCEPTION 'Inactive owner was able to insert category';
   EXCEPTION WHEN insufficient_privilege THEN NULL;
   END;
 
-  RAISE NOTICE 'ALL PHASE-02 DATABASE INTEGRATION TESTS PASSED';
+  RAISE NOTICE 'ALL EMAIL OTP-ONLY DATABASE INTEGRATION TESTS PASSED';
 END $$;
 
 ROLLBACK;

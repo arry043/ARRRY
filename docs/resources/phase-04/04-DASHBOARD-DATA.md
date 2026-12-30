@@ -2,7 +2,7 @@
 
 **Project:** ARRRY Resources & Affiliate Management System  
 **Phase:** PHASE-04  
-**Query Layer:** [admin-dashboard.ts](file:///Users/arry03/Desktop/ARRRY/ARRRY/src/lib/server/admin-dashboard.ts)
+**Query Layer:** [admin-dashboard.ts](src/lib/server/admin-dashboard.ts)
 
 ---
 

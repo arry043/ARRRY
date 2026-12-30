@@ -141,3 +141,137 @@ export function createCreativeWorkJsonLd(
       : {}),
   };
 }
+
+export function serializeJsonLd(data: unknown): string {
+  return JSON.stringify(data).replace(/</g, '\\u003c');
+}
+
+export function createItemListJsonLd(
+  items: ReadonlyArray<{ name: string; path: string; description?: string | null }>,
+  baseUrl: string = siteConfig.url,
+) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    numberOfItems: items.length,
+    itemListElement: items.map((item, idx) => ({
+      '@type': 'ListItem',
+      position: idx + 1,
+      name: item.name,
+      url: new URL(normalizeCanonicalPath(item.path), baseUrl).toString(),
+      ...(item.description ? { description: item.description } : {}),
+    })),
+  };
+}
+
+export interface ResourceJsonLdInput {
+  title: string;
+  slug: string;
+  tagline: string | null;
+  summary: string | null;
+  categoryName: string;
+  categorySlug: string;
+  reviewBody: string | null;
+  personalRecommendation: string | null;
+  experienceLevel: string;
+  pricingModel: string;
+  startingPrice: number | null;
+  pricingCurrency: string | null;
+  licenseType: string | null;
+  coverImageUrl: string | null;
+  logoUrl: string | null;
+  lastReviewedAt: string | null;
+  updatedAt: string;
+}
+
+export function createResourceDetailJsonLd(
+  resource: ResourceJsonLdInput,
+  baseUrl: string = siteConfig.url,
+) {
+  const pageUrl = new URL(`/resources/${resource.slug}`, baseUrl).toString();
+  const description =
+    resource.summary ||
+    resource.tagline ||
+    `${resource.title} technical overview and details on ARRRY Resources.`;
+
+  const hasReview =
+    (resource.reviewBody && resource.reviewBody.trim().length >= 20) ||
+    (resource.personalRecommendation && resource.personalRecommendation.trim().length >= 20);
+  const isSoftwareCategory =
+    /software|ai|developer|cloud|devops|api|database|analytics|security|productivity|design|hosting|code/i.test(
+      resource.categoryName,
+    ) || Boolean(resource.licenseType);
+
+  const mainEntityType = isSoftwareCategory ? 'SoftwareApplication' : 'Product';
+  const imageCandidate = resource.coverImageUrl || resource.logoUrl;
+
+  const offer =
+    resource.startingPrice !== null && resource.pricingCurrency
+      ? {
+          '@type': 'Offer',
+          price: resource.startingPrice,
+          priceCurrency: resource.pricingCurrency,
+        }
+      : resource.pricingModel === 'free'
+        ? {
+            '@type': 'Offer',
+            price: 0,
+            priceCurrency: 'USD',
+          }
+        : undefined;
+
+  const canAttachEditorialReview =
+    hasReview && resource.experienceLevel !== 'research_based';
+
+  const mainEntity: Record<string, unknown> = {
+    '@type': mainEntityType,
+    '@id': `${pageUrl}#entity`,
+    name: resource.title,
+    description,
+    url: pageUrl,
+    ...(mainEntityType === 'SoftwareApplication'
+      ? { applicationCategory: resource.categoryName }
+      : { category: resource.categoryName }),
+    ...(imageCandidate ? { image: imageCandidate } : {}),
+    ...(offer ? { offers: offer } : {}),
+    ...(canAttachEditorialReview
+      ? {
+          review: {
+            '@type': 'Review',
+            author: { '@id': organizationId(baseUrl) },
+            ...(resource.lastReviewedAt
+              ? { datePublished: resource.lastReviewedAt }
+              : {}),
+            reviewBody: (
+              resource.personalRecommendation ||
+              resource.reviewBody ||
+              description
+            ).slice(0, 600),
+          },
+        }
+      : {}),
+  };
+
+  return [
+    createBreadcrumbListJsonLd(
+      [
+        { name: 'Home', path: '/' },
+        { name: 'Resources', path: '/resources' },
+        { name: resource.categoryName, path: `/resources/category/${resource.categorySlug}` },
+        { name: resource.title, path: `/resources/${resource.slug}` },
+      ],
+      baseUrl,
+    ),
+    {
+      '@context': 'https://schema.org',
+      '@type': 'WebPage',
+      '@id': `${pageUrl}#webpage`,
+      name: resource.title,
+      description,
+      url: pageUrl,
+      dateModified: resource.updatedAt,
+      isPartOf: webSiteReference(baseUrl),
+      mainEntity,
+    },
+  ];
+}

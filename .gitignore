@@ -15,6 +15,7 @@ dist/
 .env.development.local
 .env.test.local
 .env.production.local
+.env.*.local
 
 # Debug & Logs
 npm-debug.log*
@@ -26,6 +27,11 @@ pnpm-debug.log*
 coverage/
 playwright-report/
 test-results/
+ARRRY-Resources-Local-RC1-Visuals.zip
+
+# Supabase local state
+supabase/.temp/
+supabase/.branches/
 
 # OS & Editor
 .DS_Store

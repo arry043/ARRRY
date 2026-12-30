@@ -73,10 +73,17 @@ export function CategoryAndSystemCard({
         </CardHeader>
         <CardContent className="mt-4 space-y-2.5 text-sm">
           <div className="flex items-center justify-between">
-            <span className="text-[var(--color-slate)]">Owner &amp; MFA</span>
+            <span className="text-[var(--color-slate)]">Authentication</span>
             <Badge variant="success" className="gap-1">
               <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
-              AAL2 Verified
+              Email verified
+            </Badge>
+          </div>
+          <div className="flex items-center justify-between">
+            <span className="text-[var(--color-slate)]">Access level</span>
+            <Badge variant="success" className="gap-1">
+              <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
+              Owner authorized
             </Badge>
           </div>
           <div className="flex items-center justify-between">
