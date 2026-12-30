@@ -190,7 +190,8 @@ test.describe('Critical User Journeys (Phase 12)', () => {
         body: JSON.stringify({
           ok: true,
           data: {
-            message: 'Your inquiry has been received.',
+            submitted: true,
+            referenceId: 'ARQ-2026-000001',
             service: 'ai-machine-learning',
           },
         }),
@@ -198,8 +199,9 @@ test.describe('Critical User Journeys (Phase 12)', () => {
     });
     await page.getByRole('button', { name: /Submit Inquiry/i }).click();
     await expect(
-      page.getByRole('heading', { name: /Inquiry received/i }),
+      page.getByRole('heading', { name: /Thank you, Alex!/i }),
     ).toBeVisible();
+    await expect(page.getByText('ARQ-2026-000001')).toBeVisible();
   });
 
   test('Journey 05 — Mobile Navigation (drawer, accordion, Escape, overflow)', async ({
