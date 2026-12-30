@@ -18,6 +18,11 @@ export interface ResourcesFeatureConfig {
   analyticsEnabled: boolean;
 }
 
+export interface ContactFeatureConfig {
+  contactSubmissionEnabled: boolean;
+  contactQueryManagementEnabled: boolean;
+}
+
 export interface SupabasePublicConfig {
   url: string;
   publishableKey: string;
@@ -42,11 +47,25 @@ export function getResourcesFeatureConfig(
   };
 }
 
+export function getContactFeatureConfig(
+  source: Record<string, string | undefined> = process.env,
+): ContactFeatureConfig {
+  return {
+    contactSubmissionEnabled: parseStrictBoolean(source.CONTACT_SUBMISSION_ENABLED, false),
+    contactQueryManagementEnabled: parseStrictBoolean(
+      source.CONTACT_QUERY_MANAGEMENT_ENABLED,
+      false,
+    ),
+  };
+}
+
 export function getPublicSupabaseConfig(
   source: Record<string, string | undefined> = process.env,
 ): SupabasePublicConfig | null {
   const { resourcesEnabled } = getResourcesFeatureConfig(source);
-  if (!resourcesEnabled) {
+  const { contactSubmissionEnabled, contactQueryManagementEnabled } =
+    getContactFeatureConfig(source);
+  if (!resourcesEnabled && !contactSubmissionEnabled && !contactQueryManagementEnabled) {
     return null;
   }
 
@@ -54,14 +73,14 @@ export function getPublicSupabaseConfig(
   const urlParsed = supabaseUrlSchema.safeParse(pub.NEXT_PUBLIC_SUPABASE_URL);
   if (!urlParsed.success) {
     throw new Error(
-      'Resources feature is enabled, but NEXT_PUBLIC_SUPABASE_URL is missing or invalid.',
+      'Supabase feature is enabled, but NEXT_PUBLIC_SUPABASE_URL is missing or invalid.',
     );
   }
 
   const keyParsed = supabaseKeySchema.safeParse(pub.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY);
   if (!keyParsed.success) {
     throw new Error(
-      'Resources feature is enabled, but NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY is missing or invalid.',
+      'Supabase feature is enabled, but NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY is missing or invalid.',
     );
   }
 

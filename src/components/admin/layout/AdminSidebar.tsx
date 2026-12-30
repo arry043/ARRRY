@@ -17,6 +17,7 @@ import { AdminNavIcon } from './AdminNavIcon';
 
 const GROUP_ORDER: readonly AdminNavGroupId[] = [
   'overview',
+  'queries',
   'content',
   'monetization',
   'insights',
@@ -26,9 +27,11 @@ const GROUP_ORDER: readonly AdminNavGroupId[] = [
 export function AdminSidebar({
   collapsed,
   onToggleCollapse,
+  unreadQueriesCount = 0,
 }: {
   collapsed: boolean;
   onToggleCollapse: () => void;
+  unreadQueriesCount?: number;
 }) {
   const pathname = usePathname() ?? '/admin';
 
@@ -100,6 +103,14 @@ export function AdminSidebar({
                       {!collapsed && (
                         <>
                           <span className="flex-1 truncate">{item.label}</span>
+                          {item.id === 'queries' && unreadQueriesCount > 0 && (
+                            <span
+                              aria-label={`${unreadQueriesCount} unread queries`}
+                              className="rounded-full bg-[var(--color-primary)] px-1.5 py-0.5 font-mono text-[10px] font-semibold leading-none text-white tabular-nums"
+                            >
+                              {String(unreadQueriesCount).padStart(2, '0')}
+                            </span>
+                          )}
                           {!item.enabled && (
                             <span className="font-mono text-[10px] text-[var(--color-muted)]">
                               {item.implementationPhase.replace('Phase-', 'P')}

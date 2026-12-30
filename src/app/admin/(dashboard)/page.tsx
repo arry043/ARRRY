@@ -3,17 +3,22 @@ import { BarChart3, Boxes, CheckCircle2, FileEdit, Handshake } from 'lucide-reac
 import { Card } from '@/components/ui/Card';
 import { AdminPageHeader } from '@/components/admin/layout/AdminPageHeader';
 import { CategoryAndSystemCard } from '@/components/admin/overview/CategoryAndSystemCard';
+import { ClientInquiriesOverviewCard } from '@/components/admin/overview/ClientInquiriesOverviewCard';
 import { PublicationDistributionCard } from '@/components/admin/overview/PublicationDistributionCard';
 import { RecentActivityCard } from '@/components/admin/overview/RecentActivityCard';
 import { RecentResourcesCard } from '@/components/admin/overview/RecentResourcesCard';
 import { DashboardMetric } from '@/components/admin/ui/DashboardMetric';
 import { Badge } from '@/components/ui/Badge';
 import { getDashboardOverview } from '@/lib/server/admin-dashboard';
+import { getRecentQueriesForOverview } from '@/lib/server/admin-queries';
 
 export const dynamic = 'force-dynamic';
 
 export default async function AdminDashboardOverviewPage() {
-  const overview = await getDashboardOverview();
+  const [overview, inquiriesOverview] = await Promise.all([
+    getDashboardOverview(),
+    getRecentQueriesForOverview(),
+  ]);
 
   const todayIst = new Intl.DateTimeFormat('en-IN', {
     dateStyle: 'full',
@@ -69,6 +74,14 @@ export default async function AdminDashboardOverviewPage() {
           }
         />
       </section>
+
+      {/* Client Inquiries Overview */}
+      {!inquiriesOverview.error && (
+        <ClientInquiriesOverviewCard
+          summary={inquiriesOverview.summary}
+          recent={inquiriesOverview.recent}
+        />
+      )}
 
       {/* Publication Distribution */}
       <PublicationDistributionCard distribution={overview.distribution} />

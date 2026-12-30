@@ -1,5 +1,6 @@
 export type AdminNavGroupId =
   | 'overview'
+  | 'queries'
   | 'content'
   | 'monetization'
   | 'insights'
@@ -7,6 +8,8 @@ export type AdminNavGroupId =
 
 export type AdminNavIconName =
   | 'LayoutDashboard'
+  | 'Inbox'
+  | 'CalendarClock'
   | 'Boxes'
   | 'FolderTree'
   | 'Layers3'
@@ -33,6 +36,7 @@ export interface AdminNavItem {
 
 export const adminNavGroupLabels: Record<AdminNavGroupId, string> = {
   overview: 'Overview',
+  queries: 'Queries',
   content: 'Content',
   monetization: 'Monetization',
   insights: 'Growth',
@@ -49,6 +53,26 @@ export const adminNavigation: readonly AdminNavItem[] = [
     enabled: true,
     implementationPhase: 'Phase-04',
     match: 'exact',
+  },
+  {
+    id: 'queries',
+    label: 'Queries',
+    href: '/admin/queries',
+    icon: 'Inbox',
+    group: 'queries',
+    enabled: true,
+    implementationPhase: 'Phase-16',
+    match: 'prefix',
+  },
+  {
+    id: 'follow-ups',
+    label: 'Follow-ups',
+    href: '/admin/queries/follow-ups',
+    icon: 'CalendarClock',
+    group: 'queries',
+    enabled: true,
+    implementationPhase: 'Phase-16',
+    match: 'prefix',
   },
   {
     id: 'resources',
@@ -174,6 +198,13 @@ export const adminNavigation: readonly AdminNavItem[] = [
 
 export function isAdminNavItemActive(pathname: string, item: AdminNavItem): boolean {
   if (!item.enabled) return false;
+  if (item.id === 'queries') {
+    return (
+      pathname === '/admin/queries' ||
+      (pathname.startsWith('/admin/queries/') &&
+        !pathname.startsWith('/admin/queries/follow-ups'))
+    );
+  }
   if (item.match === 'exact') return pathname === item.href;
   return pathname === item.href || pathname.startsWith(`${item.href}/`);
 }

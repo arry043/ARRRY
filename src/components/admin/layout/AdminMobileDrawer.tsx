@@ -18,6 +18,7 @@ import { AdminNavIcon } from './AdminNavIcon';
 
 const GROUP_ORDER: readonly AdminNavGroupId[] = [
   'overview',
+  'queries',
   'content',
   'monetization',
   'insights',
@@ -27,9 +28,11 @@ const GROUP_ORDER: readonly AdminNavGroupId[] = [
 export function AdminMobileDrawer({
   open,
   onClose,
+  unreadQueriesCount = 0,
 }: {
   open: boolean;
   onClose: () => void;
+  unreadQueriesCount?: number;
 }) {
   const pathname = usePathname() ?? '/admin';
   const closeRef = useRef<HTMLButtonElement>(null);
@@ -113,7 +116,15 @@ export function AdminMobileDrawer({
                             )}
                           >
                             <AdminNavIcon name={item.icon} />
-                            <span>{item.label}</span>
+                            <span className="flex-1">{item.label}</span>
+                            {item.id === 'queries' && unreadQueriesCount > 0 && (
+                              <span
+                                aria-label={`${unreadQueriesCount} unread queries`}
+                                className="rounded-full bg-[var(--color-primary)] px-1.5 py-0.5 font-mono text-[10px] font-semibold leading-none text-white tabular-nums"
+                              >
+                                {String(unreadQueriesCount).padStart(2, '0')}
+                              </span>
+                            )}
                           </Link>
                         ) : (
                           <div

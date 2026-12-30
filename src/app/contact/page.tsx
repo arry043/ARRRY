@@ -110,9 +110,12 @@ export default function ContactPage() {
                   <span>Data Minimization</span>
                 </div>
                 <p className="mt-3 text-xs leading-relaxed text-[var(--color-muted-on-dark)]">
-                  This form collects only the details needed to understand your
-                  project inquiry. Please do not include passwords, payment
-                  details, or sensitive personal records.
+                  This form collects only your name, email address, optional
+                  phone number, project description, and optional scope
+                  preferences to review and respond to your inquiry. Your
+                  submission is stored securely in our inquiry database and
+                  never used for marketing lists. Please do not include
+                  passwords, payment details, or sensitive personal records.
                 </p>
               </div>
             </aside>

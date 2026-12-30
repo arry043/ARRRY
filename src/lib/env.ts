@@ -57,8 +57,16 @@ const publicEnvSchema = z.object({
 const serverEnvSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   RESEND_API_KEY: z.string().min(1).optional(),
+  RESEND_WEBHOOK_SECRET: z.string().min(1).optional(),
+  CONTACT_SUBMISSION_ENABLED: strictBooleanSchema(false),
+  CONTACT_QUERY_MANAGEMENT_ENABLED: strictBooleanSchema(false),
+  CONTACT_OWNER_EMAIL: z.string().email().optional(),
   CONTACT_RECIPIENT_EMAIL: z.string().email().optional(),
+  CONTACT_FROM_EMAIL: z.string().email().optional(),
+  CONTACT_FROM_NAME: z.string().min(1).max(80).optional(),
+  CONTACT_REPLY_TO_EMAIL: z.string().email().optional(),
   RESEND_FROM_EMAIL: z.string().min(1).optional(),
+  CONTACT_RATE_LIMIT_SECRET: z.string().min(16).optional(),
   TURNSTILE_SECRET_KEY: z.string().min(1).optional(),
   UPSTASH_REDIS_REST_URL: z.string().url().optional(),
   UPSTASH_REDIS_REST_TOKEN: z.string().min(1).optional(),
@@ -119,8 +127,16 @@ export function getServerEnv(source: Record<string, string | undefined> = proces
   const parsed = serverEnvSchema.safeParse({
     NODE_ENV: emptyToUndefined(source.NODE_ENV),
     RESEND_API_KEY: emptyToUndefined(source.RESEND_API_KEY),
+    RESEND_WEBHOOK_SECRET: emptyToUndefined(source.RESEND_WEBHOOK_SECRET),
+    CONTACT_SUBMISSION_ENABLED: emptyToUndefined(source.CONTACT_SUBMISSION_ENABLED),
+    CONTACT_QUERY_MANAGEMENT_ENABLED: emptyToUndefined(source.CONTACT_QUERY_MANAGEMENT_ENABLED),
+    CONTACT_OWNER_EMAIL: emptyToUndefined(source.CONTACT_OWNER_EMAIL),
     CONTACT_RECIPIENT_EMAIL: emptyToUndefined(source.CONTACT_RECIPIENT_EMAIL),
+    CONTACT_FROM_EMAIL: emptyToUndefined(source.CONTACT_FROM_EMAIL),
+    CONTACT_FROM_NAME: emptyToUndefined(source.CONTACT_FROM_NAME),
+    CONTACT_REPLY_TO_EMAIL: emptyToUndefined(source.CONTACT_REPLY_TO_EMAIL),
     RESEND_FROM_EMAIL: emptyToUndefined(source.RESEND_FROM_EMAIL),
+    CONTACT_RATE_LIMIT_SECRET: emptyToUndefined(source.CONTACT_RATE_LIMIT_SECRET),
     TURNSTILE_SECRET_KEY: emptyToUndefined(source.TURNSTILE_SECRET_KEY),
     UPSTASH_REDIS_REST_URL: emptyToUndefined(source.UPSTASH_REDIS_REST_URL),
     UPSTASH_REDIS_REST_TOKEN: emptyToUndefined(source.UPSTASH_REDIS_REST_TOKEN),
@@ -128,6 +144,7 @@ export function getServerEnv(source: Record<string, string | undefined> = proces
     AFFILIATE_LINKS_ENABLED: emptyToUndefined(source.AFFILIATE_LINKS_ENABLED),
     RESOURCE_ANALYTICS_ENABLED: emptyToUndefined(source.RESOURCE_ANALYTICS_ENABLED),
     ADMIN_USER_ID: emptyToUndefined(source.ADMIN_USER_ID),
+    AUTH_RATE_LIMIT_SECRET: emptyToUndefined(source.AUTH_RATE_LIMIT_SECRET),
   });
 
   if (!parsed.success) {

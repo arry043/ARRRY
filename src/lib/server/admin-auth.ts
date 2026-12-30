@@ -4,7 +4,11 @@ import type { SupabaseClient, User } from '@supabase/supabase-js';
 import type { Database } from '@/types/database.generated';
 import { AppError } from '@/lib/errors';
 import { logger } from '@/lib/logger';
-import { getAdminSupabaseConfig, getResourcesFeatureConfig } from '@/lib/supabase/config';
+import {
+  getAdminSupabaseConfig,
+  getContactFeatureConfig,
+  getResourcesFeatureConfig,
+} from '@/lib/supabase/config';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
 
 export type AdminAuthState =
@@ -71,7 +75,8 @@ export async function getAdminAuthState(
   source: Record<string, string | undefined> = process.env,
 ): Promise<AdminAuthEvaluation> {
   const features = getResourcesFeatureConfig(source);
-  if (!features.resourcesEnabled) {
+  const contactFeatures = getContactFeatureConfig(source);
+  if (!features.resourcesEnabled && !contactFeatures.contactQueryManagementEnabled) {
     return {
       state: 'DISABLED',
       user: null,
