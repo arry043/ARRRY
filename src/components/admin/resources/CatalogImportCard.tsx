@@ -4,22 +4,38 @@ import { useState, useTransition } from 'react';
 import { Button } from '@/components/ui/Button';
 import {
   importInitialCatalogDraftsAction,
+  syncInitialDraftCatalogAction,
   type CatalogImportSummary,
 } from '@/lib/server/admin-collections';
 
 export function CatalogImportCard() {
   const [isPending, startTransition] = useTransition();
   const [summary, setSummary] = useState<CatalogImportSummary | null>(null);
+  const [syncMessage, setSyncMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   function run(dryRun: boolean) {
     setError(null);
+    setSyncMessage(null);
     startTransition(async () => {
       try {
         const res = await importInitialCatalogDraftsAction(dryRun);
         setSummary(res);
       } catch (err) {
         setError(err instanceof Error ? err.message : 'Import failed.');
+      }
+    });
+  }
+
+  function runSyncDrafts() {
+    setError(null);
+    setSyncMessage(null);
+    startTransition(async () => {
+      try {
+        const res = await syncInitialDraftCatalogAction();
+        setSyncMessage(`Synced ${res.updatedCount} draft records with enriched editorial copy, FAQs, and logo paths (${res.errors.length} errors).`);
+      } catch (err) {
+        setError(err instanceof Error ? err.message : 'Draft sync failed.');
       }
     });
   }
@@ -52,12 +68,21 @@ export function CatalogImportCard() {
         </div>
       )}
 
+      {syncMessage && (
+        <div className="rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-soft-white)] p-4 text-sm text-[var(--color-charcoal)]">
+          {syncMessage}
+        </div>
+      )}
+
       <div className="flex flex-wrap gap-3">
         <Button type="button" variant="outline" isLoading={isPending} onClick={() => run(true)}>
           Run Dry-Run Preview
         </Button>
         <Button type="button" variant="primary" isLoading={isPending} onClick={() => run(false)}>
           Import 15 Drafts
+        </Button>
+        <Button type="button" variant="outline" isLoading={isPending} onClick={runSyncDrafts}>
+          Sync Enriched Copy &amp; Logos to Drafts
         </Button>
       </div>
     </div>

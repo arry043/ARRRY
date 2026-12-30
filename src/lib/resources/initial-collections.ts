@@ -52,7 +52,7 @@ export const INITIAL_6_COLLECTIONS: readonly InitialCollectionCandidate[] = [
         editorialNote: 'App Router handles static marketing pages alongside authenticated server-rendered admin routes.',
       },
       {
-        resourceSlug: 'tailwind-css',
+        resourceSlug: 'tailwindcss',
         sortOrder: 40,
         editorialNote: 'Utility-first styling paired with CSS design tokens keeps UI consistent across desktop and mobile.',
       },
@@ -94,7 +94,7 @@ export const INITIAL_6_COLLECTIONS: readonly InitialCollectionCandidate[] = [
         editorialNote: 'Unified React Server Components, App Router, and Route Handlers.',
       },
       {
-        resourceSlug: 'tailwind-css',
+        resourceSlug: 'tailwindcss',
         sortOrder: 20,
         editorialNote: 'Fast, maintainable styling with zero runtime CSS overhead.',
       },
@@ -272,7 +272,7 @@ export const INITIAL_6_COLLECTIONS: readonly InitialCollectionCandidate[] = [
         editorialNote: 'MIT-licensed framework free for personal, academic, and commercial projects.',
       },
       {
-        resourceSlug: 'tailwind-css',
+        resourceSlug: 'tailwindcss',
         sortOrder: 30,
         editorialNote: 'MIT-licensed styling framework with zero subscription cost.',
       },

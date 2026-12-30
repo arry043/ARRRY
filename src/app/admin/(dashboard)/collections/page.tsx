@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { Layers3, Plus } from 'lucide-react';
 import { CollectionRowActions } from '@/components/admin/collections/CollectionRowActions';
+import { ImportInitialCollectionsButton } from '@/components/admin/collections/ImportInitialCollectionsButton';
 import { AdminPageHeader } from '@/components/admin/layout/AdminPageHeader';
 import { Badge } from '@/components/ui/Badge';
 import { ButtonLink } from '@/components/ui/ButtonLink';
@@ -20,10 +21,13 @@ export default async function AdminCollectionsPage() {
         title="Collections"
         description="Curated resource stacks with custom editorial notes and ordering."
         actions={
-          <ButtonLink href="/admin/collections/new" variant="primary" size="md">
-            <Plus className="mr-1.5 h-4 w-4" aria-hidden="true" />
-            New Collection
-          </ButtonLink>
+          <div className="flex flex-wrap items-center gap-2">
+            <ImportInitialCollectionsButton />
+            <ButtonLink href="/admin/collections/new" variant="primary" size="md">
+              <Plus className="mr-1.5 h-4 w-4" aria-hidden="true" />
+              New Collection
+            </ButtonLink>
+          </div>
         }
       />
 

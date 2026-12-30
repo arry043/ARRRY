@@ -5,6 +5,7 @@ import { revalidatePath } from 'next/cache';
 import { requireAdminAction } from '@/lib/server/admin-auth';
 import { collectionInputSchema } from '@/lib/resources/v2-validation';
 import { INITIAL_15_RESOURCE_CANDIDATES } from '@/lib/resources/initial-catalog';
+import { INITIAL_6_COLLECTIONS } from '@/lib/resources/initial-collections';
 import { AppError } from '@/lib/errors';
 
 export interface AdminCollectionSummary {
@@ -367,4 +368,177 @@ export async function duplicateCollectionAction(collectionId: string) {
 
   revalidatePath('/admin/collections');
   return copy;
+}
+
+export async function importInitialCollectionsAction(dryRun = true) {
+  const { supabase, user } = await requireAdminAction();
+
+  const [{ data: existingCols }, { data: resources }] = await Promise.all([
+    supabase.from('resource_collections').select('slug'),
+    supabase.from('resources').select('id, slug'),
+  ]);
+
+  const existingSlugs = new Set((existingCols ?? []).map((c) => c.slug));
+  const resourceIdBySlug = new Map((resources ?? []).map((r) => [r.slug, r.id]));
+
+  let createdCount = 0;
+  let skippedExistingCount = 0;
+  let membershipCount = 0;
+  const errors: Array<{ slug: string; message: string }> = [];
+
+  for (const col of INITIAL_6_COLLECTIONS) {
+    if (existingSlugs.has(col.slug)) {
+      skippedExistingCount++;
+      continue;
+    }
+
+    const itemsToInsert = col.items
+      .map((item) => {
+        const resId = resourceIdBySlug.get(item.resourceSlug);
+        return resId
+          ? {
+              resource_id: resId,
+              sort_order: item.sortOrder,
+              editorial_note: item.editorialNote,
+            }
+          : null;
+      })
+      .filter((x): x is NonNullable<typeof x> => x !== null);
+
+    if (dryRun) {
+      createdCount++;
+      membershipCount += itemsToInsert.length;
+      continue;
+    }
+
+    const { data: inserted, error: insErr } = await supabase
+      .from('resource_collections')
+      .insert({
+        title: col.title,
+        slug: col.slug,
+        subtitle: col.subtitle,
+        description: col.description,
+        introduction: col.introduction,
+        icon: col.icon,
+        status: 'draft',
+        is_featured: col.isFeatured,
+        sort_order: col.sortOrder,
+        seo_title: col.seoTitle,
+        seo_description: col.seoDescription,
+      })
+      .select('id')
+      .single();
+
+    if (insErr || !inserted) {
+      errors.push({ slug: col.slug, message: insErr?.message ?? 'Insert failed' });
+      continue;
+    }
+
+    if (itemsToInsert.length > 0) {
+      await supabase.from('collection_resources').insert(
+        itemsToInsert.map((item) => ({
+          collection_id: inserted.id,
+          ...item,
+        })),
+      );
+      membershipCount += itemsToInsert.length;
+    }
+
+    await supabase.from('admin_audit_logs').insert({
+      admin_user_id: user.id,
+      action: 'collection_imported_draft',
+      entity_type: 'resource_collection',
+      entity_id: inserted.id,
+      metadata: { slug: col.slug, item_count: itemsToInsert.length },
+    });
+
+    createdCount++;
+  }
+
+  if (!dryRun) {
+    revalidatePath('/admin/collections');
+    revalidatePath('/admin');
+  }
+
+  return {
+    dryRun,
+    totalCandidates: INITIAL_6_COLLECTIONS.length,
+    createdCount,
+    skippedExistingCount,
+    membershipCount,
+    errors,
+  };
+}
+
+export async function syncInitialDraftCatalogAction() {
+  const { supabase, user } = await requireAdminAction();
+
+  const { data: existingDrafts, error: fetchErr } = await supabase
+    .from('resources')
+    .select('id, slug, status, logo_path')
+    .eq('status', 'draft');
+
+  if (fetchErr) {
+    throw new AppError('INTERNAL_ERROR', fetchErr.message, 500);
+  }
+
+  const draftBySlug = new Map((existingDrafts ?? []).map((d) => [d.slug, d]));
+  let updatedCount = 0;
+  const errors: Array<{ slug: string; message: string }> = [];
+
+  for (const item of INITIAL_15_RESOURCE_CANDIDATES) {
+    const existing = draftBySlug.get(item.slug);
+    if (!existing) continue;
+
+    const nextLogoPath = existing.logo_path || `logos/${item.slug}.png`;
+    const { error: updErr } = await supabase
+      .from('resources')
+      .update({
+        title: item.title,
+        tagline: item.tagline,
+        summary: item.summary,
+        review_body: item.reviewBody,
+        personal_recommendation: item.personalRecommendation,
+        experience_level: item.experienceLevel,
+        pricing_model: item.pricingModel,
+        license_type: item.licenseType,
+        pricing_note: item.pricingNote,
+        starting_price: item.startingPrice,
+        pricing_currency: item.startingPrice !== null ? item.pricingCurrency : null,
+        key_features: [...item.keyFeatures],
+        best_for: [...item.bestFor],
+        think_twice_if: [...item.thinkTwiceIf],
+        pros: [...item.pros],
+        cons: [...item.cons],
+        alternatives: [...item.alternatives],
+        secondary_tags: [...item.secondaryTags],
+        faq: item.faq,
+        logo_path: nextLogoPath,
+        seo_title: item.seoTitle,
+        seo_description: item.seoDescription,
+        last_reviewed_at: new Date().toISOString(),
+        updated_by: user.id,
+      })
+      .eq('id', existing.id)
+      .eq('status', 'draft');
+
+    if (updErr) {
+      errors.push({ slug: item.slug, message: updErr.message });
+    } else {
+      updatedCount++;
+    }
+  }
+
+  if (updatedCount > 0) {
+    await supabase.from('admin_audit_logs').insert({
+      admin_user_id: user.id,
+      action: 'resources_draft_catalog_synced',
+      entity_type: 'resource',
+      metadata: { updated_count: updatedCount },
+    });
+    revalidatePath('/admin/resources');
+    revalidatePath('/admin');
+  }
+
+  return { updatedCount, errors };
 }

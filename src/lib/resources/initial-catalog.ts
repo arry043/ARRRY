@@ -192,7 +192,16 @@ export const INITIAL_15_RESOURCE_CANDIDATES: readonly InitialResourceCandidate[]
     cons: ['Large Playwright browser downloads on Actions can occasionally stall'],
     alternatives: ['GitLab', 'Bitbucket'],
     secondaryTags: ['git', 'ci-cd', 'devtools'],
-    faq: [],
+    faq: [
+      {
+        question: 'Is GitHub Actions free for private repositories?',
+        answer: 'Yes. Free accounts include 2,000 GitHub Actions minutes per month for public and private repositories (public repositories have unlimited standard runner minutes).',
+      },
+      {
+        question: 'What is the GitHub Student Developer Pack?',
+        answer: 'Verified students receive free access to GitHub Pro plus partner developer tool credits and domains.',
+      },
+    ],
     affiliateStatusNote: 'No verified public cash affiliate programme.',
     seoTitle: 'GitHub & GitHub Actions Review | ARRRY',
     seoDescription: 'How ARRRY uses GitHub PRs and GitHub Actions for TypeScript, Vitest, and Playwright CI.',
@@ -228,7 +237,16 @@ export const INITIAL_15_RESOURCE_CANDIDATES: readonly InitialResourceCandidate[]
     cons: ['Free tier capped at 100 emails/day'],
     alternatives: ['Postmark', 'Amazon SES', 'Brevo'],
     secondaryTags: ['email', 'smtp', 'transactional'],
-    faq: [],
+    faq: [
+      {
+        question: 'Can Resend be used as Custom SMTP for Supabase Auth?',
+        answer: 'Yes. Create a domain-scoped sending key in Resend and configure smtp.resend.com with user resend in Supabase Auth SMTP settings.',
+      },
+      {
+        question: 'What are the free-tier limits on Resend?',
+        answer: 'The free tier allows up to 3,000 emails per month with a daily cap of 100 emails per day.',
+      },
+    ],
     affiliateStatusNote: 'No verified public cash affiliate programme.',
     seoTitle: 'Resend Transactional Email & SMTP Review | ARRRY',
     seoDescription: 'Production review of Resend email API, domain verification, scoped SMTP keys, and pricing.',
@@ -243,8 +261,8 @@ export const INITIAL_15_RESOURCE_CANDIDATES: readonly InitialResourceCandidate[]
     reviewBody:
       '## Overview\n\nUpstash exposes Redis over a low-latency REST API so serverless Next.js functions and Edge middleware can run atomic rate limits without persistent TCP pools.',
     personalRecommendation:
-      'Production-tested for serverless REST rate limiting when an external Redis store is desired.',
-    experienceLevel: 'production_tested',
+      'Used in ARRRY’s contact-form rate-limiting adapter; admin auth uses PostgreSQL rate limiting to minimize external dependencies.',
+    experienceLevel: 'personally_used',
     pricingModel: 'freemium',
     licenseType: 'Proprietary SaaS',
     pricingNote: 'Free tier up to 500k commands/month; Pay-as-you-go ~$0.20 per 100k commands or fixed from $10/month.',
@@ -260,7 +278,16 @@ export const INITIAL_15_RESOURCE_CANDIDATES: readonly InitialResourceCandidate[]
     cons: ['Per-command pricing can spike under uncached polling'],
     alternatives: ['PostgreSQL rate limiting', 'Redis Cloud'],
     secondaryTags: ['redis', 'serverless', 'rate-limiting'],
-    faq: [],
+    faq: [
+      {
+        question: 'Why use Upstash instead of standard Redis in Next.js?',
+        answer: 'Upstash exposes Redis over HTTP REST, avoiding persistent TCP connection limits in serverless and Edge runtimes.',
+      },
+      {
+        question: 'When is PostgreSQL rate limiting preferable?',
+        answer: 'When you already run PostgreSQL and want zero additional third-party quota or billing dependencies for low-volume auth endpoints.',
+      },
+    ],
     affiliateStatusNote: 'No verified public cash affiliate programme.',
     seoTitle: 'Upstash Serverless Redis Review & Pricing | ARRRY',
     seoDescription: 'Overview of Upstash REST Redis for Next.js serverless rate limiting and caching.',
@@ -292,7 +319,16 @@ export const INITIAL_15_RESOURCE_CANDIDATES: readonly InitialResourceCandidate[]
     cons: ['No built-in Auth/Storage bundle like Supabase'],
     alternatives: ['Supabase', 'Render PostgreSQL'],
     secondaryTags: ['postgresql', 'serverless', 'branching'],
-    faq: [],
+    faq: [
+      {
+        question: 'How does Neon differ from Supabase?',
+        answer: 'Neon focuses purely on serverless PostgreSQL and database branching, whereas Supabase bundles PostgreSQL with Auth, Storage, and Edge Functions.',
+      },
+      {
+        question: 'Does Neon scale to zero on the free tier?',
+        answer: 'Yes. Idle compute suspends automatically after inactivity and wakes on the next query.',
+      },
+    ],
     affiliateStatusNote: 'Partner programme available; no general self-serve cash affiliate link verified.',
     seoTitle: 'Neon Serverless Postgres Review & Pricing | ARRRY',
     seoDescription: 'Evaluation of Neon serverless Postgres branching, scale-to-zero compute, and pricing.',
@@ -324,7 +360,16 @@ export const INITIAL_15_RESOURCE_CANDIDATES: readonly InitialResourceCandidate[]
     cons: ['Free web services sleep after 15 minutes of inactivity'],
     alternatives: ['Railway', 'Fly.io', 'Vercel'],
     secondaryTags: ['hosting', 'docker', 'workers'],
-    faq: [],
+    faq: [
+      {
+        question: 'Do Render free web services stay awake 24/7?',
+        answer: 'No. Free web services spin down after 15 minutes of inactivity and incur a cold start on the next request; Starter instances ($7/mo) stay always-on.',
+      },
+      {
+        question: 'When should I pick Render over Vercel?',
+        answer: 'Choose Render for persistent Docker containers, cron jobs, WebSockets, or long-running Python/Node workers.',
+      },
+    ],
     affiliateStatusNote: 'No verified public cash affiliate programme.',
     seoTitle: 'Render Cloud Hosting Review & Pricing | ARRRY',
     seoDescription: 'Render platform review for Docker services, background workers, and managed Postgres.',
@@ -356,7 +401,16 @@ export const INITIAL_15_RESOURCE_CANDIDATES: readonly InitialResourceCandidate[]
     cons: ['Paid Plus jump ($89/mo) is steep for small sites'],
     alternatives: ['Cloudflare Images', 'Supabase Storage + next/image'],
     secondaryTags: ['media', 'cdn', 'images'],
-    faq: [],
+    faq: [
+      {
+        question: 'When is Cloudinary worth adding over next/image?',
+        answer: 'Use Cloudinary when users upload high-volume images or video requiring dynamic cropping, watermarks, or video transcoding.',
+      },
+      {
+        question: 'How does Cloudinary free tier billing work?',
+        answer: 'The free plan provides 25 monthly credits shared across storage, bandwidth, and transformations.',
+      },
+    ],
     affiliateStatusNote: 'Structured Partner Program (application required).',
     seoTitle: 'Cloudinary Media & CDN Review | ARRRY',
     seoDescription: 'Overview of Cloudinary media optimization, transformations, and credit-based pricing.',
@@ -388,7 +442,16 @@ export const INITIAL_15_RESOURCE_CANDIDATES: readonly InitialResourceCandidate[]
     cons: ['Docker Desktop memory footprint on macOS'],
     alternatives: ['OrbStack', 'Podman'],
     secondaryTags: ['containers', 'devops', 'local-dev'],
-    faq: [],
+    faq: [
+      {
+        question: 'Is Docker Desktop free for solo developers and students?',
+        answer: 'Yes. Docker Personal is free for individual developers, students, and small businesses under 250 employees and $10M annual revenue.',
+      },
+      {
+        question: 'Why does ARRRY require Docker locally?',
+        answer: 'The Supabase CLI runs local PostgreSQL 17, Auth, Storage, and Mailpit inside Docker containers for safe offline testing.',
+      },
+    ],
     affiliateStatusNote: 'No verified public cash affiliate programme.',
     seoTitle: 'Docker & Compose Review for Web Teams | ARRRY',
     seoDescription: 'Why ARRRY relies on Docker for reproducible local Supabase and full-stack environments.',
@@ -420,7 +483,16 @@ export const INITIAL_15_RESOURCE_CANDIDATES: readonly InitialResourceCandidate[]
     cons: ['App Router caching semantics require careful understanding'],
     alternatives: ['Astro', 'Remix / React Router v7'],
     secondaryTags: ['react', 'typescript', 'ssr', 'framework'],
-    faq: [],
+    faq: [
+      {
+        question: 'Can Next.js be self-hosted outside Vercel?',
+        answer: 'Yes. Next.js is MIT-licensed and runs cleanly via `next start` or standalone Docker output on any Node.js host.',
+      },
+      {
+        question: 'Why use App Router Server Components?',
+        answer: 'Server Components keep database queries, secrets, and validation on the server while shipping minimal JavaScript to the browser.',
+      },
+    ],
     affiliateStatusNote: 'Open-source MIT framework; no affiliate programme.',
     seoTitle: 'Next.js App Router Production Review | ARRRY',
     seoDescription: 'Production architecture notes on Next.js App Router, Server Components, and SEO.',
@@ -452,7 +524,16 @@ export const INITIAL_15_RESOURCE_CANDIDATES: readonly InitialResourceCandidate[]
     cons: ['Long class lists on complex components'],
     alternatives: ['Vanilla CSS Modules', 'Panda CSS'],
     secondaryTags: ['css', 'design-system', 'ui'],
-    faq: [],
+    faq: [
+      {
+        question: 'What changed in Tailwind CSS v4?',
+        answer: 'Tailwind v4 moves configuration into CSS (`@theme`) with faster compilation and native CSS custom property support.',
+      },
+      {
+        question: 'Is Tailwind CSS free for commercial projects?',
+        answer: 'Yes. Tailwind CSS is MIT-licensed and free for personal and commercial products.',
+      },
+    ],
     affiliateStatusNote: 'Open-source MIT framework; no verified public affiliate programme.',
     seoTitle: 'Tailwind CSS v4 Production Review | ARRRY',
     seoDescription: 'How ARRRY uses Tailwind CSS v4 with CSS design tokens across public and admin UIs.',
@@ -484,7 +565,16 @@ export const INITIAL_15_RESOURCE_CANDIDATES: readonly InitialResourceCandidate[]
     cons: ['Requires verification for fast-changing APIs'],
     alternatives: ['Claude', 'Gemini'],
     secondaryTags: ['ai', 'llm', 'productivity'],
-    faq: [],
+    faq: [
+      {
+        question: 'Is ChatGPT free tier sufficient for learning?',
+        answer: 'Yes. The free tier covers everyday explanations and drafting, while Plus ($20/mo) raises usage limits and model access.',
+      },
+      {
+        question: 'Should AI-generated code be deployed without review?',
+        answer: 'No. Always verify security boundaries, current SDK versions, and edge cases with tests.',
+      },
+    ],
     affiliateStatusNote: 'No verified public cash affiliate programme.',
     seoTitle: 'ChatGPT for Developers & Teams | ARRRY',
     seoDescription: 'Practical overview of ChatGPT tiers, capabilities, and caveats for software teams.',
@@ -516,7 +606,16 @@ export const INITIAL_15_RESOURCE_CANDIDATES: readonly InitialResourceCandidate[]
     cons: ['Usage caps during peak sessions on lower tiers'],
     alternatives: ['ChatGPT', 'Gemini'],
     secondaryTags: ['ai', 'llm', 'coding'],
-    faq: [],
+    faq: [
+      {
+        question: 'Where does Claude stand out for engineers?',
+        answer: 'Claude handles large multi-file context windows well for refactoring reviews, SQL audits, and structured documentation.',
+      },
+      {
+        question: 'Does Claude have a free plan?',
+        answer: 'Yes. A free tier is available with daily message caps; Pro starts at $20/month.',
+      },
+    ],
     affiliateStatusNote: 'No verified public cash affiliate programme.',
     seoTitle: 'Claude AI for Software Engineering | ARRRY',
     seoDescription: 'Review of Anthropic Claude pricing, strengths in long-context coding, and limitations.',
@@ -548,7 +647,16 @@ export const INITIAL_15_RESOURCE_CANDIDATES: readonly InitialResourceCandidate[]
     cons: ['Per-seat pricing adds up for large teams needing Dev Mode'],
     alternatives: ['Penpot (Open Source)', 'Framer'],
     secondaryTags: ['design', 'ui-ux', 'prototyping'],
-    faq: [],
+    faq: [
+      {
+        question: 'Is Figma free for students and solo starters?',
+        answer: 'Yes. Figma Starter is free for basic files, and verified students/educators can apply for free Education access.',
+      },
+      {
+        question: 'When do teams need paid Figma seats?',
+        answer: 'Paid seats are required for shared team libraries, unlimited project files, and full Dev Mode inspection.',
+      },
+    ],
     affiliateStatusNote: 'No verified public cash affiliate programme.',
     seoTitle: 'Figma Design & Handoff Review | ARRRY',
     seoDescription: 'Overview of Figma Starter, Professional pricing, design tokens, and Dev Mode.',
