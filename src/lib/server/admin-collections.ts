@@ -578,7 +578,7 @@ export async function syncInitialDraftCatalogAction(
       supabase
         .from('resources')
         .select(
-          'id, slug, status, created_at, updated_at, title, tagline, summary, review_body, personal_recommendation, experience_level, pricing_model, license_type, pricing_note, starting_price, pricing_currency, key_features, best_for, think_twice_if, pros, cons, alternatives, secondary_tags, faq, logo_path, seo_title, seo_description',
+          'id, slug, status, created_at, updated_at, title, tagline, summary, review_body, personal_recommendation, experience_level, pricing_model, license_type, pricing_note, starting_price, pricing_currency, key_features, best_for, think_twice_if, pros, cons, alternatives, secondary_tags, faq, logo_path, logo_alt, seo_title, seo_description',
         )
         .eq('status', 'draft'),
       supabase.storage.from('resource-drafts').list('logos', { limit: 100 }),

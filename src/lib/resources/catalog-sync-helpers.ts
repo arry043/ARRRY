@@ -26,6 +26,7 @@ export interface ExistingDraftRecord {
   secondary_tags: unknown;
   faq: unknown;
   logo_path: string | null;
+  logo_alt: string | null;
   seo_title: string | null;
   seo_description: string | null;
 }
@@ -94,9 +95,14 @@ export function planDraftSyncItem(
   if (!existing.logo_path || !existing.logo_path.startsWith('resource-drafts:logos/')) {
     if (logoAvailable) {
       proposed.logo_path = expectedLogoPath;
+      if (!existing.logo_alt) {
+        proposed.logo_alt = `${candidate.title} logo`;
+      }
     } else {
       logoWarning = `Logo object logos/${expectedLogoFilename} not found in resource-drafts bucket.`;
     }
+  } else if (!existing.logo_alt) {
+    proposed.logo_alt = `${candidate.title} logo`;
   }
 
   const changedFields: string[] = [];
