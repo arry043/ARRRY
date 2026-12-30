@@ -107,6 +107,7 @@ function makeDraftFromCandidate(slug: string, overrides: Partial<ExistingDraftRe
     secondary_tags: [...c.secondaryTags],
     faq: c.faq,
     logo_path: `resource-drafts:logos/${c.slug}.png`,
+    logo_alt: `${c.title} logo`,
     seo_title: c.seoTitle,
     seo_description: c.seoDescription,
     ...overrides,
@@ -124,13 +125,15 @@ describe('Draft Synchronization Safety Helpers', () => {
     expect(plan.changedFields).toEqual([]);
   });
 
-  it('updates non-conflicting unedited drafts and attaches verified logo path', () => {
-    const existing = makeDraftFromCandidate('supabase', { logo_path: null, faq: [] });
+  it('updates non-conflicting unedited drafts and attaches verified logo path + logo_alt', () => {
+    const existing = makeDraftFromCandidate('supabase', { logo_path: null, logo_alt: null, faq: [] });
     const plan = planDraftSyncItem(existing, supa, allLogos, new Set());
     expect(plan.action).toBe('update');
     expect(plan.changedFields).toContain('logo_path');
+    expect(plan.changedFields).toContain('logo_alt');
     expect(plan.changedFields).toContain('faq');
     expect(plan.updatePayload?.logo_path).toBe('resource-drafts:logos/supabase.png');
+    expect(plan.updatePayload?.logo_alt).toBe('Supabase logo');
   });
 
   it('preserves owner-edited drafts as conflict_skipped unless explicitly selected', () => {
